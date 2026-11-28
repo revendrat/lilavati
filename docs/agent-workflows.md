@@ -144,7 +144,8 @@ is the kind of case a corner-only check misses.
 `FinancialResearchAgent` ([Tutorial 08, Step 6](tutorials/08_real_10k_llm_vs_lilavati.md)): the latest
 10-K filed by an as-of date, the three-statement model and committee on reported inputs, a scenario
 tree, every citation resolved against the SEC data read; it refuses when an input is not reported. No
-model is called. **Extension (proposed):** a model writes the narrative from the dossier's fields only,
+model is called. The scenario tree, and how a model would hand it scenarios, is
+[Tutorial 11](tutorials/11_scenario_agent_on_three_statements.md). **Extension (proposed):** a model writes the narrative from the dossier's fields only,
 checked by workflow 4.
 
 ## 4. Answers with evidence (proposed)

@@ -47,7 +47,7 @@ learning background is required.
 | 2 | Validated engines: references, units, conventions | [Validation overview](../validation/index.md); developer skill §2 | Find the convention behind one past bug |
 | 3 | Fixed income and credit: covenants and structural default risk | [Tutorial 01](../tutorials/01_build_your_first_financial_agent.md); [fixed-income validation](../validation/fixed_income.md) | Reference test for a bond function |
 | 4 | Econometrics, statistical arbitrage, execution; is the backtest real? | [Tutorial 02](../tutorials/02_statistical_arbitrage_and_execution_agent.md); [Tutorial 09](../tutorials/09_is_this_backtest_real.md); [econometrics validation](../validation/econometrics.md) | Explain the GARCH order bug; DSR and PBO for a rule family of your own |
-| 5 | Forensic accounting and adversarial review | [Tutorial 03](../tutorials/03_forensic_accounting_and_adversarial_committee.md) | Beneish score from a real filing |
+| 5 | Forensic accounting, scenarios and adversarial review | [Tutorial 03](../tutorials/03_forensic_accounting_and_adversarial_committee.md); [Tutorial 11](../tutorials/11_scenario_agent_on_three_statements.md) | Beneish score from a real filing; a model's scenarios validated and run through the scenario tree |
 | 6 | Sustainable finance | [Tutorial 04](../tutorials/04_climate_risk_and_sustainable_portfolio.md); [sustainability validation](../validation/sustainability.md) | WACI and SLB worked example |
 | 7 | Benchmarking LLMs fairly | [Tutorial 05](../tutorials/05_benchmarking_llms_with_open_models.md) | Baselines for two models |
 | 8 | Evidence: statistics, error analysis, publishing | [Tutorial 06](../tutorials/06_analysing_and_publishing_results.md) | Failure taxonomy for one model |

@@ -81,6 +81,7 @@ nav:
       - "08. A Real 10-K, Three Ways": tutorials/08_real_10k_llm_vs_lilavati.md
       - "09. Is This Backtest Real? DSR, PBO & Purged CV": tutorials/09_is_this_backtest_real.md
       - "10. An Indian Company from Its Exchange Filing": tutorials/10_indian_company_from_exchange_filing.md
+      - "11. What If? A Scenario Agent on Three Statements": tutorials/11_scenario_agent_on_three_statements.md
   - "Course: AI in Finance": course/index.md
   - Using the MCP Servers: mcp-setup.md
   - Integrations (LangGraph, ADK, A2A): integrations.md

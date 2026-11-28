@@ -25,7 +25,7 @@ Līlāvatī addresses this with a **tool layer for agents**:
 
 - **New here?** [Getting started](getting-started.md): install, then a first result from Python, an
   AI assistant (MCP), an agent framework or the benchmark, in a few minutes each.
-- **Learning?** Eight [tutorials](tutorials/01_build_your_first_financial_agent.md) and a draft
+- **Learning?** Eleven [tutorials](tutorials/01_build_your_first_financial_agent.md) and a draft
   [course](course/index.md).
 - **Checking the numbers?** [Numerical validation](validation/index.md) and the
   [benchmark evidence](benchmarks.md).
@@ -119,3 +119,7 @@ it guards against, exercises and instructor notes.
    Ratio, the probability of backtest overfitting and purged cross-validation, on a rule tried 400 ways.
 10. [Tutorial 10: An Indian Company from Its Exchange Filing](tutorials/10_indian_company_from_exchange_filing.md):
    NSE's Integrated Filing read into the Ind AS crosswalk, checked against the printed statements.
+11. [Tutorial 11: What If Demand Falls?](tutorials/11_scenario_agent_on_three_statements.md): a
+   scenario agent on a one-year three-statement graph (no plug), the scenarios a model would propose,
+   a balance check that fails on a wiring fault, and a weighted figure checked against its branches
+   (statement graph not yet checked against a reference).
