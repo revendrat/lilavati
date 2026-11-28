@@ -68,7 +68,9 @@ API budget, a key or secret, a file downloaded by hand) are not offered.
 A goal is achievable in a day when it is unblocked, touches one engine or module, has an independent
 reference or a clear acceptance test, and fits one pull request. An item flagged "split" is several days:
 take one slice and record the slice in TODO.md. Prefer the top candidate unless a deadline or a broken
-`main` says otherwise; say why if you pick another.
+`main` says otherwise; say why if you pick another. Between candidates of the same rank, prefer the one that
+helps users start an agent workflow, and frame the goal from that workflow (maintainer direction, 2026-11-29;
+`lilavati-dev` section 4, "Agent first").
 
 ## 3. The goal card (wait for "go")
 

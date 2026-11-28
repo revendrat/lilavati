@@ -49,4 +49,10 @@ opening debt. The tax charge is max(0, pre-tax income × rate). The research age
 payable days from the filing year and holds everything else on the balance sheet constant; its scenario
 multipliers are assumptions and are listed in the dossier.
 
-**Open:** a check against a published three-statement worked example; dividends and debt flows.
+**Open:** a check against a published three-statement worked example; dividends and debt flows. In the
+scenario tree, the probability-weighted figures leave out pruned branches without redistributing their
+probability, and the probabilities are not checked to sum to one ([Tutorial 11](../tutorials/11_scenario_agent_on_three_statements.md),
+Step 4: a weighted net income of −3.0 over the branches kept, −23.15 over all of them).
+
+Tutorial: [Tutorial 11](../tutorials/11_scenario_agent_on_three_statements.md) (the scenario agent on a
+real 10-K, the graph by hand, a wiring fault that fails the check).

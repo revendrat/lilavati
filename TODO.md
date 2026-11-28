@@ -170,8 +170,17 @@ Do not tag, publish or announce until every item below is true; then ask the mai
       (`docs/validation/statement_graph.md`); still not reference-checked.
 - [ ] Statement graph: check against a published three-statement worked example, and model the lines it
       holds constant (debt issuance and repayment, dividends and buybacks, inventory).
-- [ ] Tutorial for the statement graph and the scenario tree (no tutorial covers them): an opening
-      balance sheet, a driver shock, what the balance check tests, and a wiring fault that fails it.
+- [x] Tutorial for the statement graph and the scenario tree (2026-11-29): Tutorial 11, agent first (the
+      research agent's scenarios on Apple's FY2026 10-K, offline), then an opening balance sheet, a driver
+      shock on a copy, scenarios as a model would hand them over, a wiring fault that fails the check and
+      absurd drivers that pass it.
+- [ ] Scenario tree bug in `DeepFinancialAgent` (Tutorial 11 Step 4): weighted figures drop a pruned
+      branch's probability (net income −3.0 over the 70% kept, −23.15 over all), and probabilities need not
+      sum to one (0.9 + 0.9 gave 324 when each branch earns 180). Reject bad probabilities and report the
+      pruned probability.
+- [ ] MCP tool for the scenario tree, so an assistant can call it instead of running Python (Tutorial 11):
+      opening balance sheet, drivers and scenarios in, branches with the balance check out. After the
+      scenario-tree fix above.
 - [ ] Live-data validation of the connectors (7.5): SEC XBRL piloted on five companies. Open here: 10-Qs
       (cash flows are year to date) and banks (their own statement template). The 10-K PDF parser's second
       issuer and a second Ind AS company are separate items below, blocked on downloads.

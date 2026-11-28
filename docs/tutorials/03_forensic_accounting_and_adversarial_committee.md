@@ -18,7 +18,9 @@ step. The library's committee (`lilavati.agents.committee`, MCP server `lilavati
 rule-based in the same way: no language model is called, and the verdict follows fixed rules over
 the Beneish, Altman and identity-check outputs. If you put language models in the roles, keep the
 structure: models argue, tools compute, and the decision rule reads tool outputs, never a model's
-arithmetic. Tutorial 08, Step 6 runs the library's committee on a real 10-K.
+arithmetic. Tutorial 08, Step 6 runs the library's committee on a real 10-K;
+[Tutorial 11](11_scenario_agent_on_three_statements.md) projects statements forward under scenarios
+and checks that each projection balances.
 Steps 1–3 form one module; save them as `forensic_committee.py`. The firm is synthetic.
 
 ```bash
