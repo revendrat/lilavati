@@ -128,6 +128,10 @@ right and every claim being true. These rules come from real bugs found in this 
   Scope 1/2 split, or unsourced "~350k tCO2e" for a real company produce plausible numbers that mean
   nothing. Use reported figures, or label inputs as illustrative where they are printed and quoted.
   Never put a real company's name on synthetic data.
+- **A summary says what it covers.** The scenario tree's "probability-weighted" net income leaves out a
+  pruned branch's probability without redistributing it, so a tree with its worst branch pruned reported
+  −3.0 where every branch together gives −23.15, and it accepts probabilities that do not sum to one
+  (open in TODO.md, found by Tutorial 11). Validate weights; report what a filter dropped next to the figure.
 - **Required inputs over magic defaults** when a default would silently mean the wrong units
   (e.g. `arrival_price` is keyword-only and required).
 
@@ -245,6 +249,11 @@ Describe this accurately; never write "proven", "formally guaranteed", "audited"
   ownership change. Load scripts only from pinned, reputable CDNs, and only when required.
 - **Tutorial code is executed.** Titled fences (`python title="file.py"`) build files; untitled blocks
   run against them; `tests/test_*.py` titles run under pytest (`scripts/check_tutorials.py`).
+- **Agent first (maintainer direction, 2026-11-29).** What we build should get users started with agent
+  workflows: a tutorial or feature opens with the workflow it serves (what the agent is asked, what the model
+  proposes, which tool computes, which check gates it), runs its first steps without an API key, and shows
+  engine internals after. This changes how work is framed, not what ranks first: correctness and validation
+  still come before new agent features (Tutorial 11 opens with the research agent, then the graph under it).
 - **Every user-facing feature ships with a tutorial** in `docs/tutorials/NN_<topic>.md`, added to the
   `mkdocs.yml` nav and, if relevant, to the course schedule (`docs/course/index.md`). Structure:
   who it is for and time/cost; learning objectives; runnable steps (commands and code you ran);
@@ -489,3 +498,5 @@ Keep rules short and concrete. Remove rules that no longer apply. Add an entry b
   reviewing #37 (new tests run against `main` and the PR in a scratch worktree; callers checked).
 - 2026-11-27: Statement graph without the equity plug; derived-check example and the whole-state copy rule
   (scenario branches dropped receivable and payable days); repo map row.
+- 2026-11-29: Agent-first rule for tutorials and features (maintainer direction); summary-coverage rule after
+  Tutorial 11 found the scenario tree's weighted figures drop pruned branches.
