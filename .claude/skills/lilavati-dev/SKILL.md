@@ -128,10 +128,16 @@ right and every claim being true. These rules come from real bugs found in this 
   Scope 1/2 split, or unsourced "~350k tCO2e" for a real company produce plausible numbers that mean
   nothing. Use reported figures, or label inputs as illustrative where they are printed and quoted.
   Never put a real company's name on synthetic data.
-- **A summary says what it covers.** The scenario tree's "probability-weighted" net income leaves out a
-  pruned branch's probability without redistributing it, so a tree with its worst branch pruned reported
-  −3.0 where every branch together gives −23.15, and it accepts probabilities that do not sum to one
-  (open in TODO.md, found by Tutorial 11). Validate weights; report what a filter dropped next to the figure.
+- **A summary says what it covers.** The scenario tree's "probability-weighted" net income left out a
+  pruned branch with its probability, so a tree whose worst branch ran out of cash reported −3.0 where
+  every branch together gives −23.15; it accepted probabilities summing to 1.8 and reported 0.0 when no
+  branch balanced (fixed 2026-11-30, found by Tutorial 11). Validate weights (sum to one within a float
+  tolerance: `0.6 + 0.3 + 0.1` is `0.9999999999999999`); a flag such as "pruned" is not a filter on an
+  expected value; report what was flagged next to the figure (`pruned_probability`); `None`, not 0.0,
+  when the inputs to a summary cannot be trusted.
+- **Validate what a model hands over at the tool, not in the caller.** Scenario JSON from a model is
+  checked by `DeepFinancialAgent` itself (keys, finite values, unique names, probabilities); an empty list
+  is an error, not a request for the defaults (`if not scenarios` once swapped `[]` for the defaults).
 - **Required inputs over magic defaults** when a default would silently mean the wrong units
   (e.g. `arrival_price` is keyword-only and required).
 
@@ -254,6 +260,13 @@ Describe this accurately; never write "proven", "formally guaranteed", "audited"
   proposes, which tool computes, which check gates it), runs its first steps without an API key, and shows
   engine internals after. This changes how work is framed, not what ranks first: correctness and validation
   still come before new agent features (Tutorial 11 opens with the research agent, then the graph under it).
+- **Familiar packages for data in tutorials (maintainer direction, 2026-11-30).** Tabulate, chart and
+  analyse what Līlāvatī extracts or computes with packages students and analysts already know: pandas
+  (or polars) for tables, statsmodels and SciPy for statistics, scikit-learn for machine learning; a
+  plotting library and a deep-learning framework once they are agreed as a dependency (TODO.md; ask
+  first, since tutorial code runs in CI). The numbers still come from Līlāvatī's engines and checks; the
+  familiar package arranges and analyses them, and a tutorial shows the check against its own table
+  (Tutorial 11 Step 4 recomputes the tree's expected value from a DataFrame).
 - **Every user-facing feature ships with a tutorial** in `docs/tutorials/NN_<topic>.md`, added to the
   `mkdocs.yml` nav and, if relevant, to the course schedule (`docs/course/index.md`). Structure:
   who it is for and time/cost; learning objectives; runnable steps (commands and code you ran);
@@ -500,3 +513,6 @@ Keep rules short and concrete. Remove rules that no longer apply. Add an entry b
   (scenario branches dropped receivable and payable days); repo map row.
 - 2026-11-29: Agent-first rule for tutorials and features (maintainer direction); summary-coverage rule after
   Tutorial 11 found the scenario tree's weighted figures drop pruned branches.
+- 2026-11-30: Scenario tree fixed (expected value over every branch, `pruned_probability`, `None` when a
+  branch does not balance, scenarios validated); summary-coverage rule updated, rule on validating model
+  output at the tool; familiar-packages rule for tutorials (maintainer direction).

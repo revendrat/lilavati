@@ -189,11 +189,14 @@ constructor arguments that left out receivable and payable days, so every branch
 ## Step 4: Your scenarios, as a model would hand them over
 
 In an agent, a model turns "what if demand falls next year?" into scenarios. Below they are written by
-hand, as the JSON a model would return. Check what the model hands over before running it: the tree
-takes the probabilities as given.
+hand, as the JSON a model would return. The tree is the gate for what the model hands over: it checks
+names, numbers and that the probabilities sum to one before running anything. The branches go into a
+pandas DataFrame, the usual tool for tabulating extracted or computed figures.
 
 ```python
 import json
+
+import pandas as pd
 
 from lilavati.agents.deep import DeepFinancialAgent
 from scenario_lab import illustrative_company
@@ -204,37 +207,52 @@ proposal = json.loads("""[
   {"name": "Price war", "prob": 0.30, "revenue_mult": 0.95, "margin_bump": -0.08},
   {"name": "Recession", "prob": 0.20, "revenue_mult": 0.80, "margin_bump": -0.05}
 ]""")
-# Check what the model hands over before running it: the tree takes the probabilities as given.
-assert abs(sum(s["prob"] for s in proposal) - 1.0) < 1e-9, "probabilities must sum to one"
 
 # A thinner company: less cash, heavier overheads, suppliers paid sooner (the opening still balances).
 thin = illustrative_company().with_drivers(cash_start=40.0, opening_retained_earnings=90.0,
                                            sga_ratio=0.38, dpo_days=20.0)
-tree = DeepFinancialAgent().analyze_deep_scenarios("What if demand falls next year?", thin, proposal)
-for b in tree.scenario_branches:
-    status = f"pruned: {b.prune_reason[:40]}" if b.is_pruned else "kept"
-    print(f"{b.branch_name:10} p={b.probability_weight:.2f}  net income {b.projected_net_income:7.1f}  "
-          f"cash {b.projected_ending_cash:6.1f}  balanced: {b.smt_invariant_verified}  {status}")
-print(f"weighted net income {tree.probability_weighted_net_income:.1f}, "
-      f"weighted cash {tree.probability_weighted_ending_cash:.1f}, pruned {tree.pruned_branches_count}")
-everything = sum(b.probability_weight * b.projected_net_income for b in tree.scenario_branches)
-print(f"over every branch, pruned or not: {everything:.2f}")
+agent = DeepFinancialAgent()
+tree = agent.analyze_deep_scenarios("What if demand falls next year?", thin, proposal)
+
+# One row per branch, as a pandas DataFrame.
+branches = pd.DataFrame([b.model_dump() for b in tree.scenario_branches]).set_index("branch_name")
+table = branches[["probability_weight", "projected_net_income", "projected_ending_cash",
+                  "smt_invariant_verified", "is_pruned"]]
+table.columns = ["p", "net income", "cash", "balanced", "pruned"]
+print(table.round(2).to_string())
+print(f"expected net income {tree.probability_weighted_net_income:.2f}, "
+      f"expected cash {tree.probability_weighted_ending_cash:.2f}")
+print(f"pruned {tree.pruned_branches_count} branch, probability {tree.pruned_probability:.2f}")
+print("from the table:", round((table["p"] * table["net income"]).sum(), 2))
+
+# The tree is the gate: a proposal whose probabilities do not sum to one is rejected, not weighted.
+try:
+    agent.analyze_deep_scenarios("What if demand falls next year?", thin,
+                                 [dict(s, prob=0.9) for s in proposal])
+except ValueError as e:
+    print("rejected:", e)
 ```
 
 ```text
-Base       p=0.50  net income     7.5  cash   30.4  balanced: True  kept
-Price war  p=0.30  net income   -67.0  cash  -36.6  balanced: True  pruned: Insolvency: Ending cash dropped below $0
-Recession  p=0.20  net income   -34.0  cash    4.5  balanced: True  kept
-weighted net income -3.0, weighted cash 16.1, pruned 1
-over every branch, pruned or not: -23.15
+               p  net income   cash  balanced  pruned
+branch_name                                          
+Base         0.5         7.5  30.38      True   False
+Price war    0.3       -67.0 -36.60      True    True
+Recession    0.2       -34.0   4.49      True   False
+expected net income -23.15, expected cash 5.11
+pruned 1 branch, probability 0.30
+from the table: -23.15
+rejected: scenario probabilities must sum to one; they sum to 2.7
 ```
 
 The price war runs out of cash: (950 × 0.32 − 361 − 10) = −67 of net income with no tax credit, and
-cash 40 − 26.6 − 50 = −36.6. The tree prunes it, and here is the catch: a pruned branch drops out of the
-weighted figures and its probability is not redistributed. The "probability-weighted" net income, −3.0,
-is 0.5 × 7.5 + 0.2 × (−34.0) over 70% of the probability; across every scenario it is −23.15, and the
-scenario that hurts most is the one left out. Report pruned branches next to any weighted figure, and
-recompute the figure you need from the branches (a fix is listed in `TODO.md`).
+cash 40 − 26.6 − 50 = −36.6. The tree prunes it, meaning it flags the branch as not viable without new
+financing, but the branch stays in the expected value: running out of cash is an outcome, and the
+expected net income, −23.15, is 0.5 × 7.5 + 0.3 × (−67.0) + 0.2 × (−34.0). Read it next to the
+pruned probability, 0.30: almost a third of the outcomes need financing the model does not have. Until
+30 November 2026 the tree left the pruned branch and its probability out and reported −3.0, which
+hides the scenario that hurts most. The "from the table" line recomputes the expected value from the
+DataFrame: check any agent's summary figure against its own branches this way.
 
 ## Step 5: What the balance check catches, and what it does not
 
@@ -255,6 +273,7 @@ print("balanced:", m.is_balanced, " cash reconciled:", m.cash_reconciled)
 tree = DeepFinancialAgent().analyze_deep_scenarios("q", illustrative_company(ForgetsPayables))
 print("pruned:", tree.pruned_branches_count, "of", len(tree.scenario_branches))
 print(tree.scenario_branches[0].prune_reason)
+print("expected net income:", tree.probability_weighted_net_income)
 ```
 
 ```text
@@ -263,10 +282,13 @@ change in payables: 60.0
 balanced: False  cash reconciled: False
 pruned: 3 of 3
 Closing balance sheet does not balance: assets 975.375 != liabilities 373.4 + equity 675.375
+expected net income: None
 ```
 
-The gap is exactly the change that went missing, and the tree prunes every branch instead of weighting
-them. Before 27 November 2026 the graph added any gap to equity, so this fault balanced.
+The gap is exactly the change that went missing, and the tree prunes every branch. A branch that does
+not balance has figures that cannot be trusted, so the tree gives no expected value (`None`); until 30
+November 2026 it reported 0.0, a number that looked computed. Before 27 November 2026 the graph added
+any gap to equity, so this fault balanced.
 
 The check tests the wiring, not the judgement. Absurd drivers balance perfectly well:
 
@@ -329,9 +351,11 @@ uv run pytest tests/test_scenario_lab.py    # 3 passed
 - **A copy that drops state.** The scenario tree rebuilt each branch from eleven named arguments and
   lost receivable and payable days, so every branch used 45 and 30. Copy with `with_drivers`, and test
   that a non-default driver survives (Step 6).
-- **Weighted figures over part of the distribution.** The tree does not check that the probabilities
-  sum to one, and a pruned branch's weight is dropped, not redistributed (Step 4): the weighted net
-  income can leave out the worst scenario. Check the proposal, and report the pruned branches.
+- **Weighted figures over part of the distribution.** Until 30 November 2026 the tree accepted
+  probabilities that did not sum to one (0.9 + 0.9 gave 324 when each branch earned 180) and dropped a
+  pruned branch with its probability, so its "probability-weighted" net income left out the worst
+  scenario (−3.0 against −23.15 in Step 4). It now rejects a bad proposal and weights every branch.
+  Report the pruned probability next to any expected value.
 - **An opening balance sheet that does not balance.** The graph raises. The research agent builds its
   graph from the filing; if a filing's assets differ from liabilities plus equity (temporary equity,
   for example) it holds the difference as an other liability and says so in `assumed_inputs`.
@@ -364,9 +388,9 @@ uv run pytest tests/test_scenario_lab.py    # 3 passed
    gap before you run it.
 2. In Step 4, set `dpo_days` back to 73. Is the price war still pruned? Why do longer payable days
    protect cash in a downturn?
-3. Fix the weighted figures yourself: from `tree.scenario_branches`, compute the weighted net income over
-   the kept branches with their probabilities rescaled to sum to one, and the probability that a branch
-   was pruned. Which would you put in front of a credit committee, and why?
+3. From the Step 4 DataFrame, compute the expected net income over the kept branches only, with their
+   probabilities rescaled to sum to one (pandas: filter on `pruned`, then divide by the kept `p`). Compare
+   it with the tree's −23.15. Which would you put in front of a credit committee, and why?
 4. In Step 1, why does the Bear branch end with more cash than Apple started with? Which line of the
    cash flow statement explains most of it?
 5. Add a fourth scenario to Step 4, with probabilities that still sum to one, and add a test to Step 6
@@ -374,9 +398,10 @@ uv run pytest tests/test_scenario_lab.py    # 3 passed
 
 ## For instructors
 
-- **Discussion:** Step 4's tree reports a weighted net income of −3.0, while across all its scenarios
-  the figure is −23.15. Which is the expected value, and what should an agent say when it prunes a
-  branch?
+- **Discussion:** before 30 November 2026, Step 4's tree reported a weighted net income of −3.0 (the
+  pruned branch and its probability left out), while across all its scenarios the figure is −23.15.
+  Which is the expected value, what does the rescaled figure of exercise 3 answer instead, and what
+  should an agent say when it prunes a branch?
 - **Lab:** students give a model a "what if" question, have it return scenarios as JSON, validate the
   JSON (names, probabilities, ranges), run it through the tree and report each branch with its balance
   check. Grade the validation and the report, not the forecast.

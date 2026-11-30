@@ -2,7 +2,7 @@
 
 **Author:** Revendranath Tirumalsety ([ORCID 0000-0003-0549-4022](https://orcid.org/0000-0003-0549-4022))  
 **Subject areas:** Computational finance; artificial intelligence; software for language-model agents  
-**Status:** Working paper, not peer reviewed. Version of 29 November 2026.  
+**Status:** Working paper, not peer reviewed. Version of 30 November 2026.  
 
 ---
 
@@ -413,10 +413,11 @@ so its checks could not fail; they now use reported figures only.
 
 **Research dossier.** A research agent builds a dossier from one 10-K filed by an as-of date: the
 statement model, the committee's verdict, a scenario tree and a citation for every figure, resolved
-against the SEC data read. The scenario tree's probability-weighted figures are incomplete: a branch
-pruned for negative cash drops out together with its probability, and the probabilities are not checked
-to sum to one. In an illustrative case (Tutorial 11), the tree reports an expected net income of −3.0
-where all three branches together give −23.15.
+against the SEC data read. The scenario tree checks the scenarios it is handed (finite drivers, unique
+names, probabilities summing to one) and reports the expected value over every branch, with the
+probability of the pruned branches next to it; when any branch fails the balance check it reports none.
+Until 30 November 2026 it dropped a pruned branch together with its probability: in an illustrative
+case (Tutorial 11) it reported an expected net income of −3.0 where all three branches give −23.15.
 
 ---
 
@@ -526,8 +527,7 @@ Seven limitations qualify the results.
 1. **The design rule is not enforced.** No gate yet rejects a number in an answer that no tool or source
    produced (section 3.1).
 2. **Five engines are not reference-checked:** the statement graph (checked against hand calculations only;
-   until 27 November 2026 it balanced by an equity plug, so its balance check could not fail; the scenario
-tree built on it omits pruned branches from its weighted figures, section 6), purged
+   until 27 November 2026 it balanced by an equity plug, so its balance check could not fail), purged
    cross-validation, the order-book snapshot, Black–Litterman and hierarchical risk parity.
 3. **The real-data pilots are small:** five 10-Ks for SEC extraction, one 10-K for the PDF parser and one
    Indian filing for the crosswalk and the NSE reader.
