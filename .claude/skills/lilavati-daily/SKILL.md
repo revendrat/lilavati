@@ -94,6 +94,9 @@ irreversible, or work beyond the card's scope.
 ## 4. Build
 
 - Branch `day/<YYYY-MM-DD>-<slug>` from an up-to-date `main`.
+- When the goal touches a tutorial or an illustration, show the data with familiar packages (pandas for
+  tables; statsmodels or scikit-learn for analysis), per `lilavati-dev` section 4 (maintainer direction,
+  2026-11-30); a new plotting or deep-learning dependency goes on the card as a decision.
 - Follow `lilavati-dev`: read the code and tests first; for a bug, a failing test first; numeric code
   against independent references; no number in docs that you did not produce or read.
 - Scope is frozen: anything new you find goes into TODO.md (marked blocked if it is), not into today.

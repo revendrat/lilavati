@@ -183,6 +183,18 @@ Do not tag, publish or announce until every item below is true; then ask the mai
 - [ ] MCP tool for the scenario tree, so an assistant can call it instead of running Python (Tutorial 11):
       opening balance sheet, drivers and scenarios in, branches with the balance check out. After the
       scenario-tree fix above.
+- [ ] Use your own model: Ollama and vLLM (maintainer request, 2026-11-30). The client already sends both
+      through their OpenAI-compatible APIs and has presets (`llama3-fin-8b`, `vllm-finance-70b`), but a user
+      cannot pick a model without writing code, neither has a live test, and no page shows how. Do: one way
+      to choose provider, model and base URL (environment variables, and `--provider ollama|vllm` in the run
+      scripts); check the presets name models those servers actually serve; a round-trip test against
+      vLLM's documented OpenAI-compatible format and an opt-in live test against a local Ollama; a tutorial
+      step running an agent workflow (Tutorial 11's scenarios or the extraction agent) on a local model;
+      README, `docs/integrations.md`, FAQ.
+- [ ] Tutorials use familiar packages for extracted data (maintainer direction, 2026-11-30; developer skill
+      section 4): pandas, statsmodels and scikit-learn are installed and usable now. Plotting (matplotlib)
+      and deep learning (PyTorch, CPU-only, skipped in CI) need a `tutorials` extra in `pyproject.toml`.
+      *Blocked: maintainer decision (new dependency).*
 - [ ] Live-data validation of the connectors (7.5): SEC XBRL piloted on five companies. Open here: 10-Qs
       (cash flows are year to date) and banks (their own statement template). The 10-K PDF parser's second
       issuer and a second Ind AS company are separate items below, blocked on downloads.
