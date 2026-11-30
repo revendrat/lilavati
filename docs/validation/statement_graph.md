@@ -49,10 +49,17 @@ opening debt. The tax charge is max(0, pre-tax income × rate). The research age
 payable days from the filing year and holds everything else on the balance sheet constant; its scenario
 multipliers are assumptions and are listed in the dossier.
 
-**Open:** a check against a published three-statement worked example; dividends and debt flows. In the
-scenario tree, the probability-weighted figures leave out pruned branches without redistributing their
-probability, and the probabilities are not checked to sum to one ([Tutorial 11](../tutorials/11_scenario_agent_on_three_statements.md),
-Step 4: a weighted net income of −3.0 over the branches kept, −23.15 over all of them).
+**Scenario tree (fixed 30 November 2026).** The tree's probability-weighted figures left out a pruned
+branch together with its probability, and the probabilities were not checked: a weighted net income of
+−3.0 over the branches kept, −23.15 over all of them ([Tutorial 11](../tutorials/11_scenario_agent_on_three_statements.md),
+Step 4), 0.0 when every branch failed the balance check, and 0.9 + 0.9 accepted. Supplied scenarios are
+now checked (required keys, finite values, probabilities in [0, 1] summing to one within 1e-9, unique
+names); the weighted figures are the expected value over every branch, with `pruned_probability` next
+to them, and `None` when any branch does not balance. Tests: expected values against hand calculations
+of each branch (`tests/test_advanced_agents.py`: 181.03125 on the default scenarios, 94 with an
+insolvent branch that the old code left out for 108).
+
+**Open:** a check against a published three-statement worked example; dividends and debt flows.
 
 Tutorial: [Tutorial 11](../tutorials/11_scenario_agent_on_three_statements.md) (the scenario agent on a
 real 10-K, the graph by hand, a wiring fault that fails the check).

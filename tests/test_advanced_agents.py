@@ -116,6 +116,78 @@ def test_a_branch_whose_balance_sheet_does_not_balance_is_pruned() -> None:
     assert tree.pruned_branches_count == 3
 
 
+def test_default_scenarios_weight_every_branch() -> None:
+    # Hand calculation on the baseline (interest 0.05 x 200 = 10, tax 25%, SG&A 15% of revenue):
+    # Bull, revenue 1150, margin 0.42: COGS 667, EBIT 483 - 172.5 = 310.5, NI 300.5 x 0.75 = 225.375;
+    #   receivables 115 (down 5), payables 667 x 0.2 = 133.4 (up 73.4); cash 100 + 343.775 - 50 = 393.775.
+    # Base: NI 189.375, cash 360.375 (test above).
+    # Bear, revenue 850, margin 0.35: COGS 552.5, EBIT 297.5 - 127.5 = 170, NI 160 x 0.75 = 120;
+    #   receivables 85 (down 35), payables 110.5 (up 50.5); cash 100 + 245.5 - 50 = 295.5.
+    tree = DeepFinancialAgent().analyze_deep_scenarios("q", _scenario_baseline())
+    assert [b.projected_net_income for b in tree.scenario_branches] == pytest.approx([225.375, 189.375, 120.0])
+    assert tree.probability_weighted_net_income == pytest.approx(0.25 * 225.375 + 0.5 * 189.375 + 0.25 * 120.0)
+    assert tree.probability_weighted_ending_cash == pytest.approx(0.25 * 393.775 + 0.5 * 360.375 + 0.25 * 295.5)
+    assert tree.pruned_probability == 0.0 and tree.pruned_branches_count == 0
+
+
+def test_an_insolvent_branch_stays_in_the_expected_value() -> None:
+    # The tree once dropped a pruned branch and its probability: 0.6 x 180 = 108 instead of 94.
+    # Opening: cash 10 + receivables 120 + PP&E 500 + other 30 = 660 = (60 + 200 + 40) + (300 + 60).
+    # Base, revenue 1000: NI (400 - 150 - 10) x 0.75 = 180; receivables 100 (down 20), payables 120
+    #   (up 60); cash 10 + (180 + 40 + 20 + 60) - 300 = 10.
+    # Slump, revenue 500, margin 0.10: EBIT 50 - 75 = -25, pre-tax -35, no tax, NI -35; receivables 50
+    #   (down 70), payables 450 x 0.2 = 90 (up 30); cash 10 + (-35 + 40 + 70 + 30) - 300 = -185.
+    thin = _scenario_baseline().with_drivers(cash_start=10.0, opening_retained_earnings=60.0, capex=300.0)
+    scenarios = [{"name": "Base", "prob": 0.6, "revenue_mult": 1.0, "margin_bump": 0.0},
+                 {"name": "Slump", "prob": 0.4, "revenue_mult": 0.5, "margin_bump": -0.30}]
+    tree = DeepFinancialAgent().analyze_deep_scenarios("q", thin, scenarios)
+    base, slump = tree.scenario_branches
+    assert (base.projected_net_income, base.projected_ending_cash) == pytest.approx((180.0, 10.0))
+    assert (slump.projected_net_income, slump.projected_ending_cash) == pytest.approx((-35.0, -185.0))
+    assert slump.is_pruned and slump.prune_reason is not None and slump.prune_reason.startswith("Insolvency")
+    assert tree.probability_weighted_net_income == pytest.approx(0.6 * 180.0 + 0.4 * -35.0)  # 94
+    assert tree.probability_weighted_ending_cash == pytest.approx(0.6 * 10.0 + 0.4 * -185.0)  # -68
+    assert tree.pruned_probability == pytest.approx(0.4) and tree.pruned_branches_count == 1
+
+
+@pytest.mark.parametrize(("scenarios", "message"), [
+    ([{"name": "A", "prob": 0.9, "revenue_mult": 1.0, "margin_bump": 0.0},
+      {"name": "B", "prob": 0.9, "revenue_mult": 1.0, "margin_bump": 0.0}], "sum to one"),
+    ([{"name": "A", "prob": 1.2, "revenue_mult": 1.0, "margin_bump": 0.0},
+      {"name": "B", "prob": -0.2, "revenue_mult": 1.0, "margin_bump": 0.0}], "between 0 and 1"),
+    ([{"name": "A", "prob": 1.0, "revenue_mult": float("nan"), "margin_bump": 0.0}], "finite"),
+    ([{"name": "A", "prob": 1.0, "revenue_mult": 1.0}], "margin_bump"),
+    ([{"name": "A", "prob": 0.5, "revenue_mult": 1.0, "margin_bump": 0.0},
+      {"name": "A", "prob": 0.5, "revenue_mult": 0.9, "margin_bump": 0.0}], "unique"),
+    ([], "at least one scenario"),
+])
+def test_scenarios_are_checked_before_they_run(scenarios: list[dict], message: str) -> None:
+    # A model hands these over; the tree is the gate. An empty list used to be replaced by the defaults.
+    with pytest.raises(ValueError, match=message):
+        DeepFinancialAgent().analyze_deep_scenarios("q", _scenario_baseline(), scenarios)
+
+
+def test_probabilities_summing_to_one_in_floating_point_are_accepted() -> None:
+    assert 0.6 + 0.3 + 0.1 != 1.0  # 0.9999999999999999
+    scenarios = [{"name": n, "prob": p, "revenue_mult": 1.0, "margin_bump": 0.0}
+                 for n, p in (("A", 0.6), ("B", 0.3), ("C", 0.1))]
+    tree = DeepFinancialAgent().analyze_deep_scenarios("q", _scenario_baseline(), scenarios)
+    assert tree.probability_weighted_net_income == pytest.approx(180.0)  # NI (400 - 150 - 10) x 0.75
+
+
+def test_no_expected_value_when_a_branch_does_not_balance() -> None:
+    # Every branch failed the balance check, and the tree reported 0.0 as its weighted figures.
+    class ForgetsPayables(StatementGraph):
+        def _operating_cash_flow(self, net_income: float, depreciation: float, change_receivables: float,
+                                 change_payables: float) -> float:
+            return net_income + depreciation - change_receivables
+
+    tree = DeepFinancialAgent().analyze_deep_scenarios("q", _scenario_baseline(ForgetsPayables))
+    assert tree.probability_weighted_net_income is None and tree.probability_weighted_ending_cash is None
+    assert tree.pruned_probability == pytest.approx(1.0)
+    assert any("not computed" in s for s in tree.deep_reasoning_steps)
+
+
 def _research_agent(drop: tuple[str, ...] = (), company: tuple[str, str] = ("aapl", "0000320193")):
     import json
     from pathlib import Path

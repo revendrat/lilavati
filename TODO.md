@@ -174,10 +174,12 @@ Do not tag, publish or announce until every item below is true; then ask the mai
       research agent's scenarios on Apple's FY2026 10-K, offline), then an opening balance sheet, a driver
       shock on a copy, scenarios as a model would hand them over, a wiring fault that fails the check and
       absurd drivers that pass it.
-- [ ] Scenario tree bug in `DeepFinancialAgent` (Tutorial 11 Step 4): weighted figures drop a pruned
-      branch's probability (net income −3.0 over the 70% kept, −23.15 over all), and probabilities need not
-      sum to one (0.9 + 0.9 gave 324 when each branch earns 180). Reject bad probabilities and report the
-      pruned probability.
+- [x] Scenario tree bug in `DeepFinancialAgent` (2026-11-30): weighted figures dropped a pruned branch's
+      probability (net income −3.0 over the 70% kept, −23.15 over all), returned 0.0 when every branch failed
+      the balance check, and accepted probabilities that did not sum to one (0.9 + 0.9 gave 324 when each
+      branch earns 180). Scenarios are now checked; the weighted figures are the expected value over every
+      branch with `pruned_probability` next to them, `None` when a branch does not balance. Tutorial 11
+      Step 4 tabulates the branches with pandas.
 - [ ] MCP tool for the scenario tree, so an assistant can call it instead of running Python (Tutorial 11):
       opening balance sheet, drivers and scenarios in, branches with the balance check out. After the
       scenario-tree fix above.
