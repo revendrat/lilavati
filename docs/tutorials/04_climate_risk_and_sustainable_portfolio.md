@@ -90,9 +90,9 @@ class ClimatePortfolioState(FinancialState):
 ## Step 2: Allocation, carbon intensity, carbon-tax stress
 
 **HRP** clusters assets by correlation and allocates risk down the tree, without inverting the
-covariance matrix (López de Prado 2016). The engine has **not yet been audited** against a reference
-([validation status](../validation/index.md)), and 8 observations are far too few for a stable
-covariance estimate; treat the weights as illustrative.
+covariance matrix (López de Prado 2016). The engine reproduces the paper's numerical example
+([validation](../validation/execution.md#hierarchical-risk-parity)), but 8 observations are far too few
+for a stable covariance estimate; treat the weights as illustrative.
 
 **WACI** (TCFD) is Σ wᵢ × emissionsᵢ / revenueᵢ, in tCO2e per USD million of revenue.
 
@@ -101,7 +101,7 @@ Including Scope 2 is a conservative choice; many carbon taxes apply to Scope 1 o
 
 ```python title="climate_portfolio.py"
 def allocation_node(state: ClimatePortfolioState) -> ClimatePortfolioState:
-    """Hierarchical Risk Parity weights (López de Prado 2016). Engine not yet audited."""
+    """Hierarchical Risk Parity weights (López de Prado 2016)."""
     state.hrp_weights = ExecutionEngine.optimize_hierarchical_risk_parity(
         assets=state.assets, returns_matrix=state.returns_matrix).weights
     return state
@@ -196,13 +196,13 @@ print(r2.decision)
 Output:
 
 ```text
-HRP weights: [0.1013, 0.0764, 0.263, 0.5594]
-WACI 103.02 tCO2e/USD m; stressed coverage 5.15x
-REJECT: WACI 103.0 above the 100 mandate limit. SLB target missed: coupon 4.50% (+$625,000 a year)
-PASS: WACI 61.1, stressed coverage 5.15x. SLB target missed: coupon 4.50% (+$625,000 a year)
+HRP weights: [0.0352, 0.0265, 0.3, 0.6383]
+WACI 112.81 tCO2e/USD m; stressed coverage 5.15x
+REJECT: WACI 112.8 above the 100 mandate limit. SLB target missed: coupon 4.50% (+$625,000 a year)
+PASS: WACI 64.9, stressed coverage 5.15x. SLB target missed: coupon 4.50% (+$625,000 a year)
 ```
 
-HRP puts 56% in TransitionUtility, the asset with the lowest return volatility (0.58% a period
+HRP puts 64% in TransitionUtility, the asset with the lowest return volatility (0.58% a period
 against 0.84–1.66% for the others) and also by far the highest carbon intensity (150 tCO2e per
 USD million). An equal-weight portfolio of the same four assets has a WACI of 67.5, inside the
 mandate. A risk-based allocator has no reason to care about carbon; the mandate check has to. The
@@ -278,13 +278,15 @@ keep it local (`SECURITY.md`). Complete script:
   input, changes results without anyone noticing.
 - **Optimisers that ignore the mandate.** HRP minimises risk concentration, not carbon; check the
   mandate after allocating, or put it into the optimisation as a constraint.
-- **Unaudited engines.** HRP is not yet validated against a reference; do not rely on its weights.
+- **An engine that departs from its paper.** Until 1 December 2026 the HRP engine clustered on the wrong
+  distance and used a covariance trace for the cluster variance; on this example it put 56% in
+  TransitionUtility (WACI 103.0) instead of 64% (112.8). A checked engine still needs enough data.
 - **Scope of WACI.** WACI here uses company emissions and revenue; it is not PCAF financed emissions.
 
 ## Using this with Claude Code and MCP
 
 - **Contributing code:** the [`lilavati-dev` skill](https://github.com/revendrat/lilavati/blob/main/.claude/skills/lilavati-dev/SKILL.md)
-  (units in docstrings, tolerance at thresholds; auditing HRP is an open task in the roadmap).
+  (units in docstrings, tolerance at thresholds).
 - **From an AI assistant:** `lilavati-mcp-sustainability` exposes WACI, carbon-tax and SLB tools
   ([MCP setup](../mcp-setup.md)). Ask, for example, *"Did this sustainability-linked bond meet its
   target, and what is the new coupon?"*
@@ -296,8 +298,8 @@ keep it local (`SECURITY.md`). Complete script:
 2. Set `pass_through_rate` to 0 and to 1. Explain the two extremes.
 3. Add the mandate as a constraint: scale down the highest-intensity holding until WACI is at the
    limit, renormalise, and test that WACI equals the limit within a tolerance.
-4. Audit HRP: reproduce the allocation in López de Prado (2016) on its published example, and
-   write the validation page (an open roadmap task).
+4. Compare HRP with the inverse-variance portfolio on the same returns, as López de Prado (2016) does in
+   Exhibit 7: which allocation has the lower WACI here, and why?
 
 ## For instructors
 

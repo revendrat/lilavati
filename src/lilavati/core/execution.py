@@ -16,7 +16,7 @@ from collections.abc import Sequence
 import cvxpy as cp
 import numpy as np
 from scipy.cluster.hierarchy import leaves_list, linkage
-from scipy.spatial.distance import squareform
+from scipy.spatial.distance import pdist, squareform
 
 from lilavati.schemas.execution import (
     AlmgrenChrissResult,
@@ -37,28 +37,69 @@ class ExecutionEngine:
         ask_size: float,
         prev_bid_size: float | None = None,
         prev_ask_size: float | None = None,
+        *,
+        prev_best_bid: float | None = None,
+        prev_best_ask: float | None = None,
     ) -> LOBMetrics:
         """
-        Computes microstructure metrics from an L1/L2 limit order book quote.
-        Microprice = (bid_size * ask_price + ask_size * bid_price) / (bid_size + ask_size)
+        Top-of-book metrics from a level-1 quote (prices in one currency per share, sizes in shares).
+
+        * spread = ask - bid; mid price M = (bid + ask) / 2.
+        * queue imbalance I = bid_size / (bid_size + ask_size).
+        * ``micro_price`` is the size-weighted mid price M^w = I * ask + (1 - I) * bid, which Stoikov
+          (2018, Quantitative Finance 18(12), 1959-1966) calls the *weighted mid-price* (after Gatheral
+          and Oomen). It is not Stoikov's micro-price, the limit of expected future mid prices, which
+          needs a model of the imbalance dynamics estimated from data.
+        * ``order_flow_imbalance`` is the contribution e_n of one quote update in Cont, Kukanov and
+          Stoikov (2014, Journal of Financial Econometrics 12(1), 47-88; arXiv:1011.6402, section 2.1):
+          e_n = 1{B_n >= B_{n-1}} q^B_n - 1{B_n <= B_{n-1}} q^B_{n-1}
+                - 1{A_n <= A_{n-1}} q^A_n + 1{A_n >= A_{n-1}} q^A_{n-1},
+          in shares. The OFI over an interval is the sum of e_n over its quote updates. With unchanged
+          prices this is (q^B_n - q^B_{n-1}) - (q^A_n - q^A_{n-1}); when the bid rises it is the new bid
+          size, when it falls minus the old one (and the reverse on the ask side).
+
+        The previous quote is given in full (both prices and both sizes) or not at all; with none,
+        ``order_flow_imbalance`` is 0.0. Raises ``ValueError`` for a crossed or locked book, a non-positive
+        price or size, non-finite inputs, or a partial previous quote.
         """
+        current = (best_bid, best_ask, bid_size, ask_size)
+        previous = (prev_best_bid, prev_best_ask, prev_bid_size, prev_ask_size)
+        given = [v is not None for v in previous]
+        if any(given) and not all(given):
+            raise ValueError(
+                "Give the previous quote in full (prev_best_bid, prev_best_ask, prev_bid_size, prev_ask_size) "
+                "or not at all: the order-flow imbalance depends on how the prices moved (Cont, Kukanov and "
+                "Stoikov 2014)."
+            )
+        values = [float(v) for v in current + previous if v is not None]
+        if not all(math.isfinite(v) for v in values):
+            raise ValueError("Prices and sizes must be finite numbers.")
+        if any(v <= 0.0 for v in values):
+            raise ValueError("Prices and sizes must be positive.")
         if best_bid >= best_ask:
             raise ValueError(
                 f"Crossed or locked book: best_bid ({best_bid}) >= best_ask ({best_ask})"
             )
-        if bid_size <= 0 or ask_size <= 0:
-            raise ValueError("Bid and ask sizes must be positive.")
+        if prev_best_bid is not None and prev_best_ask is not None and prev_best_bid >= prev_best_ask:
+            raise ValueError(
+                f"Crossed or locked previous book: prev_best_bid ({prev_best_bid}) >= prev_best_ask ({prev_best_ask})"
+            )
 
         spread = best_ask - best_bid
         mid_price = (best_ask + best_bid) / 2.0
-        micro_price = (bid_size * best_ask + ask_size * best_bid) / (bid_size + ask_size)
+        imbalance = bid_size / (bid_size + ask_size)
+        weighted_mid = (bid_size * best_ask + ask_size * best_bid) / (bid_size + ask_size)
 
-        # Simplified Order Flow Imbalance (OFI) proxy
         ofi = 0.0
-        if prev_bid_size is not None and prev_ask_size is not None:
-            delta_bid = bid_size - prev_bid_size
-            delta_ask = ask_size - prev_ask_size
-            ofi = delta_bid - delta_ask
+        if all(given):
+            assert prev_best_bid is not None and prev_best_ask is not None
+            assert prev_bid_size is not None and prev_ask_size is not None
+            ofi = (
+                (bid_size if best_bid >= prev_best_bid else 0.0)
+                - (prev_bid_size if best_bid <= prev_best_bid else 0.0)
+                - (ask_size if best_ask <= prev_best_ask else 0.0)
+                + (prev_ask_size if best_ask >= prev_best_ask else 0.0)
+            )
 
         return LOBMetrics(
             best_bid=float(best_bid),
@@ -67,7 +108,8 @@ class ExecutionEngine:
             ask_size=float(ask_size),
             spread=float(spread),
             mid_price=float(mid_price),
-            micro_price=float(micro_price),
+            queue_imbalance=float(imbalance),
+            micro_price=float(weighted_mid),
             order_flow_imbalance=float(ofi),
         )
 
@@ -196,15 +238,27 @@ class ExecutionEngine:
         tau: float = 0.05,
     ) -> BlackLittermanResult:
         """
-        Solves the Black-Litterman model fusing market equilibrium priors with views.
-        E[R] = [ (tau*Sigma)^(-1) + P^T Omega^(-1) P ]^(-1) * [ (tau*Sigma)^(-1) Pi + P^T Omega^(-1) Q ]
+        Black-Litterman posterior returns (Black and Litterman 1992; He and Litterman 1999) and weights.
 
-        Weights maximise w'E[R] - 0.5 * risk_aversion * w' Sigma w, long-only and summing to 1, solved
-        with CVXPY (Diamond and Boyd, 2016) and the Clarabel solver (Goulart and Chen, 2024). Raises ``ValueError`` for inconsistent shapes, non-finite
-        values, a covariance that is not symmetric positive definite (tau * Sigma is inverted), market
-        weights that are negative or do not sum to 1, a non-positive view standard deviation, tau or
-        risk aversion; raises ``RuntimeError`` when the solver does not report an optimal solution.
-        Not yet checked against a published worked example (issue #15).
+        Pi = delta * Sigma * w_mkt (reverse optimisation), Omega = diag(views_confidence_std^2), and
+        E[R] = [(tau Sigma)^-1 + P' Omega^-1 P]^-1 [(tau Sigma)^-1 Pi + P' Omega^-1 Q].
+        Returns are decimals per period of the covariance (e.g. annual excess returns).
+
+        Two weight vectors are returned:
+
+        * ``unconstrained_weights`` = (delta Sigma)^-1 E[R], the unconstrained mean-variance optimum used in
+          He and Litterman (1999) and Idzorek (2004); it need not sum to one (103.63% in Idzorek's example).
+        * ``optimal_weights`` maximise w'E[R] - 0.5 * delta * w' Sigma w, long-only and summing to 1, solved
+          with CVXPY (Diamond and Boyd, 2016) and the Clarabel solver (Goulart and Chen, 2024).
+
+        To reproduce He and Litterman's or Idzorek's calibration, pass views_confidence_std =
+        sqrt(tau * diag(P Sigma P')). The posterior reproduces Idzorek's worked example (Table 6) to the
+        printed precision (``tests/reference/test_portfolio_reference.py``).
+
+        Raises ``ValueError`` for inconsistent shapes, non-finite values, a covariance that is not symmetric
+        positive definite (tau * Sigma is inverted), market weights that are negative or do not sum to 1, a
+        non-positive view standard deviation, tau or risk aversion; raises ``RuntimeError`` when the solver
+        does not report an optimal solution.
         """
         n = len(assets)
         sigma = np.asarray(covariance_matrix, dtype=np.float64)
@@ -269,14 +323,30 @@ class ExecutionEngine:
         clipped = np.clip(raw, 0.0, None)  # remove solver-tolerance noise only
         optimal_weights = [float(w) for w in clipped / clipped.sum()]
 
+        unconstrained = np.linalg.solve(risk_aversion * sigma, post_er)
+
         return BlackLittermanResult(
             assets=assets,
             market_prior_weights=[float(w) for w in w_mkt],
             optimal_weights=optimal_weights,
+            unconstrained_weights=[float(w) for w in unconstrained],
             expected_returns=[float(r) for r in post_er],
             implied_prior_returns=[float(r) for r in pi],
             solver=str(problem.solver_stats.solver_name),
         )
+
+    @staticmethod
+    def hrp_distance_matrices(correlation: Sequence[Sequence[float]]) -> tuple[np.ndarray, np.ndarray]:
+        """
+        The two distance matrices of HRP's tree clustering (López de Prado 2016, Stage 1, Examples 1-2):
+        d_ij = sqrt(0.5 * (1 - rho_ij)) and d~_ij, the Euclidean distance between columns i and j of d.
+        """
+        corr = np.asarray(correlation, dtype=np.float64)
+        if corr.ndim != 2 or corr.shape[0] != corr.shape[1] or not np.all(np.isfinite(corr)):
+            raise ValueError("correlation must be a finite square matrix.")
+        dist = np.sqrt(np.clip(0.5 * (1.0 - corr), 0.0, 1.0))
+        dist_tilde = squareform(pdist(dist.T, metric="euclidean"))
+        return dist, dist_tilde
 
     @staticmethod
     def optimize_hierarchical_risk_parity(
@@ -284,56 +354,76 @@ class ExecutionEngine:
         returns_matrix: Sequence[Sequence[float]],
     ) -> HRPAllocationResult:
         """
-        Solves Hierarchical Risk Parity (HRP) portfolio optimization (Marcos López de Prado 2016).
-        Does not require matrix inversion; stable under high correlation and collinearity.
+        Hierarchical Risk Parity, as specified in López de Prado (2016), "Building Diversified
+        Portfolios that Outperform Out of Sample", Journal of Portfolio Management 42(4), 59-69
+        (SSRN 2708678, version of 23 May 2016; also *Advances in Financial Machine Learning*, ch. 16).
+
+        ``returns_matrix`` has one row per period and one column per asset (returns as decimals).
+        The covariance is the sample covariance (denominator T - 1) and the correlation is derived from it.
+
+        1. Tree clustering: d_ij = sqrt(0.5 * (1 - rho_ij)); then the Euclidean distance between the
+           columns of that matrix, d~_ij = sqrt(sum_n (d_ni - d_nj)^2) (the paper's "distance of
+           distances", Examples 1-2); single linkage on d~.
+        2. Quasi-diagonalisation: the dendrogram's leaf order.
+        3. Recursive bisection: each list is split into its first int(len/2) items and the rest; each
+           half's variance is that of its inverse-variance portfolio, V~ = w'Vw with
+           w = diag(V)^-1 / tr(diag(V)^-1); the first half is scaled by alpha = 1 - V~1 / (V~1 + V~2)
+           and the second by 1 - alpha.
+
+        Reproduces the paper's numerical example (Exhibit 7) to the printed precision
+        (``tests/reference/test_portfolio_reference.py``). Raises ``ValueError`` for a shape that does
+        not match ``assets``, fewer than two periods, non-finite returns or an asset with zero variance.
         """
         r_arr = np.asarray(returns_matrix, dtype=np.float64)
-        cov = np.cov(r_arr, rowvar=False)
-        corr = np.corrcoef(r_arr, rowvar=False)
-
         n = len(assets)
+        if n == 0 or r_arr.ndim != 2 or r_arr.shape[1] != n:
+            raise ValueError(
+                f"returns_matrix must have one column per asset ({n}); got shape {r_arr.shape}."
+            )
+        if r_arr.shape[0] < 2:
+            raise ValueError("returns_matrix needs at least two periods to estimate a covariance.")
+        if not np.all(np.isfinite(r_arr)):
+            raise ValueError("returns_matrix must contain finite numbers only.")
+        cov = np.atleast_2d(np.cov(r_arr, rowvar=False))
+        variances = np.diag(cov)
+        if np.any(variances <= 0.0):
+            zero = [assets[i] for i in np.flatnonzero(variances <= 0.0)]
+            raise ValueError(f"Assets with zero variance have no correlation or inverse variance: {zero}.")
         if n == 1:
             return HRPAllocationResult(assets=assets, weights=[1.0], ordered_indices=[0])
 
-        # Step 1: Distance matrix D_ij = sqrt(0.5 * (1 - rho_ij))
-        dist = np.sqrt(np.clip(0.5 * (1.0 - corr), 0.0, 1.0))
-        np.fill_diagonal(dist, 0.0)
+        # Correlation from the covariance, made exactly symmetric with a unit diagonal so that the
+        # distance matrix is a valid metric input (float noise used to make scipy reject it).
+        sd = np.sqrt(variances)
+        corr = cov / np.outer(sd, sd)
+        corr = np.clip(0.5 * (corr + corr.T), -1.0, 1.0)
+        np.fill_diagonal(corr, 1.0)
 
-        # Step 2: Hierarchical tree clustering
-        dist_condensed = squareform(dist)
-        link = linkage(dist_condensed, method="single")
+        # Stage 1: distance d, then the Euclidean distance between its columns (d~), single linkage.
+        _, dist_tilde = ExecutionEngine.hrp_distance_matrices(corr)
+        link = linkage(squareform(dist_tilde, checks=False), method="single")
 
-        # Step 3: Quasi-diagonalization
-        ordered_idx = list(leaves_list(link))
+        # Stage 2: quasi-diagonal order (leaves of the dendrogram, left child first).
+        ordered_idx = [int(i) for i in leaves_list(link)]
 
-        # Step 4: Recursive Bisection
+        # Stage 3: recursive bisection with inverse-variance-portfolio cluster variances.
+        def cluster_variance(items: list[int]) -> float:
+            sub = cov[np.ix_(items, items)]
+            ivp = 1.0 / np.diag(sub)
+            ivp /= ivp.sum()
+            return float(ivp @ sub @ ivp)
+
         weights = np.ones(n, dtype=np.float64)
         clusters = [ordered_idx]
-
-        while len(clusters) > 0:
-            new_clusters = []
-            for c in clusters:
-                if len(c) > 1:
-                    mid = len(c) // 2
-                    c1, c2 = c[:mid], c[mid:]
-
-                    cov1 = cov[np.ix_(c1, c1)]
-                    cov2 = cov[np.ix_(c2, c2)]
-
-                    # Inverse-variance allocation between the two clusters
-                    inv_v1 = 1.0 / np.trace(cov1)
-                    inv_v2 = 1.0 / np.trace(cov2)
-                    alpha1 = inv_v1 / (inv_v1 + inv_v2)
-                    alpha2 = 1.0 - alpha1
-
-                    weights[c1] *= alpha1
-                    weights[c2] *= alpha2
-
-                    new_clusters.extend([c1, c2])
-            clusters = new_clusters
-
-        # Normalize weights
-        weights = weights / np.sum(weights)
+        while clusters:
+            clusters = [c[j:k] for c in clusters for j, k in ((0, len(c) // 2), (len(c) // 2, len(c)))
+                        if len(c) > 1]
+            for i in range(0, len(clusters), 2):
+                c1, c2 = clusters[i], clusters[i + 1]
+                v1, v2 = cluster_variance(c1), cluster_variance(c2)
+                alpha = 1.0 - v1 / (v1 + v2)
+                weights[c1] *= alpha
+                weights[c2] *= 1.0 - alpha
 
         return HRPAllocationResult(
             assets=assets,

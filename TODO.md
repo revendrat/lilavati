@@ -160,16 +160,20 @@ Do not tag, publish or announce until every item below is true; then ask the mai
 - [ ] Optionally enable GitHub Discussions for questions. *Blocked: maintainer action (GitHub settings).*
 
 **Disclosed limitations (follow-up work, not blockers)**
-- [ ] Remaining engine audits: order book (open to contributors as #14), Black-Litterman, HRP, connectors
-      (7.3). *Due: 2026-12-01 for Black-Litterman and HRP: check issues #15 and #16 first; if unclaimed,
-      audit both.*
+- [x] Engine audits for the order book, Black-Litterman and HRP (7.3, #14-#16, 2026-12-01): HRP follows López de
+      Prado (2016) and reproduces Exhibit 7 (it clustered on d, used the covariance trace and crashed on the paper's
+      data); Black-Litterman reproduces Idzorek (2004) Table 6; the order-flow imbalance counts price moves (Cont,
+      Kukanov and Stoikov 2014). `docs/validation/execution.md`.
+- [ ] Connectors slice of the engine audits (7.3): compare the filing-anchored extraction with an independent
+      source (SEC's Financial Statement Data Sets or the XBRL frames API) on the five pilot companies.
+      *Blocked: needs sec.gov reachable from the environment and a SEC contact (`LILAVATI_SEC_USER_AGENT`).*
 - [x] Statement graph slice of the engine audits (2026-11-27): no equity plug (the balance check held for
       any input), CFO includes the working-capital changes, retained earnings roll forward, the opening
       balance sheet must balance, scenario branches keep every driver (they dropped receivable and payable
       days), the research agent opens the graph at the filing's balance sheet. Hand-checked
       (`docs/validation/statement_graph.md`); still not reference-checked.
-- [ ] Statement graph: check against a published three-statement worked example, and model the lines it
-      holds constant (debt issuance and repayment, dividends and buybacks, inventory).
+- [ ] Statement graph: check against a published three-statement worked example (an independent double-entry
+      ledger agrees on 201 cases, 2026-12-01), and model the lines it holds constant (debt issuance and repayment, dividends and buybacks, inventory).
 - [x] Tutorial for the statement graph and the scenario tree (2026-11-29): Tutorial 11, agent first (the
       research agent's scenarios on Apple's FY2026 10-K, offline), then an opening balance sheet, a driver
       shock on a copy, scenarios as a model would hand them over, a wiring fault that fails the check and
