@@ -54,6 +54,8 @@ class StatArbExecutionState(FinancialState):
     best_ask: float = 175.50
     bid_size: float = 2500.0
     ask_size: float = 1800.0
+    prev_best_bid: float = 175.40       # previous quote: same prices, so OFI is the change in sizes
+    prev_best_ask: float = 175.50
     prev_bid_size: float = 2200.0
     prev_ask_size: float = 2000.0
 
@@ -101,7 +103,8 @@ def order_book_node(state: StatArbExecutionState) -> StatArbExecutionState:
     """Size-weighted microprice and order-flow imbalance from the top of the book."""
     lob = ExecutionEngine.analyze_lob_snapshot(
         best_bid=state.best_bid, best_ask=state.best_ask, bid_size=state.bid_size,
-        ask_size=state.ask_size, prev_bid_size=state.prev_bid_size, prev_ask_size=state.prev_ask_size)
+        ask_size=state.ask_size, prev_bid_size=state.prev_bid_size, prev_ask_size=state.prev_ask_size,
+        prev_best_bid=state.prev_best_bid, prev_best_ask=state.prev_best_ask)
     state.microprice = lob.micro_price
     state.order_flow_imbalance = lob.order_flow_imbalance
     return state
