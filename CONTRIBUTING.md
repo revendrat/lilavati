@@ -155,11 +155,11 @@ If you are developing this project using an AI coding assistant:
 
 ---
 
-## 💬 Community, Academic Collaboration & Discussions
+## 💬 Community and Academic Collaboration
 
-* **GitHub Discussions:** For architectural proposals, skill designs, and academic paper collaborations.
-* **Issues:** For bug reports and targeted feature requests.
-* **Pre-Prints & Papers:** If you are interested in co-authoring academic papers using Līlāvatī or Līlāvatī-Bench, please open an issue with the label `academic-collaboration` or reach out to the core maintainers.
+* **Issues:** For bug reports, feature requests, questions (`question` label) and architectural proposals. See [SUPPORT.md](SUPPORT.md) for where each kind of request goes.
+* **Governance:** How decisions are made and how to become a maintainer: [GOVERNANCE.md](GOVERNANCE.md).
+* **Pre-Prints & Papers:** If you are interested in co-authoring academic papers using Līlāvatī or Līlāvatī-Bench, please open an issue saying so, or reach out to the maintainer.
 
 We look forward to building the future of institutional financial intelligence together! 🪷
 

@@ -516,3 +516,6 @@ Keep rules short and concrete. Remove rules that no longer apply. Add an entry b
 - 2026-11-30: Scenario tree fixed (expected value over every branch, `pruned_probability`, `None` when a
   branch does not balance, scenarios validated); summary-coverage rule updated, rule on validating model
   output at the tool; familiar-packages rule for tutorials (maintainer direction).
+- 2026-12-04: Community docs must match the repository's settings: CONTRIBUTING.md sent people to GitHub
+  Discussions and an `academic-collaboration` label, neither of which existed. Check settings and labels
+  (`gh api repos/revendrat/lilavati --jq .has_discussions`, `.../labels`) before naming a channel.
