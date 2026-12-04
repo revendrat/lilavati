@@ -357,6 +357,8 @@ We are building a welcoming, mathematically rigorous community of:
 
 Please read our [Contributing Guidelines](CONTRIBUTING.md) to get started, and explore our [Development Roadmap & To-Do List](ROADMAP.md) to track active and upcoming engineering milestones.
 
+Need help? [SUPPORT.md](SUPPORT.md) says where to ask. Everyone in the project follows the [Code of Conduct](CODE_OF_CONDUCT.md); [GOVERNANCE.md](GOVERNANCE.md) explains how decisions are made and how to become a maintainer. Issues labelled [`good first issue`](https://github.com/revendrat/lilavati/labels/good%20first%20issue) are sized for a first pull request.
+
 ### Coding with AI Tools (Claude Code, Cursor, Antigravity, Codex)
 
 If you are using AI coding agents or assistants to write code for this repository, please direct your agent to read the repository skill:
