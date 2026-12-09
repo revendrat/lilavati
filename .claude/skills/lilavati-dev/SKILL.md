@@ -138,6 +138,18 @@ right and every claim being true. These rules come from real bugs found in this 
 - **Validate what a model hands over at the tool, not in the caller.** Scenario JSON from a model is
   checked by `DeepFinancialAgent` itself (keys, finite values, unique names, probabilities); an empty list
   is an error, not a request for the defaults (`if not scenarios` once swapped `[]` for the defaults).
+- **Implement the paper's general case, not a special case under its name.** The order-flow imbalance was
+  Cont-Kukanov-Stoikov's e_n only at unchanged prices (a bid tick-up gave −280 instead of 220); HRP used the
+  covariance trace for the paper's inverse-variance cluster variance and d for d̃. When a paper's example
+  exists, reproduce it number for number before calling an engine checked.
+- **Regenerate a paper's example with its own code, its language version included.** López de Prado's HRP
+  example is Python 2: `random.randint(0, 4)` drew `int(random() * 5)`, and Python 3's `randint` gives other
+  values for the same seed. Write the old draw out, and confirm the regeneration on a printed by-product
+  (condition number, the IVP column) before comparing the result.
+- **A library is a cross-check only where it follows the paper.** PyPortfolioOpt clusters HRP on d, not the
+  paper's d̃, so it cannot confirm that step; say which steps a cross-check covers.
+- **Symmetrise matrices before SciPy distance code.** `np.corrcoef` is symmetric only to rounding and
+  `squareform` rejected it: HRP raised on the paper's own data. Derive, symmetrise, then set the diagonal.
 - **Required inputs over magic defaults** when a default would silently mean the wrong units
   (e.g. `arrival_price` is keyword-only and required).
 
@@ -423,12 +435,12 @@ paper covers cases, tracks, metrics, runs, results and error analysis.
 | :--- | :--- | :--- |
 | Provenance / bi-temporal | `core/provenance.py`, `core/temporal.py` | `CitationRef`, `SourcedValue`, `SourceStore` + `ProvenanceGate(store)` (citation resolution), DuckDB as-of queries |
 | Invariants | `core/invariants.py` | Z3 identity checks; covenant arithmetic |
-| Statement graph | `core/graph.py` | one-year projection from an opening balance sheet (must balance), no plug; `with_drivers` for scenario copies; hand-checked, not reference-checked |
+| Statement graph | `core/graph.py` | one-year projection from an opening balance sheet (must balance), no plug; `with_drivers` for scenario copies; checked against an independent double-entry ledger (`tests/reference/test_statement_graph_reference.py`), not a published example; depreciation assumed inside COGS/SG&A |
 | Fixed income | `core/fixed_income.py` | bonds (price, durations, convexity, DV01), Nelson-Siegel, Merton |
 | Derivatives | `core/derivatives.py` | BSM + Greeks, CRR, implied vol, SABR (Hagan 2002), butterfly check |
 | Econometrics | `core/econometrics.py` | ADF, Engle-Granger + OU half-life, GARCH(p,q) (audited) |
 | Financial ML | `core/financial_ml.py`, `core/backtest_overfitting.py` | fractional differencing, d* search, triple barrier (audited); DSR, PSR, PBO (reference-checked); purged K-fold and CPCV (tested against definitions only) |
-| Execution / portfolio | `core/execution.py` | LOB snapshot, Almgren-Chriss (audited), Black-Litterman, HRP (not yet audited) |
+| Execution / portfolio | `core/execution.py` | LOB snapshot (Cont-Kukanov-Stoikov OFI, weighted mid), Almgren-Chriss, Black-Litterman (Idzorek 2004), HRP (López de Prado 2016 Exhibit 7): all reference-checked; reference tests in `tests/reference/test_portfolio_reference.py`, `test_order_book_reference.py`; PyPortfolioOpt test-only |
 | Sustainability | `core/sustainability.py` | WACI, carbon-tax stress, SLB step-up |
 | Forensics | `agents/forensics.py` | Beneish (1999), Altman (1968) |
 | Agents | `agents/`, `runtime/`, `framework/` | extraction with repair, research dossier, rule-based committee, search, scenario tree; what each does: `docs/agents.md`; workflows: `docs/agent-workflows.md` |
@@ -516,3 +528,9 @@ Keep rules short and concrete. Remove rules that no longer apply. Add an entry b
 - 2026-11-30: Scenario tree fixed (expected value over every branch, `pruned_probability`, `None` when a
   branch does not balance, scenarios validated); summary-coverage rule updated, rule on validating model
   output at the tool; familiar-packages rule for tutorials (maintainer direction).
+- 2026-12-01: Order book, Black-Litterman and HRP audit (7.3): rules on implementing a paper's general case,
+  regenerating a paper's example with its own (Python 2) code, library cross-checks only where they follow the
+  paper, symmetrising before SciPy; repo map rows for execution and the statement graph (ledger check).
+- 2026-12-04: Community docs must match the repository's settings: CONTRIBUTING.md sent people to GitHub
+  Discussions and an `academic-collaboration` label, neither of which existed. Check settings and labels
+  (`gh api repos/revendrat/lilavati --jq .has_discussions`, `.../labels`) before naming a channel.

@@ -60,7 +60,8 @@ class StatementGraph:
 
     - Income statement: COGS = revenue × (1 − gross margin); SG&A = revenue × ``sga_ratio``; interest =
       opening debt × ``interest_rate``; tax = max(0, pre-tax income × ``tax_rate``), so a loss earns no
-      tax credit.
+      tax credit. There is no separate depreciation line: COGS and SG&A are taken to include depreciation
+      (as in income statements that do not show it separately), which CFO adds back.
     - Closing receivables = revenue / 365 × DSO; closing payables = COGS / 365 × DPO.
     - Cash flow: CFO = net income + depreciation − Δreceivables + Δpayables; CFI = −capex; CFF = 0.
     - Closing balances: net PP&E = opening + capex − depreciation; retained earnings = opening + net

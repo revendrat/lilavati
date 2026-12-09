@@ -18,7 +18,7 @@ import re
 import sys
 from pathlib import Path
 
-FILES = ["README.md", "CONTRIBUTING.md", "SECURITY.md"]
+FILES = ["README.md", "CONTRIBUTING.md", "SECURITY.md", "SUPPORT.md", "GOVERNANCE.md", "CODE_OF_CONDUCT.md"]
 DOC_DIRS = ["docs"]
 CODE_DIRS = ["src", "examples"]  # docstrings, comments and printed text are user-facing too
 
