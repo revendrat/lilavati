@@ -35,7 +35,7 @@
 \title{\textbf{Read, Compute, Check: Deterministic Tools and Exact Checks for Language-Model Agents in Quantitative Finance}}
 \author{Revendranath Tirumalsety\,\orcidlink{0000-0003-0549-4022}\\[2pt]
 \small Independent researcher\\ \small\href{mailto:revendra.iisc@gmail.com}{\texttt{revendra.iisc@gmail.com}}}
-\date{Full paper submitted to QRD 2027 \quad$\cdot$\quad Draft of 1 December 2026}
+\date{Full paper submitted to QRD 2027 \quad$\cdot$\quad Draft of 10 December 2026}
 
 \begin{document}
 \maketitle
@@ -52,8 +52,8 @@ sources read). We evaluate it with a paired design in which the same benchmark q
 content hash, are posed with and without tools. Without tools, five open-weight models served through one
 provider scored between
 21.2 and 100 per cent on the answers they returned. Pooled over the four models with a tool arm, tools
-raised the mean score by 0.21 (95 per cent case-clustered confidence interval 0.06 to 0.36); 25 questions
-improved and 7 worsened (exact sign test, $p = 0.002$). The gain is concentrated in closed-form pricing
+raised the mean score by 0.21 (95 per cent confidence interval 0.06 to 0.36, clustered by question); of
+80 model--question pairs, 25 improved and 7 worsened. The gain is concentrated in closed-form pricing
 (derivatives: 0.30 to 0.97), whereas on accounting and sustainability cases tools lowered the score,
 because new failures appeared at the tool boundary: malformed calls, looping and a unit mismatch. On
 real 10-K filings, models read all 324 requested line items correctly; the residual errors lay in
@@ -103,8 +103,10 @@ The results are as follows. Without tools, five open-weight models served throug
 21.2 and 100 per cent
 on the answers they returned, and one model missed the price and all three Greeks in each of four
 Black--Scholes cases. With tools, the mean score across the four models that support tool calling rose by
-0.21 on the same questions (95 per cent case-clustered confidence interval 0.06 to 0.36; 25 questions
-better, 48 unchanged, 7 worse; exact sign test $p = 0.002$). The gain is heterogeneous in an informative
+0.21 on the same questions (95 per cent case-clustered confidence interval 0.06 to 0.36; of 80
+model--question pairs, 25 better, 48 unchanged, 7 worse). Counted question by question the evidence is
+weaker: the mean difference was positive for 10 of the 20 questions and negative for 5 (exact sign test
+$p = 0.30$). The gain is heterogeneous in an informative
 way. It is concentrated in closed-form pricing, where the pooled score rose from 0.30 to 0.97 on
 derivatives and from 0.56 to 1.00 on fixed income, while on three-statement accounting and sustainable
 finance tools lowered the score, from 0.90 to 0.75 and from 0.84 to 0.75, because new failures appeared
@@ -317,10 +319,10 @@ gates in tier 3. Counts are those of the repository at the date of this draft
 
 Each engine carries one of four statuses, defined once in code and returned in every tool result: checked
 against an independent reference within a stated tolerance; piloted on named real filings; a fixed
-decision rule over checked components; or not yet checked. Of the 22 engines, 12 are reference-checked,
-four are piloted on real data, one is rule-based and five are not yet checked (\cref{tab:engines}).
+decision rule over checked components; or not yet checked. Of the 22 engines, 15 are reference-checked,
+four are piloted on real data, one is rule-based and two are not yet checked (\cref{tab:engines}).
 Returning the status with the result lets an agent, or a reviewer, distinguish a Black--Scholes price
-that agrees with QuantLib from a portfolio weight that no published example has yet confirmed.
+that agrees with QuantLib from a statement projection that no published example has yet confirmed.
 
 \begin{table}[t]
 \centering
@@ -333,7 +335,7 @@ Area & Engine & Reference & Status \\
 \midrule
 Accounting & Identities, diagnosis, covenant checks (Z3) & closed forms; exhaustive search & reference \\
 Accounting & Multi-year covenant paths (Z3) & exact simulation; exhaustive search & reference \\
-Accounting & Statement graph with driver shocks & hand calculations only & not checked \\
+Accounting & Statement graph with driver shocks & hand calculations; an independent double-entry ledger & not checked \\
 Fixed income & Bond price, durations, convexity, DV01 & QuantLib & reference \\
 Fixed income & Nelson--Siegel curve & \textcite{nelson1987}; QuantLib & reference \\
 Credit & Merton structural model & \textcite{merton1974} & reference \\
@@ -343,9 +345,9 @@ Financial ML & PSR, DSR, probability of backtest overfitting & \textcite{bailey2
 Financial ML & Purged $K$-fold, combinatorial purged CV & definitions only & not checked \\
 Derivatives & BSM, Greeks, CRR, implied volatility, SABR, butterfly & QuantLib; \textcite{hagan2002} & reference \\
 Execution & Almgren--Chriss schedule & \textcite{almgren2001} & reference \\
-Execution & Order-book snapshot & none & not checked \\
-Portfolio & Black--Litterman & none yet & not checked \\
-Portfolio & Hierarchical risk parity & none yet & not checked \\
+Execution & Order-book snapshot & \textcite{cont2014}; \textcite{stoikov2018} (definitions) & reference \\
+Portfolio & Black--Litterman & \textcite{idzorek2004}; \textcite{he1999}; PyPortfolioOpt & reference \\
+Portfolio & Hierarchical risk parity & \textcite{lopezdeprado2016}, Exhibit 7 & reference \\
 Sustainability & WACI, carbon-tax stress, sustainability-linked bond & definitions; hand-computed cases & reference \\
 Forensics & Beneish M-score, Altman Z-score & \textcite{beneish1999}; \textcite{altman1968} & reference \\
 Committee & Rule-based investment committee & rule over checked components & rule-based \\
@@ -359,7 +361,8 @@ Filings & NSE Integrated Filing reader & one filing & pilot \\
 \item \textit{Notes:} ``Reference'' denotes reference-checked; ``pilot'' denotes piloted on real data. Each
 engine's validation page in the repository (\code{docs/validation/}) names the reference, the cases,
 the tolerance measured and the defects found and fixed. ``Definitions only'' means tests against an
-independent implementation of the method's definitions.
+independent implementation of the method's definitions. The order-book sources publish no numerical
+example, so that engine is checked against the papers' definitions and case rules.
 \end{tablenotes}
 \end{threeparttable}
 \end{table}
@@ -371,7 +374,11 @@ that a GARCH(1,2) silently returned a zero second coefficient. The Merton solver
 large equation errors in distress because convergence was never checked. Two Beneish coefficients were
 wrong, one in sign. A Black--Litterman routine returned equal weights when its optimiser failed, and a
 variance built from sums of squares returned $10^{-19}$ rather than zero for a constant strategy and
-passed a zero-variance test. Each is now pinned by a reference test.
+passed a zero-variance test. Hierarchical risk parity clustered on the wrong distance, approximated each
+cluster's variance by a covariance trace and raised an error on the paper's own data; it now reproduces
+all ten weights of the paper's numerical example within 0.0041 percentage points, where the old choices
+moved weights by up to 15.64 points. The order-flow imbalance ignored price moves and gave the wrong sign
+when the best bid ticked up. Each is now pinned by a reference test.
 
 As one example of a reference check, the Deflated Sharpe Ratio implementation reproduces the published
 worked example: an annualised Sharpe ratio of 2.5 selected from 100 trials, with variance across trials of
@@ -493,11 +500,13 @@ For each model, the item-mean confidence interval and the paired difference betw
 percentile bootstrap over questions (5,000 resamples, seed 0). For the pooled comparison across the four
 models, the bootstrap resamples the 20 questions as clusters, so that a question's four paired
 differences move together; this respects the dependence that arises because a hard question is hard for
-every model \parencite{cameron2008}. The direction of change is tested with an exact two-sided sign test on
-the questions whose score changed \parencite{dror2018}. For the real-filing comparison of model-computed
+every model \parencite{cameron2008}. The direction of change is tested with exact two-sided sign tests on
+the questions whose score changed \parencite{dror2018}: for each model over its 20 questions, and pooled
+with one sign per question (that of its mean difference across the four models), because a question's
+four pairs are not independent. For the real-filing comparison of model-computed
 and code-computed ratios, an exact McNemar test is applied to the discordant pairs
-\parencite{mcnemar1947}, and where no error is observed a Clopper--Pearson upper bound on the error rate is
-reported \parencite{clopper1934}. These statistics are computed from stored replies by
+\parencite{mcnemar1947}, and where no error is observed the upper end of the two-sided 95 per cent
+Clopper--Pearson interval is reported as a bound on the error rate \parencite{clopper1934}. These statistics are computed from stored replies by
 \code{scripts/paper\_statistics.py}; all other benchmark figures come from
 \code{scripts/analyse\_results.py}. Answer fields within a question, and questions within a filing, are
 not independent, so the bounds on error rates for the filing studies are indicative.
@@ -588,8 +597,11 @@ whether given figures reconcile (\cref{tab:tracks-results}).
 
 \Cref{tab:paired} compares the same 20 questions with and without tools. Pooled over the four models, the
 mean score rose by 0.21 (95 per cent case-clustered interval 0.06 to 0.36). Of the 80 model--question
-pairs, 25 improved, 48 were unchanged and 7 worsened; an exact sign test on the 32 changed pairs rejects
-equal chances of improvement and deterioration ($p = 0.002$). For the two Qwen models the gain is large
+pairs, 25 improved, 48 were unchanged and 7 worsened. These pairs are not independent, since each
+question contributes four, so the pooled direction is tested question by question: the mean difference
+across the four models was positive for 10 questions, negative for 5 and zero for 5, and an exact sign
+test does not reject equal chances of improvement and deterioration ($p = 0.30$). The clustered interval,
+which uses the size of each change and not only its sign, excludes zero. For the two Qwen models the gain is large
 and individually distinguishable from zero: $+0.300$ (0.10 to 0.50) for Qwen3.6 27B and $+0.408$ (0.11
 to 0.69) for Qwen3.8 27B, with sign-test $p$-values of 0.031 and 0.035. For gpt-oss-120b, already accurate
 without tools, the difference ($+0.050$) is not distinguishable from zero; for gpt-oss-20b, the interval
@@ -617,7 +629,7 @@ Pooled (80 pairs) & 72/80 & & & $+0.211$ ($+0.06$ to $+0.36$) & 25 / 48 / 7 & \\
 percentile bootstrap over the 20 paired differences (5,000 resamples, seed 0); the pooled interval
 resamples the 20 questions as clusters of four pairs. Exact two-sided sign tests on changed pairs:
 Qwen3.6 27B $p = 0.031$; Qwen3.8 27B $p = 0.035$; gpt-oss-20b $p = 0.754$; gpt-oss-120b $p = 1.000$;
-pooled $p = 0.002$. Tool grounding is the share of numeric answer fields equal to a number a tool
+pooled with one sign per question (10 better, 5 same, 5 worse), $p = 0.30$. Tool grounding is the share of numeric answer fields equal to a number a tool
 returned. Over 20 bootstrap seeds the per-model bounds varied by about $\pm 0.01$. Sources:
 \code{results/ANALYSIS.md}; \code{results/paper\_statistics.json}.
 \end{tablenotes}
@@ -699,7 +711,8 @@ partly the harness's. Grounding flagged precisely the field that was wrong.
 \subsection{Reading real filings (RQ3)}
 
 In the first filing study, the four models read all 324 requested line items from four 10-Ks correctly
-(Clopper--Pearson 95 per cent upper bound on the error rate: 1.1 per cent). Computing five ratios
+(bound on the error rate: 1.1 per cent over all 324 readings, or 3.4 per cent over the 108 items read in
+one sample, since the three samples re-read the same items). Computing five ratios
 themselves, they got 225 of 228 right; when code computed the same ratios from the figures they had read,
 all 228 were right (\cref{tab:filings}). The three misses are one model's gross margin for Johnson \&
 Johnson in each of three samples: Qwen3.8 27B read revenue (US\$94,193 million) and cost of revenue
@@ -821,7 +834,7 @@ indications, not rankings. Second, the generated cases are single-step; multi-st
 statements, where reading, computing and checking interleave, is not yet tested. Third, the tool arm's
 answer key comes from the same engines that the tools call, so it measures tool selection, parameter
 extraction and copying, not engine correctness, which is established separately by the reference checks
-of \cref{tab:engines}; five engines are not yet reference-checked. Fourth, no identity failed in the
+of \cref{tab:engines}; two engines are not yet reference-checked. Fourth, no identity failed in the
 real-filing runs, so the diagnosis-driven repair step is implemented and tested on synthetic faults but
 its effect on accuracy with real models is unmeasured; it needs harder inputs, such as PDF page text or
 quarterly columns. Fifth, only open-weight and free-tier models were run, Groq is not deterministic at
