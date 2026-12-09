@@ -2,7 +2,7 @@
 Companion script for Tutorial 04 (docs/tutorials/04_climate_risk_and_sustainable_portfolio.md):
 carbon intensity, carbon-tax stress and a sustainability-linked bond for a synthetic fund.
 
-1. Hierarchical Risk Parity weights (engine not yet audited; 8 periods of returns: illustrative).
+1. Hierarchical Risk Parity weights (López de Prado 2016; 8 periods of returns: illustrative).
 2. TCFD WACI against an illustrative fund mandate of 100 tCO2e per USD m revenue.
 3. A debtor's interest coverage under a carbon price (units: million tCO2e with USD m financials).
 4. Whether a sustainability-linked bond met its target, and the coupon step-up.
@@ -66,7 +66,7 @@ class ClimatePortfolioState(FinancialState):
 
 
 def allocation_node(state: ClimatePortfolioState) -> ClimatePortfolioState:
-    """Hierarchical Risk Parity weights (López de Prado 2016). Engine not yet audited."""
+    """Hierarchical Risk Parity weights (López de Prado 2016)."""
     state.hrp_weights = ExecutionEngine.optimize_hierarchical_risk_parity(
         assets=state.assets, returns_matrix=state.returns_matrix).weights
     return state

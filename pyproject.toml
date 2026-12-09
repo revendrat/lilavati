@@ -69,6 +69,7 @@ dev = [
     "ruff>=0.5.0",
     "mypy>=1.10.0",
     "QuantLib>=1.35",  # test-only: independent reference values
+    "PyPortfolioOpt>=1.5",  # test-only: cross-check for Black-Litterman and HRP
 ]
 docs = [
     "mkdocs>=1.6.0",

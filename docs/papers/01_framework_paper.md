@@ -2,7 +2,7 @@
 
 **Author:** Revendranath Tirumalsety ([ORCID 0000-0003-0549-4022](https://orcid.org/0000-0003-0549-4022))  
 **Subject areas:** Computational finance; artificial intelligence; software for language-model agents  
-**Status:** Working paper, not peer reviewed. Version of 30 November 2026.  
+**Status:** Working paper, not peer reviewed. Version of 1 December 2026.  
 
 ---
 
@@ -18,9 +18,9 @@ computes in text can return a figure that looks plausible and is wrong, and a fi
 cannot be checked. Līlāvatī is an open-source, alpha-stage tool layer that separates the two tasks:
 models read text and choose tools, deterministic engines compute, and checks decide what may pass. It
 exposes 32 tools on eight Model Context Protocol servers over 22 engines. Each engine carries one of
-four validation statuses, reported in every tool result: 12 are checked against independent references
+four validation statuses, reported in every tool result: 15 are checked against independent references
 (papers, textbooks or QuantLib), four are piloted on real filings, one is a fixed decision rule, and
-five are not yet checked. Accounting identities are checked in exact arithmetic with the Z3 solver;
+two are not yet checked. Accounting identities are checked in exact arithmetic with the Z3 solver;
 when they fail, a MaxSMT diagnosis names the smallest sets of figures that could be wrong, and the same
 solver answers covenant questions over input ranges and multi-year paths. Every extracted figure
 carries a citation that is resolved against the sources a pipeline read. A filing-extraction agent uses
@@ -230,7 +230,7 @@ against an independent reference within a stated tolerance; piloted on named rea
 decision rule over checked components; or not yet checked, in which case results should be treated as
 unvalidated. Every tool result returns its engine's status, so an agent can tell a checked engine from
 an unchecked one, and the documentation's status pages are generated from the same list. Of the 22
-engines, 12 are reference-checked, four piloted on real data, one rule-based and five not yet checked
+engines, 15 are reference-checked, four piloted on real data, one rule-based and two not yet checked
 (Table 1).
 
 ---
@@ -246,7 +246,7 @@ validation pages (`docs/validation/`) give each check, the tolerance measured an
 | :--- | :--- | :--- | :--- |
 | Accounting | Identities, diagnosis, covenant checks (Z3) | closed forms; exhaustive search | reference-checked |
 | Accounting | Multi-year covenant paths (Z3) | exact simulation; exhaustive search | reference-checked |
-| Accounting | Statement graph with driver shocks | hand calculations only | not reference-checked |
+| Accounting | Statement graph with driver shocks | hand calculations; an independent double-entry ledger (no published example) | not reference-checked |
 | Fixed income | Bond price, durations, convexity, DV01 | QuantLib | reference-checked |
 | Fixed income | Nelson–Siegel curve | Nelson & Siegel (1987); QuantLib | reference-checked |
 | Credit | Merton structural model | Merton (1974) equations, as in Hull's textbook | reference-checked |
@@ -256,9 +256,9 @@ validation pages (`docs/validation/`) give each check, the tolerance measured an
 | Financial ML | Purged K-fold, combinatorial purged CV | definitions only | not reference-checked |
 | Derivatives | Black–Scholes–Merton, Greeks, CRR, implied volatility, SABR, butterfly check | QuantLib; Hagan et al. (2002) | reference-checked |
 | Execution | Almgren–Chriss schedule | Almgren & Chriss (2000/2001) | reference-checked |
-| Execution | Order-book snapshot | none | not reference-checked |
-| Portfolio | Black–Litterman | none yet | not reference-checked |
-| Portfolio | Hierarchical risk parity | none yet | not reference-checked |
+| Execution | Order-book snapshot | Cont et al. (2014) and Stoikov (2018) definitions | reference-checked |
+| Portfolio | Black–Litterman | Idzorek (2004); He & Litterman (1999); PyPortfolioOpt | reference-checked |
+| Portfolio | Hierarchical risk parity | López de Prado (2016), Exhibit 7 | reference-checked |
 | Sustainability | WACI, carbon-tax stress, sustainability-linked bond | TCFD definition; hand-computed cases | reference-checked |
 | Forensics | Beneish M-score, Altman Z-score | Beneish (1999); Altman (1968) | reference-checked |
 | Committee | Rule-based investment committee | rule over checked components | rule-based |
@@ -346,11 +346,19 @@ strike with Z3 on the given prices.
 
 The Almgren–Chriss schedule (Almgren & Chriss, 2000/2001) minimises expected shortfall plus a risk
 penalty; the audit fixed volatility units and a clipping that held risk-averse schedules to the end. The
-order-book snapshot reports spread, microprice and a simplified order-flow imbalance (the change in
-best-bid size minus the change in best-ask size); it is not reference-checked. Black–Litterman (Black &
-Litterman, 1992) and hierarchical risk parity are implemented but not yet checked against published
-examples; the audit fixed a Black–Litterman fallback that returned equal weights when the optimiser
-failed.
+order-book snapshot reports spread, the size-weighted mid price (Stoikov's (2018) weighted mid-price, not
+his model-based micro-price) and the order-flow imbalance of Cont et al. (2014), which counts price moves:
+the audit replaced a size-only proxy that gave the wrong sign when the best bid moved up. No numerical
+example is published for these, so they are checked against the papers' definitions and case rules.
+Black–Litterman (Black & Litterman, 1992) reproduces Idzorek's (2004) worked example, implied returns,
+posterior returns and unconstrained weights, within 0.0066 percentage points of the printed two-decimal
+values, and He and Litterman's (1999) equilibrium returns; an earlier fix removed a fallback that
+returned equal weights when the optimiser failed. Hierarchical risk parity now follows López de Prado
+(2016) and reproduces all ten weights of the paper's numerical example (Exhibit 7) within 0.0041 points,
+on data regenerated with the paper's own code and seeds. The audit found that the implementation
+clustered on the wrong distance, approximated the cluster variance by a covariance trace, and raised an
+error on the paper's own data; the old choices moved weights by up to 15.64 points
+(`tests/reference/test_portfolio_reference.py`).
 
 ### 4.7 Sustainable finance and forensics
 
@@ -526,9 +534,10 @@ Seven limitations qualify the results.
 
 1. **The design rule is not enforced.** No gate yet rejects a number in an answer that no tool or source
    produced (section 3.1).
-2. **Five engines are not reference-checked:** the statement graph (checked against hand calculations only;
-   until 27 November 2026 it balanced by an equity plug, so its balance check could not fail), purged
-   cross-validation, the order-book snapshot, Black–Litterman and hierarchical risk parity.
+2. **Two engines are not reference-checked:** the statement graph (checked against hand calculations and an
+   independent double-entry ledger, but not a published example; until 27 November 2026 it balanced by an
+   equity plug, so its balance check could not fail) and purged cross-validation. The order-book metrics
+   are checked against definitions only, because their sources publish no numerical example.
 3. **The real-data pilots are small:** five 10-Ks for SEC extraction, one 10-K for the PDF parser and one
    Indian filing for the crosswalk and the NSE reader.
 4. **Identity checks verify the given numbers.** They cannot catch a wrong figure that no identity
@@ -584,6 +593,8 @@ Chen, Z., Chen, W., Smiley, C., Shah, S., Borova, I., Langdon, D., … Wang, W. 
 
 Colebrooke, H. T. (Trans.). (1817). *Algebra with arithmetic and mensuration from the Sanscrit of Brahmegupta and Bhascara*. John Murray.
 
+Cont, R., Kukanov, A., & Stoikov, S. (2014). The price impact of order book events. *Journal of Financial Econometrics*, *12*(1), 47–88. <!-- VERIFY: DOI; checked against arXiv:1011.6402v3, section 2.1. -->
+
 de Moura, L., Kong, S., Avigad, J., van Doorn, F., & von Raumer, J. (2015). The Lean theorem prover (system description). In *Automated Deduction – CADE-25* (Lecture Notes in Computer Science, Vol. 9195). Springer. https://doi.org/10.1007/978-3-319-21401-6_26
 
 De Moura, L., & Bjørner, N. (2008). Z3: An efficient SMT solver. In *Tools and Algorithms for the Construction and Analysis of Systems (TACAS 2008)* (pp. 337–340). Springer.
@@ -593,6 +604,12 @@ Engle, R. F., & Granger, C. W. J. (1987). Co-integration and error correction: R
 Garcez, A. D., Gori, M., Lamb, L. C., Serafini, L., Spranger, M., & Tran, S. N. (2019). Neural-symbolic computing: An effective methodology for principled integration of machine learning and reasoning. *Journal of Applied Logics*, *6*(4), 611–631.
 
 Hagan, P. S., Kumar, D., Lesniewski, A. S., & Woodward, D. E. (2002). Managing smile risk. *Wilmott Magazine*, September, 84–108.
+
+He, G., & Litterman, R. (1999). *The intuition behind Black-Litterman model portfolios*. Goldman Sachs Investment Management Research.
+
+Idzorek, T. M. (2004). *A step-by-step guide to the Black-Litterman model: Incorporating user-specified confidence levels* [Working paper, draft of 20 July 2004]. Zephyr Associates.
+
+López de Prado, M. (2016). Building diversified portfolios that outperform out of sample. *The Journal of Portfolio Management*, *42*(4), 59–69. <!-- VERIFY: pages and DOI; checked against SSRN 2708678, version of 23 May 2016. -->
 
 López de Prado, M. (2018). *Advances in financial machine learning*. John Wiley & Sons.
 
@@ -613,6 +630,8 @@ Paulson, L. C. (1994). *Isabelle: A generic theorem prover* (Lecture Notes in Co
 Reiter, R. (1987). A theory of diagnosis from first principles. *Artificial Intelligence*, *32*(1), 57–95.
 
 Schick, T., Dwivedi-Yu, J., Dessì, R., Raileanu, R., Lomeli, M., Zettlemoyer, L., … Scialom, T. (2023). Toolformer: Language models can teach themselves to use tools. In *Advances in Neural Information Processing Systems 36*. <!-- VERIFY: complete the author list from the paper. -->
+
+Stoikov, S. (2018). The micro-price: A high-frequency estimator of future prices. *Quantitative Finance*, *18*(12), 1959–1966. https://doi.org/10.1080/14697688.2018.1489139
 
 Tirumalsety, R. (2026). *Līlāvatī-Bench: A pilot benchmark of numerical fidelity and tool use for financial language-model agents* [Working paper]. https://github.com/revendrat/lilavati/blob/main/docs/papers/02_benchmark_paper.md
 

@@ -43,7 +43,7 @@ class BalanceSheet(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     cash_and_equivalents: float = Field(
-        ..., description="Liquid cash and cash equivalents (cash plug)"
+        ..., description="Cash and cash equivalents"
     )
     accounts_receivable: float = Field(default=0.0, description="Uncollected customer billings")
     inventory: float = Field(default=0.0, description="Inventory on hand")

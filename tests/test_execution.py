@@ -14,6 +14,8 @@ def test_lob_microstructure() -> None:
         ask_size=100.0,
         prev_bid_size=180.0,
         prev_ask_size=110.0,
+        prev_best_bid=100.0,
+        prev_best_ask=101.0,
     )
 
     assert metrics.spread == 1.0
