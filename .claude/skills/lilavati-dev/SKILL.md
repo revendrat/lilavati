@@ -531,3 +531,6 @@ Keep rules short and concrete. Remove rules that no longer apply. Add an entry b
 - 2026-12-01: Order book, Black-Litterman and HRP audit (7.3): rules on implementing a paper's general case,
   regenerating a paper's example with its own (Python 2) code, library cross-checks only where they follow the
   paper, symmetrising before SciPy; repo map rows for execution and the statement graph (ledger check).
+- 2026-12-04: Community docs must match the repository's settings: CONTRIBUTING.md sent people to GitHub
+  Discussions and an `academic-collaboration` label, neither of which existed. Check settings and labels
+  (`gh api repos/revendrat/lilavati --jq .has_discussions`, `.../labels`) before naming a channel.
