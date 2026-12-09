@@ -213,6 +213,11 @@ Describe this accurately; never write "proven", "formally guaranteed", "audited"
 - Never re-roll model failures. `--resume` once re-ran unparsable answers along with provider errors,
   lifting a score from 0.4417 to 0.4667. Re-run only errors and empty replies; record
   `finish_reason` so truncation is distinguishable from a wrong answer.
+- **A test uses the same independent unit as the interval.** Four models answering the same 20 questions
+  give 80 pairs, not 80 independent observations: the QRD draft's sign test over the pairs gave p = 0.002
+  while its interval was (rightly) clustered by question; one sign per question gives p = 0.30. Repeated
+  samples of the same filing are the same case: a bound over 324 readings (1.1%) is 3.4% over the 108
+  items read. Name the unit next to every p-value and bound (`scripts/paper_statistics.py`).
 - **Results are evidence: publish and never edit them.** `results/**/*.jsonl` are tracked; each run
   script writes `<out>.meta.json` (settings, prompt version, git commit); older runs are described
   in `results/legacy_metadata.json` (`null` when unknown, never a guess);
@@ -534,3 +539,6 @@ Keep rules short and concrete. Remove rules that no longer apply. Add an entry b
 - 2026-12-04: Community docs must match the repository's settings: CONTRIBUTING.md sent people to GitHub
   Discussions and an `academic-collaboration` label, neither of which existed. Check settings and labels
   (`gh api repos/revendrat/lilavati --jq .has_discussions`, `.../labels`) before naming a channel.
+- 2026-12-10: Rule on the independent unit of a test (the QRD draft's pooled sign test counted 80 dependent
+  model-question pairs; repeated filing samples counted as separate readings); `check_all.py` runs
+  `paper_statistics.py --check`.

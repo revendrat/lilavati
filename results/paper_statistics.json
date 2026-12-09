@@ -43,7 +43,12 @@
       "improved": 25,
       "same": 48,
       "worse": 7,
-      "sign_test_p": 0.002102
+      "question_level": {
+        "improved": 10,
+        "same": 5,
+        "worse": 5,
+        "sign_test_p": 0.301758
+      }
     },
     "sign_tests": {
       "openai/gpt-oss-120b": {
@@ -129,6 +134,9 @@
       "items_correct_arm_b": 324,
       "items_total_arm_b": 324,
       "items_error_upper95": 0.0113,
+      "items_correct_one_sample": 108,
+      "items_total_one_sample": 108,
+      "items_error_upper95_one_sample": 0.0336,
       "ratio_pairs": 228,
       "ratios_model_computed_correct": 225,
       "ratios_code_computed_correct": 228,

@@ -11,10 +11,16 @@ What it adds to ANALYSIS.md:
 - per-track item means without and with tools for the four models that have both arms;
 - a pooled paired difference over all four models (80 pairs), with a case-clustered bootstrap
   (resampling the 20 questions, so a question's four pairs move together);
-- exact two-sided sign tests on the questions that got better or worse with tools;
+- exact two-sided sign tests on the questions that got better or worse with tools: per model (20
+  questions each), and pooled at the question level (the sign of each question's mean difference over
+  the four models). The 80 pairs are counted, not tested: a question's four pairs are not independent,
+  and a sign test over them would ignore the clustering the bootstrap respects (it gave p = 0.002 where
+  the question-level test gives 0.30);
 - a decomposition of each run's lost score into non-answers by class and wrong answers;
 - the real-filing pilots: exact McNemar test for model-computed vs code-computed ratios, and
-  Clopper-Pearson upper bounds on the error rate where no error was observed.
+  Clopper-Pearson bounds on the error rate (the upper end of the two-sided 95% interval, i.e. a one-sided
+  97.5% bound). For the line items the bound is given over every reading and over one sample per
+  (filing, model), since the three samples re-read the same items.
 """
 
 from __future__ import annotations
@@ -37,6 +43,7 @@ from lilavati.bench.runner import BenchmarkRunner
 RESULTS = Path("results")
 OUT = RESULTS / "paper_statistics.json"
 N_BOOT, SEED = 5000, 0
+TIE = 1e-12  # a question's summed score difference within this of zero counts as unchanged (float noise)
 MODELS = ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.6-27b", "qwen/qwen3.8-27b"]
 
 
@@ -90,7 +97,14 @@ def benchmark() -> dict[str, Any]:
         "improved": sum(d > 0 for d in flat), "same": sum(d == 0 for d in flat),
         "worse": sum(d < 0 for d in flat),
     }
-    pooled["sign_test_p"] = round(binomtest(pooled["improved"], pooled["improved"] + pooled["worse"]).pvalue, 6)
+    # Question level: one sign per question (its summed difference over the four models), so the test
+    # treats the 20 questions, not the 80 dependent pairs, as the independent units.
+    q_sum = [sum(diffs[cid]) for cid in ids]
+    q_up, q_down = sum(s > TIE for s in q_sum), sum(s < -TIE for s in q_sum)
+    pooled["question_level"] = {
+        "improved": q_up, "same": len(ids) - q_up - q_down, "worse": q_down,
+        "sign_test_p": round(binomtest(q_up, q_up + q_down).pvalue, 6),
+    }
 
     sign_tests = {}
     for i, m in enumerate(MODELS):
@@ -123,6 +137,13 @@ def filings() -> dict[str, Any]:
     items_n = sum(r["items_total"] for r in a.values())
     items_ok_b = sum(r["items_correct"] for r in b.values())
     items_n_b = sum(r["items_total"] for r in b.values())
+    # One sample per (filing, model): the samples re-read the same items, so these are the distinct readings.
+    first_sample: dict[tuple[str, str], int] = {}
+    for t, m, s in a:
+        first_sample[(t, m)] = min(s, first_sample.get((t, m), s))
+    first = [a[(t, m, s)] for (t, m), s in first_sample.items()]
+    items_ok_1 = sum(r["items_correct"] for r in first)
+    items_n_1 = sum(r["items_total"] for r in first)
     a_ok = b_ok = n = only_a = only_b = 0
     for k in keys:
         for ratio, ok_a in a[k]["ratio_ok"].items():
@@ -143,6 +164,9 @@ def filings() -> dict[str, Any]:
             "items_correct_arm_b": items_ok_b, "items_total_arm_b": items_n_b,
             "items_error_upper95": round(_cp_upper(items_n - items_ok, items_n) if items_ok < items_n
                                          else 1 - (0.025 ** (1 / items_n)), 4),
+            "items_correct_one_sample": items_ok_1, "items_total_one_sample": items_n_1,
+            "items_error_upper95_one_sample": round(_cp_upper(items_n_1 - items_ok_1, items_n_1)
+                                                    if items_ok_1 < items_n_1 else 1 - (0.025 ** (1 / items_n_1)), 4),
             "ratio_pairs": n, "ratios_model_computed_correct": a_ok, "ratios_code_computed_correct": b_ok,
             "discordant_model_only": only_a, "discordant_code_only": only_b,
             "mcnemar_exact_p": None if mcnemar is None else round(mcnemar, 4),

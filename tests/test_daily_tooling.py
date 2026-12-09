@@ -92,4 +92,5 @@ def test_check_all_counts_failures_and_reports_papers(tmp_path: Path, capsys: py
 
 def test_check_all_lists_every_gate() -> None:
     names = [c.name for c in ca.CHECKS]
-    assert names == ["lint", "types", "tests", "docs", "claims", "tutorials", "analysis", "manifest", "papers"]
+    assert names == ["lint", "types", "tests", "docs", "claims", "tutorials", "analysis", "manifest", "statistics",
+                     "papers"]

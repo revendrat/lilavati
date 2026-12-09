@@ -1,7 +1,7 @@
 """Every check in one command: the gate before a pull request and at the close of a day's goal.
 
 Runs lint, types, tests, the strict docs build, the claims linter, the tutorial code, the results
-analysis and manifest checks, in that order, and prints one line per check. The paper check
+analysis, manifest and paper-statistics checks, in that order, and prints one line per check. The paper check
 (`check_papers_current.py`) is reported, not failed on: a milestone newer than a paper means "revise the
 paper" (developer skill, section 4c), which is judged at the close of the day.
 
@@ -39,6 +39,7 @@ CHECKS: tuple[Check, ...] = (
     Check("tutorials", (PY, "scripts/check_tutorials.py"), slow=True),
     Check("analysis", (PY, "scripts/analyse_results.py", "--check")),
     Check("manifest", (PY, "scripts/build_results_manifest.py", "--check")),
+    Check("statistics", (PY, "scripts/paper_statistics.py", "--check")),
     Check("papers", (PY, "scripts/check_papers_current.py", "--strict"), report_only=True),
 )
 
