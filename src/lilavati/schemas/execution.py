@@ -18,8 +18,14 @@ class LOBMetrics(BaseModel):
     ask_size: float = Field(..., description="Aggregate volume available at best ask")
     spread: float = Field(..., description="Bid-ask spread (ask - bid)")
     mid_price: float = Field(..., description="Simple arithmetic mid price")
-    micro_price: float = Field(..., description="Volume-weighted microprice")
-    order_flow_imbalance: float = Field(..., description="Order Flow Imbalance (OFI) proxy")
+    queue_imbalance: float = Field(..., description="bid_size / (bid_size + ask_size)")
+    micro_price: float = Field(
+        ...,
+        description="Size-weighted mid price I*ask + (1-I)*bid (Stoikov's 'weighted mid-price', not his micro-price)",
+    )
+    order_flow_imbalance: float = Field(
+        ..., description="Cont-Kukanov-Stoikov (2014) e_n for the update from the previous quote, in shares"
+    )
 
 
 class AlmgrenChrissResult(BaseModel):
@@ -52,7 +58,10 @@ class BlackLittermanResult(BaseModel):
 
     assets: list[str]
     market_prior_weights: list[float]
-    optimal_weights: list[float]
+    optimal_weights: list[float] = Field(..., description="long-only, summing to 1 (CVXPY)")
+    unconstrained_weights: list[float] = Field(
+        ..., description="(delta*Sigma)^-1 E[R], as in He-Litterman (1999) and Idzorek (2004); need not sum to 1"
+    )
     expected_returns: list[float]
     implied_prior_returns: list[float]
     solver: str = Field(default="", description="the solver CVXPY used for the weights")

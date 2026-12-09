@@ -60,7 +60,7 @@ whether a balance sheet still balances, or whether a backtest used data publishe
 - **One validated implementation, shared.** A fix here (such as the GARCH order bug) fixes every agent that
   calls the tool, instead of each team finding it alone.
 - **Small, checkable contributions.** A typical PR is one function plus a reference test that cites its
-  source. Open work: auditing the order book, Black-Litterman and HRP engines; checking purged cross-validation against a reference;
+  source. Open work: checking purged cross-validation and the statement graph against a published reference;
   Heston, Nelson-Siegel-Svensson and key-rate durations; harder multi-step benchmark cases
   ([roadmap](ROADMAP.md)).
 - **Domain expertise counts as much as code.** Practitioners who can supply a worked example from a
@@ -78,7 +78,7 @@ whether a balance sheet still balances, or whether a backtest used data publishe
 | **Quantitative researcher or academic** | Līlāvatī-Bench with no-tool and tool arms; every model reply published with a manifest, bootstrap CIs and paired comparisons; reference-tested engines; the Deflated Sharpe Ratio, the probability of backtest overfitting and purged cross-validation for judging backtests | [Tutorial 06](docs/tutorials/06_analysing_and_publishing_results.md), [Tutorial 09](docs/tutorials/09_is_this_backtest_real.md), [results](results/ANALYSIS.md), [paper drafts](docs/papers/02_benchmark_paper.md) | 🟡 pilot-scale evidence (20 generated cases per model, one pass) |
 | **Credit, equity or risk analyst** | Bond analytics, Merton PD, covenant checks, Beneish and Altman scores, WACI and sustainability-linked bond checks; SEC EDGAR, 10-K and Ind AS connectors, and a reader for NSE's Integrated Filing (Indian listed companies); one-year three-statement scenarios from a filing's balance sheet | Tutorials [01](docs/tutorials/01_build_your_first_financial_agent.md), [03](docs/tutorials/03_forensic_accounting_and_adversarial_committee.md), [04](docs/tutorials/04_climate_risk_and_sustainable_portfolio.md), [08](docs/tutorials/08_real_10k_llm_vs_lilavati.md), [10](docs/tutorials/10_indian_company_from_exchange_filing.md), [11](docs/tutorials/11_scenario_agent_on_three_statements.md) | 🟡 engines validated; statement graph hand-checked, not yet checked against a reference; SEC XBRL extraction piloted on five companies' latest 10-Ks; 10-K PDF parser checked on one filing (Apple FY2026), Ind AS crosswalk on one company's annual results (Maruti Suzuki FY2026) |
 | **AI or agent engineer** | Eight MCP servers; LangGraph, Google ADK and A2A examples; one client for OpenAI-compatible (incl. Groq, Ollama, vLLM), Gemini and Anthropic APIs; a tool-use evaluation harness | [Integrations](docs/integrations.md), [MCP setup](docs/mcp-setup.md), [Tutorial 07](docs/tutorials/07_tools_versus_mental_math.md), [Tutorial 11](docs/tutorials/11_scenario_agent_on_three_statements.md) (model proposes scenarios, code computes and checks) | ✅ live-tested on Gemini and Groq; Anthropic format-tested only |
-| **Model validation, audit or compliance** | Per-engine validation pages (reference, measured tolerance, bugs fixed); provenance on extracted values; Z3 accounting-identity checks; a reproducible evidence trail | [Numerical validation](docs/validation/index.md) | 🟡 order book, Black-Litterman, HRP and statement graph not yet audited; connectors piloted ([connectors page](docs/validation/connectors.md)) |
+| **Model validation, audit or compliance** | Per-engine validation pages (reference, measured tolerance, bugs fixed); provenance on extracted values; Z3 accounting-identity checks; a reproducible evidence trail | [Numerical validation](docs/validation/index.md) | 🟡 statement graph checked against an independent ledger but no published example; connectors piloted ([connectors page](docs/validation/connectors.md)) |
 | **Open-source contributor** | Clear rules (developer skill, CONTRIBUTING), a roadmap with open items, small checkable tasks (one function plus a cited reference test) | [CONTRIBUTING](CONTRIBUTING.md), [roadmap](ROADMAP.md), [to-do](TODO.md) | ✅ |
 | **Enterprise platform team** | Typed Python APIs, local REST serving, Apache-2.0 | [SECURITY.md](SECURITY.md) | 🗺️ not yet enterprise-ready (see below) |
 
@@ -201,14 +201,14 @@ Status legend: ✅ implemented and tested · 🟡 partial · 🗺️ planned (se
 | **Derivatives** | Black-Scholes price and Greeks, CRR American options, implied vol | ✅ | `core/derivatives.py` |
 | | SABR smile calibration, butterfly arbitrage check (Z3) | ✅ | `core/derivatives.py` |
 | | Heston, local vol, full-surface no-arbitrage | 🗺️ | n/a |
-| **Execution & portfolio** | Order-book snapshot (spread, microprice, imbalance) | 🟡 not yet checked against a reference (#14) | `core/execution.py` |
+| **Execution & portfolio** | Order-book snapshot (spread, size-weighted mid, Cont-Kukanov-Stoikov order-flow imbalance) | ✅ (against the papers' definitions) | `core/execution.py` |
 | | Almgren-Chriss schedule (discrete, Almgren & Chriss 2000) | ✅ | `core/execution.py` |
-| | Black-Litterman (weights by CVXPY with Clarabel, solver status checked), hierarchical risk parity | 🟡 not yet checked against a reference (#15, #16) | `core/execution.py` |
+| | Black-Litterman (weights by CVXPY with Clarabel, solver status checked), hierarchical risk parity | ✅ (Idzorek 2004; López de Prado 2016, Exhibit 7) | `core/execution.py` |
 | | VPIN, TWAP/VWAP/POV | 🗺️ | n/a |
 | **Sustainable finance** | WACI, carbon-tax stress test, SLB step-up covenant | ✅ | `core/sustainability.py` |
 | | Full NGFS scenario pathways | 🟡 enum only | `schemas/sustainability.py` |
 | **Verification & data** | Z3 three-statement invariants; diagnosis of which figures could be wrong when they fail | ✅ | `core/invariants.py` |
-| | Statement DAG with driver shocks | 🟡 not yet checked against a reference (hand-checked; no plug, so its balance check can fail) | `core/graph.py` |
+| | Statement DAG with driver shocks | 🟡 not yet checked against a reference (hand-checked and against an independent double-entry ledger; no plug, so its balance check can fail) | `core/graph.py` |
 | | Bi-temporal DuckDB store, `CitationRef` provenance | ✅ | `core/temporal.py`, `core/provenance.py` |
 | | SEC EDGAR XBRL: filing-anchored extraction (5-company live pilot), 10-K PDF parser, Ind AS crosswalk (PDF parser and crosswalk each checked on one company) | ✅ | `connectors/` |
 | | NSE Integrated Filing (Financial) reader: an Ind AS company's exchange filing into the crosswalk, every figure cited (pilot on one filing, 26 of 28 printed items equal) | ✅ | `connectors/nse_integrated_filing.py` |

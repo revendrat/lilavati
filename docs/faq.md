@@ -11,8 +11,10 @@ independently reviewed. See [Project status and limitations](https://github.com/
 
 **Which engines can I rely on?**
 Those with a [validation page](validation/index.md): each lists the independent
-reference (textbook, paper or QuantLib), the tolerance measured and the bugs fixed. The order book,
-Black-Litterman and HRP engines, the statement graph and the data connectors are not yet audited.
+reference (textbook, paper or QuantLib), the tolerance measured and the bugs fixed. Not yet checked
+against a published reference: the statement graph (checked against an independent double-entry ledger)
+and purged cross-validation; the data connectors are piloted on real filings. Every MCP tool result
+states its engine's status.
 
 **Does the Z3 check prove my financial model is correct?** <!-- claims-ok: the answer is no -->
 No. Z3 checks the numbers you give it (for example, assets equal liabilities plus equity, exactly,

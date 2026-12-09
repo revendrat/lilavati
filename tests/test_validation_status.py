@@ -77,6 +77,7 @@ def test_tool_results_carry_the_status_over_mcp() -> None:
     hrp = asyncio.run(call(portfolio, "optimize_portfolio_hierarchical_risk_parity", {
         "assets": ["A", "B", "C"],
         "returns_matrix": [[0.01, 0.02, -0.01], [0.0, -0.01, 0.02], [0.02, 0.01, 0.0], [-0.01, 0.0, 0.01]]}))
-    assert hrp["validation"]["status"] == "not reference-checked"
-    assert "#16" in hrp["validation"]["open_items"]
+    assert hrp["validation"]["status"] == "reference-checked"  # since the 2026-12-01 audit (#16)
+    assert "single linkage" in hrp["validation"]["open_items"]
+    assert hrp["validation"]["page"].endswith("/validation/execution/")
     assert status_for_tool("get_filing_figures")["status"] == "piloted on real data"
