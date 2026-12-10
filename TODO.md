@@ -164,11 +164,20 @@ Do not tag, publish or announce until every item below is true; then ask the mai
       Prado (2016) and reproduces Exhibit 7 (it clustered on d, used the covariance trace and crashed on the paper's
       data); Black-Litterman reproduces Idzorek (2004) Table 6; the order-flow imbalance counts price moves (Cont,
       Kukanov and Stoikov 2014). `docs/validation/execution.md`.
-- [ ] ROADMAP 2.5 still says the derivatives reference-value audit is pending (Phase 7), but the engines are
-      reference-checked (`docs/validation/derivatives.md`). Correct it, and grep ROADMAP for other audits
-      still listed as pending.
-- [ ] Validation pages for sustainability and forensics at the depth of `fixed_income.md`: every check with
-      its reference, the measured tolerance and the status (both pages are under 2 KB).
+- [x] ROADMAP 2.5 corrected (2026-12-10): reference-checked against QuantLib 1.44 and Hagan et al. (2002);
+      2.2 and the Phase 4 goal no longer claim formal verification; the claims linter covers ROADMAP.md. No
+      other audit in ROADMAP was still listed as pending.
+- [x] Validation pages for sustainability and forensics at the depth of `fixed_income.md` (2026-12-10): per
+      function, conventions, checks, references, measured errors (hand-computed cases and exact rational
+      arithmetic on 2,000 seeded cases per function) and status. The audit fixed eleven bugs (seven in sustainability, four in the forensic scores): values exactly at
+      a limit pushed across it by float rounding (WACI, covenant coverage, Beneish cut-off, Altman zone edge),
+      NaN, infinite and negative inputs accepted (a NaN Beneish input reported "LOW RISK"), Beneish zero
+      denominators, 0.0 and infinity reported for undefined ratios, and cancellation in the EBIT decline.
+- [ ] Beneish: four indices fall back to 1.0 (neutral) without saying so: GMI when this year's gross margin
+      is zero, AQI when last year's denominator 1 − (CA + PP&E)/TA is zero, DEPI when this year's
+      depreciation is zero, LVGI when last year's leverage is zero. Report which indices were neutralised
+      (a field next to the score, and in the MCP result), and check what Beneish (1999) does with such firms
+      before choosing between neutralising and refusing (`docs/validation/forensics.md`).
 - [ ] MCP tool descriptions with one or two worked examples and explicit units, for the tools with many or
       nested inputs (Greeks, bonds, Black-Litterman, covenant paths). The QRD paper traced a vega error to a
       description that did not state the unit of the nested Greeks.
