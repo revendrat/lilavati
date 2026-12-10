@@ -164,6 +164,34 @@ Do not tag, publish or announce until every item below is true; then ask the mai
       Prado (2016) and reproduces Exhibit 7 (it clustered on d, used the covariance trace and crashed on the paper's
       data); Black-Litterman reproduces Idzorek (2004) Table 6; the order-flow imbalance counts price moves (Cont,
       Kukanov and Stoikov 2014). `docs/validation/execution.md`.
+- [ ] ROADMAP 2.5 still says the derivatives reference-value audit is pending (Phase 7), but the engines are
+      reference-checked (`docs/validation/derivatives.md`). Correct it, and grep ROADMAP for other audits
+      still listed as pending.
+- [ ] Validation pages for sustainability and forensics at the depth of `fixed_income.md`: every check with
+      its reference, the measured tolerance and the status (both pages are under 2 KB).
+- [ ] MCP tool descriptions with one or two worked examples and explicit units, for the tools with many or
+      nested inputs (Greeks, bonds, Black-Litterman, covenant paths). The QRD paper traced a vega error to a
+      description that did not state the unit of the nested Greeks.
+- [ ] Weighted MaxSMT over competing readings of one figure, extending `diagnose_identities`: identities are
+      hard constraints and each reading is a soft one weighted by its source (XBRL above the 10-K PDF
+      parser). Report the chosen reading with the alternatives and a tie flag, never an arbitrary pick.
+      Hand-solved cases first. The real case, XBRL against the PDF parser on Apple's FY2026 10-K, needs the
+      PDF downloaded by hand (it is not redistributed); more parsers after roadmap 1.5.
+- [ ] Corporate-finance building blocks in `core/`, each checked against QuantLib or a cited worked example
+      (architecture RFC review, 2026-12-10):
+    - [ ] Day-count fractions and compounding conversions, cross-checked against QuantLib.
+    - [ ] XNPV and XIRR: bracketed root finding with a residual check, and a warning when the cash flows
+          change sign more than once.
+    - [ ] WACC, FCFF and FCFE, terminal value and the enterprise-to-equity bridge, against textbook worked
+          problems (choose and cite them first).
+    - [ ] A ratio engine whose outputs carry their inputs' citations (margins, DuPont, working-capital days,
+          leverage and coverage).
+- [ ] Bank statement template (interest income and expense, provisions, loans and deposits; no cost of revenue)
+      so that JPMorgan's 10-K is read instead of refused, with the bank balance identity checked in Z3 (the
+      banks part of 7.5). *Blocked: needs `LILAVATI_SEC_USER_AGENT` to fetch the filing (no cached copy).*
+- [ ] Johnson & Johnson's 10-K is refused because it has no operating-income or paid-in-capital line: decide
+      whether the model should derive or waive those lines, test it on the filing and record it in
+      `docs/validation/connectors.md`. *Blocked: needs `LILAVATI_SEC_USER_AGENT` to fetch the filing.*
 - [ ] Connectors slice of the engine audits (7.3): compare the filing-anchored extraction with an independent
       source (SEC's Financial Statement Data Sets or the XBRL frames API) on the five pilot companies.
       *Blocked: needs sec.gov reachable from the environment and a SEC contact (`LILAVATI_SEC_USER_AGENT`).*
@@ -202,6 +230,7 @@ Do not tag, publish or announce until every item below is true; then ask the mai
 - [ ] Live-data validation of the connectors (7.5): SEC XBRL piloted on five companies. Open here: 10-Qs
       (cash flows are year to date) and banks (their own statement template). The 10-K PDF parser's second
       issuer and a second Ind AS company are separate items below, blocked on downloads.
+      *Blocked: needs `LILAVATI_SEC_USER_AGENT` for live EDGAR (not set on 2026-12-10).*
 - [x] Fiscal-year three-statement path now filing-anchored, without placeholders (2026-11-23).
 - [x] Ind AS crosswalk and 10-K PDF parser: no zero-fill or substitutes; real cash and balance checks
       (2026-11-23).
@@ -262,6 +291,9 @@ Do not tag, publish or announce until every item below is true; then ask the mai
 - [ ] Benchmark process metrics: whether the final answer quotes tool outputs unchanged (no re-rounding or
       unit drift), unit-trap and mixed-scale tables, instructions injected into filing text, and tokens,
       tool rounds and latency in the manifest (accuracy against cost).
+- [ ] Tool-exposure ablation (architecture RFC review, 2026-12-10): the same paired cases with all 32 tools
+      at once, with one role server, and with the example-bearing descriptions; record tokens and tool
+      rounds. Measure this before building any code-execution surface. *Blocked: needs API budget (Groq runs).*
 - [ ] Benchmark v2: all 7 tracks generated, 20+ cases per track, 3+ samples per model, private seed.
       *Blocked: the bigger benchmark run needs API budget; after reviewer feedback.*
 - [ ] Abstention cases (missing or contradictory inputs, where the right answer is "cannot conclude").
@@ -378,3 +410,21 @@ Do not tag, publish or announce until every item below is true; then ask the mai
 2. India as flagship geography: yes or no; who owns the licensing checks?
 3. Capacity: solo or team; this decides whether Phases 10–12 run in sequence or in parallel.
 4. Funding and partners: grants or a university partner would change the timeline.
+5. Import name, before the first PyPI release: `import lilavati` collides with PyPI's `lilavati` 1.0.0
+   (Project-Leelavati, 2024, MIT) and with udgamlabs/lilavati (a 95M-parameter model, October 2026,
+   installed from git). Keep it with a note, or rename to `lilavati_finance` while that is still cheap.
+
+## Architecture RFC of 2026-12-10: decisions
+
+An outside RFC proposed nine work packages. Its evidence was the file tree of 24 November and ROADMAP.md
+up to item 4.7, so much of it was done or already planned (Phases 9-12). The items worth adopting are
+above. Recorded here so that agents do not redo them:
+
+- No code-execution ("Code Mode") tool surface for now: model-written glue code would do arithmetic
+  outside the validated engines. Revisit after the tool-exposure ablation (Phase 9).
+- Deferred tool search is the client's job (Claude Code defers MCP tools). The servers keep tool names
+  and descriptions clear and searchable.
+- One agent kernel, `runtime.NeuroSymbolicAgent`, which `framework/` already wraps.
+- Raw results stay in git (3.2 MB): the `--check` scripts and the manifest test read them.
+- Validation statuses stay the four in `validation_status.py`, with no parallel tier scheme.
+- Optional PDF parsers: permissive licences only (roadmap 1.5).
