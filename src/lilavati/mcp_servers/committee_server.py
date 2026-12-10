@@ -158,7 +158,9 @@ def compute_forensic_beneish_m_score(
     non-current debt. Returns m_score (dimensionless; above -1.78 sets is_likely_manipulator) and the
     eight indices dsri, gmi, aqi, sgi, depi, sgai, lvgi (ratios near 1.0) and tata ((net income - CFO)
     / total assets, a simplification of Beneish's accruals). Fast-growing companies can exceed -1.78
-    through the sales growth index alone; read the indices behind a flag.
+    through the sales growth index alone; read the indices behind a flag. Every input must be finite;
+    revenue and total assets (both years), prior-year receivables and SG&A, and PP&E + depreciation
+    (both years) must be positive, or the tool raises an error naming the input.
     """
     res = ForensicEngine.calculate_beneish_m_score(
         revenue_t=revenue_t,
