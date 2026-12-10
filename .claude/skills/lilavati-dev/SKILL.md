@@ -457,7 +457,7 @@ paper covers cases, tracks, metrics, runs, results and error analysis.
 | Provenance / bi-temporal | `core/provenance.py`, `core/temporal.py` | `CitationRef`, `SourcedValue`, `SourceStore` + `ProvenanceGate(store)` (citation resolution), DuckDB as-of queries |
 | Invariants | `core/invariants.py` | Z3 identity checks; covenant arithmetic |
 | Statement graph | `core/graph.py` | one-year projection from an opening balance sheet (must balance), no plug; `with_drivers` for scenario copies; checked against an independent double-entry ledger (`tests/reference/test_statement_graph_reference.py`), not a published example; depreciation assumed inside COGS/SG&A |
-| Fixed income | `core/fixed_income.py` | bonds (price, durations, convexity, DV01), Nelson-Siegel, Merton |
+| Fixed income | `core/fixed_income.py`, `core/daycount.py` | bonds (price, durations, convexity, DV01), Nelson-Siegel, Merton; day counts (QuantLib's rules, 7 conventions) and compounding conversions |
 | Derivatives | `core/derivatives.py` | BSM + Greeks, CRR, implied vol, SABR (Hagan 2002), butterfly check |
 | Econometrics | `core/econometrics.py` | ADF, Engle-Granger + OU half-life, GARCH(p,q) (audited) |
 | Financial ML | `core/financial_ml.py`, `core/backtest_overfitting.py` | fractional differencing, d* search, triple barrier (audited); DSR, PSR, PBO (reference-checked); purged K-fold and CPCV (tested against definitions only) |
@@ -561,3 +561,6 @@ Keep rules short and concrete. Remove rules that no longer apply. Add an entry b
 - 2026-12-10: Sustainability and forensics re-audit: score cut-offs added to the threshold rule; rules on NaN
   passing comparisons, undefined ratios as `None`, and exact-arithmetic references when no worked example
   exists.
+- 2026-12-10: `core/daycount.py` in the repo map. Where a transcendental function is involved, the exact
+  reference is `decimal` at 60 digits (it has `exp`, `ln`, `sqrt`); it showed QuantLib's own compounding
+  error (2e-10 relative) is larger than ours (3e-15), so a library cross-check states whose error it is.
