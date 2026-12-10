@@ -2,7 +2,7 @@
 
 **Author:** Revendranath Tirumalsety ([ORCID 0000-0003-0549-4022](https://orcid.org/0000-0003-0549-4022))  
 **Subject areas:** Computational finance; artificial intelligence; software for language-model agents  
-**Status:** Working paper, not peer reviewed. Version of 1 December 2026.  
+**Status:** Working paper, not peer reviewed. Version of 10 December 2026.  
 
 ---
 
@@ -259,8 +259,8 @@ validation pages (`docs/validation/`) give each check, the tolerance measured an
 | Execution | Order-book snapshot | Cont et al. (2014) and Stoikov (2018) definitions | reference-checked |
 | Portfolio | Black–Litterman | Idzorek (2004); He & Litterman (1999); PyPortfolioOpt | reference-checked |
 | Portfolio | Hierarchical risk parity | López de Prado (2016), Exhibit 7 | reference-checked |
-| Sustainability | WACI, carbon-tax stress, sustainability-linked bond | TCFD definition; hand-computed cases | reference-checked |
-| Forensics | Beneish M-score, Altman Z-score | Beneish (1999); Altman (1968) | reference-checked |
+| Sustainability | WACI, carbon-tax stress, sustainability-linked bond | TCFD definition; hand-computed cases; exact arithmetic | reference-checked |
+| Forensics | Beneish M-score, Altman Z-score | Beneish (1999); Altman (1968); exact arithmetic | reference-checked |
 | Committee | Rule-based investment committee | rule over checked components | rule-based |
 | Filings | SEC XBRL extraction, three-statement model | five 10-Ks | piloted on real data |
 | Filings | 10-K PDF parser | one 10-K | piloted on real data |
@@ -476,7 +476,13 @@ caught, including the examples noted in section 4: swapped GARCH orders, Merton 
 the equations, wrong Beneish coefficients and an equal-weight fallback in Black–Litterman. While the
 backtest statistics were built, a variance computed from sums of squares returned $10^{-19}$ instead of
 zero for a constant strategy and passed a zero-variance check; variances are now combined from centred
-moments.
+moments. A second pass over the sustainability and forensic engines (10 December 2026) also evaluated
+each formula in exact rational arithmetic on 2,000 random cases per function. The errors were at the
+level of floating-point rounding and no verdict differed, but values exactly at a limit in decimal
+arithmetic were pushed across it by rounding: a Beneish score of $-1.78$, computed as
+$-1.7799999999999998$, was flagged, and an Altman score of 1.81 was classed as distress. A NaN input
+passed every comparison, so a firm with a missing Beneish input was reported as low risk. Limits are now
+compared with a relative tolerance of $10^{-12}$ and every input is checked.
 
 ### 8.2 Filing extraction with repair, on real 10-Ks
 

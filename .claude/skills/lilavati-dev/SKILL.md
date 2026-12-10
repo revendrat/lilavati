@@ -101,7 +101,16 @@ right and every claim being true. These rules come from real bugs found in this 
   `2.1 / 0.7` is `3.0000000000000004`; `(3 - 2.7) / 3` is `0.09999999999999994`. Compare on the
   level (e.g. emissions ≤ baseline·(1 − target)) or with a small relative tolerance, and test the
   exact-boundary case. This includes barrier touches in path labelling: `100 * 1.1` is
-  `110.00000000000001`, so an exact +10% move was labelled "not touched".
+  `110.00000000000001`, so an exact +10% move was labelled "not touched". Score cut-offs too: a Beneish
+  M of exactly −1.78 (computed −1.7799999999999998) was flagged and an Altman Z of 1.81 classed distress.
+  Find a boundary case by solving for inputs whose exact (Fraction) value equals the limit while the
+  float result crosses it (`tests/test_beneish.py`, `tests/reference/test_forensics_reference.py`).
+- **NaN passes every comparison check.** `nan > -1.78` is false, so a NaN Beneish input reported "LOW
+  RISK"; `revenue <= 0` is false for NaN, so a NaN revenue returned a carbon-stress result. Check
+  `math.isfinite` on every input first, then signs, and name the input in the error.
+- **An undefined ratio is `None`, not 0.0 or infinity.** The carbon stress reported a 0.0 EBIT decline for
+  zero EBIT (while the cost took it below zero) and an infinite coverage for zero interest (JSON cannot
+  carry it; the MCP layer sent null while Python returned inf).
 - **Build search grids from integer multiples** (`k * step`), never `np.arange` with a float step:
   `np.arange(0.3, 1.3, 0.3)` includes 1.2 and skips the documented end point 1.0. Do not round
   results to fewer decimals than the step has (0.5625 was reported as 0.562).
@@ -208,6 +217,13 @@ Describe this accurately; never write "proven", "formally guaranteed", "audited"
   in `docs/mcp-setup.md` with the registered tools).
 - Record audit results in `docs/validation/<engine>.md` (check, reference, measured tolerance,
   status pass / fixed / open) and update `docs/validation/index.md`.
+- **Without a published worked example, compare with the definition in exact arithmetic.** Write the
+  formula again in the test with `fractions.Fraction` on the exact binary value of each float input (so the
+  error measured is the engine's rounding alone), run seeded random cases of realistic size, compare
+  verdicts too, and give the test file a `__main__` that prints the worst errors the page quotes
+  (`tests/reference/test_sustainability_reference.py`). Scale errors by the operands where the inputs
+  cancel (EBIT − cost near zero). Check the test fails on a mutated engine (an old coefficient). This
+  found a cancellation: (EBIT − (EBIT − cost)) / |EBIT| had 4.3e-13 relative error, cost / |EBIT| 2.9e-16.
 - Benchmark results: report provider failures (429/503/timeouts/empty replies) separately from
   wrong answers; include a content-free baseline; publish raw outputs in `results/`.
 - Never re-roll model failures. `--resume` once re-ran unparsable answers along with provider errors,
@@ -542,3 +558,6 @@ Keep rules short and concrete. Remove rules that no longer apply. Add an entry b
 - 2026-12-10: Rule on the independent unit of a test (the QRD draft's pooled sign test counted 80 dependent
   model-question pairs; repeated filing samples counted as separate readings); `check_all.py` runs
   `paper_statistics.py --check`.
+- 2026-12-10: Sustainability and forensics re-audit: score cut-offs added to the threshold rule; rules on NaN
+  passing comparisons, undefined ratios as `None`, and exact-arithmetic references when no worked example
+  exists.

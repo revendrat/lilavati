@@ -42,3 +42,45 @@ def test_accruals_coefficient_is_4_679() -> None:
     # net income 100 above CFO on assets of 1000 => TATA = 0.1 => +0.4679
     hi = ForensicEngine.calculate_beneish_m_score(**_args(cfo_t=0.0)).m_score
     assert hi - base == pytest.approx(4.679 * 0.1, abs=1e-9)
+
+
+def test_score_exactly_at_threshold_is_not_flagged() -> None:
+    # DSRI = 135.4 / 100 = 1.354 and TATA = (100 - 20) / 1000 = 0.08, other indices 1. With the
+    # Beneish (1999) coefficients: -2.480 + 0.920 * 0.354 + 4.679 * 0.08 = -2.480 + 0.32568 + 0.37432
+    # = -1.78 exactly. Beneish flags M > -1.78; the float sum is -1.7799999999999998, which the old
+    # comparison flagged as a likely manipulator.
+    res = ForensicEngine.calculate_beneish_m_score(**_args(receivables_t=135.4, cfo_t=20.0))
+    assert res.dsri == pytest.approx(1.354, rel=1e-15) and res.tata == pytest.approx(0.08, rel=1e-15)
+    assert res.m_score == pytest.approx(-1.78, abs=1e-12)
+    assert res.is_likely_manipulator is False
+
+
+def test_score_just_above_threshold_is_flagged() -> None:
+    # TATA 0.081 adds 4.679 * 0.001 = 0.004679: M = -1.775321 > -1.78
+    res = ForensicEngine.calculate_beneish_m_score(**_args(receivables_t=135.4, cfo_t=19.0))
+    assert res.m_score == pytest.approx(-1.775321, abs=1e-12)
+    assert res.is_likely_manipulator is True
+
+
+@pytest.mark.parametrize("field", list(_args()))
+@pytest.mark.parametrize("bad", [float("nan"), float("inf"), float("-inf")])
+def test_non_finite_input_raises_value_error_naming_the_input(field: str, bad: float) -> None:
+    # A NaN input gave M = NaN, and NaN > -1.78 is false, so the firm was reported "LOW RISK".
+    with pytest.raises(ValueError, match=field):
+        ForensicEngine.calculate_beneish_m_score(**_args(**{field: bad}))
+
+
+@pytest.mark.parametrize("field", ["revenue_t", "revenue_t_minus_1", "receivables_t_minus_1",
+                                   "sga_t_minus_1", "total_assets_t", "total_assets_t_minus_1"])
+@pytest.mark.parametrize("value", [0.0, -1.0])
+def test_non_positive_denominator_raises_value_error_naming_the_input(field: str, value: float) -> None:
+    # Zero used to surface as a bare ZeroDivisionError with no hint which input was bad.
+    with pytest.raises(ValueError, match=field):
+        ForensicEngine.calculate_beneish_m_score(**_args(**{field: value}))
+
+
+@pytest.mark.parametrize("year", ["t", "t_minus_1"])
+def test_zero_ppe_plus_depreciation_raises_value_error(year: str) -> None:
+    # The depreciation rate D / (PP&E + D) is undefined when both are zero.
+    with pytest.raises(ValueError, match=f"ppe_{year} \\+ depreciation_{year}"):
+        ForensicEngine.calculate_beneish_m_score(**_args(**{f"ppe_{year}": 0.0, f"depreciation_{year}": 0.0}))

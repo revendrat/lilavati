@@ -12,6 +12,21 @@ import math
 
 from pydantic import BaseModel, ConfigDict, Field
 
+# Published cut-offs: Beneish (1999) flags M > -1.78; Altman (1968) zones < 1.81 and > 2.99.
+BENEISH_THRESHOLD = -1.78
+ALTMAN_DISTRESS_BELOW = 1.81
+ALTMAN_SAFE_ABOVE = 2.99
+# Relative tolerance for comparing a score with a cut-off, so that a score equal to the cut-off in
+# decimal arithmetic is not pushed across it by float rounding (-1.7799999999999998 for -1.78).
+THRESHOLD_REL_TOL = 1e-12
+
+
+def _beyond(value: float, cutoff: float, *, above: bool) -> bool:
+    """True if ``value`` is strictly above (or below) ``cutoff`` by more than the tolerance."""
+    if math.isclose(value, cutoff, rel_tol=THRESHOLD_REL_TOL):
+        return False
+    return value > cutoff if above else value < cutoff
+
 
 class BeneishMScoreResult(BaseModel):
     """Result of Beneish M-Score earnings manipulation analysis."""
@@ -83,11 +98,60 @@ class ForensicEngine:
         Manipulation", Financial Analysts Journal 55(5)):
         M = -4.84 + 0.920*DSRI + 0.528*GMI + 0.404*AQI + 0.892*SGI + 0.115*DEPI
             - 0.172*SGAI + 4.679*TATA - 0.327*LVGI
-        A score above -1.78 flags a likely manipulator.
+        A score above -1.78 flags a likely manipulator; a score within a relative 1e-12 of -1.78
+        counts as equal to it (not flagged), so float rounding cannot flag a score that is exactly
+        -1.78 in decimal arithmetic.
 
         Note: TATA here is the common cash-flow simplification (net income - CFO) / total assets,
         not the original balance-sheet accruals definition; scores can differ from published ones.
+
+        Raises ``ValueError`` naming the input if any input is NaN or infinite, or if a denominator
+        is not positive: revenue and total assets in either year, last year's receivables and SG&A,
+        and PP&E + depreciation in either year. Four indices fall back to 1.0 (neutral) without
+        saying so: GMI when this year's gross margin is zero, AQI when last year's denominator is
+        zero, DEPI when this year's depreciation rate is not positive, LVGI when last year's
+        leverage is not positive (open; see docs/validation/forensics.md).
         """
+        inputs = {
+            "revenue_t": revenue_t,
+            "revenue_t_minus_1": revenue_t_minus_1,
+            "cogs_t": cogs_t,
+            "cogs_t_minus_1": cogs_t_minus_1,
+            "receivables_t": receivables_t,
+            "receivables_t_minus_1": receivables_t_minus_1,
+            "current_assets_t": current_assets_t,
+            "current_assets_t_minus_1": current_assets_t_minus_1,
+            "ppe_t": ppe_t,
+            "ppe_t_minus_1": ppe_t_minus_1,
+            "total_assets_t": total_assets_t,
+            "total_assets_t_minus_1": total_assets_t_minus_1,
+            "depreciation_t": depreciation_t,
+            "depreciation_t_minus_1": depreciation_t_minus_1,
+            "sga_t": sga_t,
+            "sga_t_minus_1": sga_t_minus_1,
+            "long_term_debt_t": long_term_debt_t,
+            "long_term_debt_t_minus_1": long_term_debt_t_minus_1,
+            "current_liabilities_t": current_liabilities_t,
+            "current_liabilities_t_minus_1": current_liabilities_t_minus_1,
+            "net_income_t": net_income_t,
+            "cfo_t": cfo_t,
+        }
+        for name, value in inputs.items():
+            if not math.isfinite(value):
+                raise ValueError(f"{name} must be a finite number, got {value}.")
+        denominators = {
+            name: inputs[name]
+            for name in ("revenue_t", "revenue_t_minus_1", "receivables_t_minus_1", "sga_t_minus_1",
+                         "total_assets_t", "total_assets_t_minus_1")
+        }
+        denominators["ppe_t + depreciation_t"] = ppe_t + depreciation_t
+        denominators["ppe_t_minus_1 + depreciation_t_minus_1"] = ppe_t_minus_1 + depreciation_t_minus_1
+        for name, value in denominators.items():
+            if value <= 0:
+                raise ValueError(
+                    f"{name} must be positive (a Beneish index divides by it), got {value}."
+                )
+
         # DSRI: Days Sales in Receivables Index
         dsri = (receivables_t / revenue_t) / (receivables_t_minus_1 / revenue_t_minus_1)
 
@@ -136,7 +200,7 @@ class ForensicEngine:
             - 0.327 * lvgi
         )
 
-        is_manip = m_score > -1.78
+        is_manip = _beyond(m_score, BENEISH_THRESHOLD, above=True)
         assessment = (
             f"HIGH RISK (M-Score: {m_score:.2f} > -1.78): Financial statements exhibit patterns consistent with earnings manipulation."
             if is_manip
@@ -174,7 +238,9 @@ class ForensicEngine:
         Raises ``ValueError`` naming the input if any input is not finite (NaN or infinity), or if
         ``total_assets``, ``total_liabilities``, ``sales`` or ``market_value_equity`` is not positive.
         Zero total assets or total liabilities make the ratios undefined. Working capital, retained
-        earnings and EBIT may be negative.
+        earnings and EBIT may be negative. Zones follow Altman (1968): below 1.81 distress, above
+        2.99 safe, grey between, edges included; a score within a relative 1e-12 of an edge counts
+        as at it, so float rounding (1.8099999999999998 for 1.81) cannot move it to another zone.
         """
         inputs = {
             "working_capital": working_capital,
@@ -207,12 +273,12 @@ class ForensicEngine:
 
         z = 1.2 * x1 + 1.4 * x2 + 3.3 * x3 + 0.6 * x4 + 0.999 * x5
 
-        if z < 1.81:
+        if _beyond(z, ALTMAN_DISTRESS_BELOW, above=False):
             zone = "Distress"
-        elif z <= 2.99:
-            zone = "Grey"
-        else:
+        elif _beyond(z, ALTMAN_SAFE_ABOVE, above=True):
             zone = "Safe"
+        else:
+            zone = "Grey"
 
         return AltmanZScoreResult(
             z_score=float(z),

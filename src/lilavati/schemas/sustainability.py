@@ -60,19 +60,34 @@ class CarbonTaxStressResult(BaseModel):
     net_carbon_expense: float = Field(..., description="Net unhedged expense borne by the firm ($)")
     ebit_margin_before_pct: float = Field(..., description="Operating margin before carbon shock")
     ebit_margin_after_pct: float = Field(..., description="Operating margin after carbon shock")
-    ebit_reduction_pct: float = Field(..., description="Decline in operating income as a fraction")
-    interest_coverage_after: float = Field(
-        ..., description="Adjusted interest coverage ratio (EBIT / Interest)"
+    ebit_reduction_pct: float | None = Field(
+        ...,
+        description="Decline in operating income as a fraction of |EBIT|; None when EBIT is zero",
+    )
+    interest_coverage_after: float | None = Field(
+        ...,
+        description=(
+            "Interest coverage after the carbon cost (EBIT after / interest expense, times); None "
+            "when interest expense is zero"
+        ),
     )
     is_covenant_at_risk: bool = Field(
-        ..., description="True if interest coverage drops below covenant floor"
+        ...,
+        description=(
+            "True if coverage is below the covenant floor (relative tolerance 1e-12); False when "
+            "there is no interest expense"
+        ),
     )
 
 
 class SustainabilityLinkedBond(BaseModel):
-    """Debt structure for Sustainability-Linked Bonds (SLBs) with step-up covenants."""
+    """Debt structure for Sustainability-Linked Bonds (SLBs) with step-up covenants.
 
-    model_config = ConfigDict(frozen=True)
+    Every amount and rate must be a finite number: NaN or infinity raises a validation error
+    naming the field.
+    """
+
+    model_config = ConfigDict(frozen=True, allow_inf_nan=False)
 
     isin: str = Field(..., description="International Securities Identification Number")
     notional: float = Field(..., gt=0.0, description="Principal face value ($)")
