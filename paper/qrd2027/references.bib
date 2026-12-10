@@ -20,7 +20,11 @@
   year = {2019}, url = {https://arxiv.org/abs/1908.10063}}
 
 % checked 2026-12-10 (Crossref record of DOI 10.3905/jpm.2014.40.5.094: authors, title, volume, issue, pages).
-% VERIFY: worked example checked against slides, not the article.
+% Worked example checked 2026-12-11 against the authors' accepted preprint ("This version: July 31, 2014",
+% davidhbailey.com/dhbpapers/deflated-sharpe.pdf), section "A Numerical Example": annualised SR 2.5,
+% T = 1250, 250 observations a year, "only a 90% chance", N = 46 gives 0.9505, N = 88 under Normal returns.
+% The remaining inputs (N = 100, V = 1/2, skewness -3, kurtosis 10) and SR0 0.1132 are typeset as equations
+% that did not extract as text; they match the authors' slides, and the engine reproduces 0.9505 from them.
 @article{bailey2014dsr,
   author = {Bailey, David H. and L{\'o}pez de Prado, Marcos},
   title = {The deflated {Sharpe} ratio: Correcting for selection bias, backtest overfitting and non-normality},
@@ -103,6 +107,17 @@
   author = {Idzorek, Thomas M.},
   title = {A step-by-step guide to the {Black--Litterman} model: Incorporating user-specified confidence levels},
   institution = {Zephyr Associates}, type = {Working paper}, year = {2004}}
+
+% checked 2026-12-11 against the attachment itself (federalreserve.gov, SR 26-2, 17 April 2026), which
+% supersedes SR 11-7; quotes in the text are from pages of that PDF; footnote 3 puts generative and
+% agentic AI models out of scope.
+@report{frb2026modelrisk,
+  author = {{Board of Governors of the Federal Reserve System} and {Federal Deposit Insurance Corporation} and {Office of the Comptroller of the Currency}},
+  title = {Supervisory guidance on model risk management},
+  type = {Attachment to SR letter},
+  number = {26-2},
+  date = {2026-04-17},
+  url = {https://www.federalreserve.gov/supervisionreg/srletters/SR2602a1.pdf}}
 
 @inproceedings{demoura2008,
   author = {{de Moura}, Leonardo and Bj{\o}rner, Nikolaj},
@@ -203,6 +218,14 @@
   author = {Nelson, Charles R. and Siegel, Andrew F.},
   title = {Parsimonious modeling of yield curves},
   journal = {The Journal of Business}, year = {1987}, volume = {60}, number = {4}, pages = {473--489}}
+
+% checked 2026-12-11 (PMLR volume 267 bibliography, entry pmlr-v267-patil25a: authors, title, pages).
+@inproceedings{patil2025bfcl,
+  author = {Patil, Shishir G. and Mao, Huanzhi and Yan, Fanjia and Ji, Charlie Cheng-Jie and Suresh, Vishnu and Stoica, Ion and Gonzalez, Joseph E.},
+  title = {The {Berkeley Function Calling Leaderboard} ({BFCL}): From tool use to agentic evaluation of large language models},
+  booktitle = {Proceedings of the 42nd International Conference on Machine Learning},
+  series = {Proceedings of Machine Learning Research}, volume = {267}, pages = {48371--48392},
+  publisher = {PMLR}, year = {2025}, url = {https://proceedings.mlr.press/v267/patil25a.html}}
 
 @article{reiter1987,
   author = {Reiter, Raymond},
