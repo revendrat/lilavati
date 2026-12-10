@@ -184,7 +184,7 @@ Status legend: ✅ implemented and tested · 🟡 partial · 🗺️ planned (se
 
 | Area | Capability | Status | Module |
 | :--- | :--- | :---: | :--- |
-| **Fixed income & credit** | Bond price, Macaulay/modified duration, convexity, DV01 | ✅ | `core/fixed_income.py` |
+| **Fixed income & credit** | Bond price, Macaulay/modified duration, convexity, DV01; day counts (7 conventions) and compounding conversions | ✅ | `core/fixed_income.py`, `core/daycount.py` |
 | | Nelson-Siegel curve fit | ✅ | `core/fixed_income.py` |
 | | Merton structural default model | ✅ | `core/fixed_income.py` |
 | | Covenant checks (net leverage, interest coverage); smallest debt repayment meeting both, and checks over input ranges (Z3); multi-year covenant paths with linked interest and a cash sweep | ✅ | `core/invariants.py`, `core/covenant_paths.py` |

@@ -27,6 +27,40 @@ job shrinks to reading `spot`, `strike`, `rate`, `volatility` and `maturity` fro
 passing them on. The number comes from `DerivativesEngine`, which is tested against QuantLib
 ([validation](../validation/derivatives.md)).
 
+Dates are a second example. How much of a year runs from 29 February to 31 August 2024? The answer
+depends on the day-count convention, and the 30/360 variants differ only in rules about the 31st and the
+end of February that are easy to misremember. Here are the year fractions from `lilavati.core.daycount`,
+tested against QuantLib on 60,401 date pairs per convention ([validation](../validation/fixed_income.md#day-counts-and-compounding-coredaycountpy)),
+tabulated with pandas:
+
+```python
+from datetime import date
+
+import pandas as pd
+
+from lilavati.core.daycount import DayCount, day_count, year_fraction
+
+start, end = date(2024, 2, 29), date(2024, 8, 31)
+rows = [{"convention": c.value, "days": day_count(start, end, c), "year fraction": year_fraction(start, end, c)}
+        for c in DayCount if c is not DayCount.THIRTY_E_360_ISDA]  # 30E/360 ISDA also needs the maturity date
+print(pd.DataFrame(rows).to_string(index=False))
+```
+
+```text
+       convention  days  year fraction
+          ACT/360   184       0.511111
+         ACT/365F   184       0.504110
+     ACT/ACT ISDA   184       0.502732
+30/360 Bond Basis   182       0.505556
+        30/360 US   180       0.500000
+          30E/360   181       0.502778
+```
+
+Six year fractions, from four day counts, for one pair of dates. 30/360 US moves a start on the last day of February to the 30th;
+Bond Basis keeps the 29th, and so keeps the 31st at the end; 30E/360 moves every 31st to the 30th. The
+model's job is to name the convention the instrument uses; the function does the counting. These
+functions are not yet MCP tools.
+
 ## 2. The tools
 
 `lilavati.bench.tool_eval.TOOLS` registers eight tools for every case, so choosing the right one is

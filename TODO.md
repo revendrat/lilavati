@@ -188,7 +188,14 @@ Do not tag, publish or announce until every item below is true; then ask the mai
       PDF downloaded by hand (it is not redistributed); more parsers after roadmap 1.5.
 - [ ] Corporate-finance building blocks in `core/`, each checked against QuantLib or a cited worked example
       (architecture RFC review, 2026-12-10):
-    - [ ] Day-count fractions and compounding conversions, cross-checked against QuantLib.
+    - [x] Day-count fractions and compounding conversions, cross-checked against QuantLib (2026-12-10):
+          `core/daycount.py`, seven conventions with QuantLib 1.44's rules (0 differences on 60,401 date
+          pairs each), simple, compounded and continuous conversions (3.0e-15 relative against 60-digit
+          `decimal`); Tutorial 07; `docs/validation/fixed_income.md`. Part of the bonds engine, so the
+          engine and tool counts quoted in the QRD paper are unchanged.
+    - [ ] Day counts and rate conversions as MCP tools (`compute_year_fraction`, `convert_interest_rate`),
+          so an agent names the convention and the tool counts. Changes the tool count (32) that the QRD
+          paper quotes: after the paper is submitted, or update the paper with it.
     - [ ] XNPV and XIRR: bracketed root finding with a residual check, and a warning when the cash flows
           change sign more than once.
     - [ ] WACC, FCFF and FCFE, terminal value and the enterprise-to-equity bridge, against textbook worked

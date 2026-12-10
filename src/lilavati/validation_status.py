@@ -73,7 +73,8 @@ ENGINES: tuple[Engine, ...] = (
            open_items="hand-checked and checked against an independent double-entry ledger; no published worked "
                       "example yet; debt and dividends held constant",
            readme_row="Statement DAG with driver shocks"),
-    Engine("bonds", "Bond price, durations, convexity, DV01", "II", "core/fixed_income.py",
+    Engine("bonds", "Bond price, durations, convexity, DV01; day counts and compounding", "II",
+           "core/fixed_income.py, core/daycount.py",
            "reference-checked", "validation/fixed_income.md", ("analyze_bond",),
            open_items="maturities off the coupon grid are rounded (#27)",
            readme_row="Bond price, Macaulay/modified duration"),

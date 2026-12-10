@@ -8,7 +8,7 @@ in `tests/reference/`.
 
 | Engine | Page | Bugs fixed in audit | Open items |
 | :--- | :--- | :---: | :--- |
-| Fixed income (bonds, Nelson-Siegel, Merton) | [fixed_income](fixed_income.md) | 1 (Merton solver returned non-solutions in distress) | fractional coupon periods silently rounded; NS start-guess bounds |
+| Fixed income (bonds, day counts and compounding, Nelson-Siegel, Merton) | [fixed_income](fixed_income.md) | 1 (Merton solver returned non-solutions in distress) | fractional coupon periods silently rounded; NS start-guess bounds |
 | Derivatives (BSM, Greeks, CRR, IV, SABR, butterfly) | [derivatives](derivatives.md) | 7 (incl. SABR near-ATM, `is_arbitrage_free`, butterfly ordering, invalid CRR probability) | American Greeks are European BSM Greeks; calendar arbitrage not checked |
 | Invariants (Z3 identities, covenants) | [invariants](invariants.md) | 2 (covenant at-limit false breach; non-finite inputs) | `net_income` unused (no retained-earnings roll-forward) |
 | Sustainability (WACI, carbon tax, SLB) | [sustainability](sustainability.md) | 10 (SLB, WACI and covenant at-threshold rounding; invalid weights; zero baseline; NaN and infinite inputs accepted; negative emissions, price and interest accepted; 0.0 reported for an undefined EBIT decline; infinite coverage for zero interest; cancellation in the EBIT decline) | no published worked example: checked against the definitions, hand-computed and in exact arithmetic |

@@ -2,6 +2,8 @@
 
 ::: lilavati.core.fixed_income
 
+::: lilavati.core.daycount
+
 ::: lilavati.core.derivatives
 
 ::: lilavati.core.econometrics
