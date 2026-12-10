@@ -1,6 +1,7 @@
 # Validation: fixed income engine (`core/fixed_income.py`)
 
-Audited 2026-11-19. Tests: `tests/reference/test_fixed_income_reference.py` (44 tests). The
+Audited 2026-11-19; day counts and compounding added 2026-12-10. Tests:
+`tests/reference/test_fixed_income_reference.py` (44 tests), `tests/reference/test_daycount_reference.py`. The
 tolerances below are the worst errors measured in this session over the test cases. They are not
 bounds derived for all inputs. QuantLib 1.44 is a test-only dependency.
 
@@ -26,6 +27,35 @@ D_mod · P · 1e-4, positive.
 | Field descriptions said "per 100 par" for price and DV01 | n/a | n/a | **fixed** (docs): values are in `face_value` units |
 | Off-cycle maturity (e.g. 5.2y semiannual is priced as 5.0y) | n/a | n/a | **open**: rounded silently; no stub/accrued model |
 | Maturity of half a period or less (`n_periods = 0`) | n/a | n/a | **fixed**: previously raised `ZeroDivisionError`; now a `ValueError` saying no whole coupon period is left (`tests/test_fixed_income.py`) |
+
+## Day counts and compounding (`core/daycount.py`)
+
+Added 2026-12-10. Tests: `tests/reference/test_daycount_reference.py`; running it as a script prints
+the figures below (seed 20261210).
+
+Conventions: dates are `datetime.date` (no time of day, no business-day adjustment); a year fraction is
+negative when the end precedes the start, as in QuantLib. Seven day counts, with QuantLib 1.44's rules
+(`ql/time/daycounters/thirty360.cpp`, `actualactual.cpp`): ACT/360, ACT/365F, ACT/ACT ISDA, 30/360 Bond
+Basis (QuantLib `BondBasis`, not ISDA's 30E/360), 30/360 US (QuantLib `USA`, with its end-of-February
+rules), 30E/360 (Eurobond Basis) and 30E/360 ISDA (needs the termination date, which QuantLib defaults to
+none). Rates are decimals and times are years. Compounding is simple (1 + r t), compounded f times a
+year ((1 + r/f)^(f t)) or continuous (exp(r t)); conversions go through the log of the compound factor
+(log1p, expm1).
+
+| Check | Reference | Tolerance achieved | Status |
+| :--- | :--- | :--- | :--- |
+| Day count and year fraction, 7 conventions × 60,401 date pairs: every pair of 201 dates (the 1st, 15th and 28th to 31st of each month of 2023 to 2025, and the end of February 2000 and 2100), both orders, plus 20,000 random pairs from 1990 to 2060, half of them at month ends | QuantLib 1.44 `dayCount` and `yearFraction` | 0 differences in day count; year fractions identical (0 abs) | pass |
+| Each 30/360 rule on its own case: a 31st start and end (Bond Basis 60, 62 when the start is the 29th; 30E/360 61), the last of February (US 30, 360, 44), the termination-date exception of 30E/360 ISDA (358 at termination, 360 otherwise) | QuantLib 1.44 `thirty360.cpp`, hand-computed | exact | pass |
+| ACT/ACT ISDA across a year end: 184/365 + 182/366 from 1 July 2023 to 1 July 2024; reversed dates give minus that | QuantLib 1.44 `actualactual.cpp` | 0 abs | pass |
+| Compound factor, 2,000 random (rate, t) with rate −5% to 30% and t 0.01 to 50 years, simple, continuous and compounded 1, 2, 4, 12, 52 and 365 times a year | the same formula with Python `decimal` at 60 digits | 2.9e-15 rel (QuantLib's `compoundFactor`: 2.0e-12, from raising a rounded 1 + r/f to the power f t) | pass |
+| Equivalent rate, the same cases, every pair of the 8 rate kinds (128,000 conversions) | `decimal` at 60 digits; QuantLib `InterestRate.equivalentRate` | 3.0e-15 rel (worst: weekly to simple over 48 years); QuantLib's own error reaches 2.0e-10 rel (a 0.019% simple rate converted to daily compounding, where c^(1/(f t)) − 1 cancels), so the two differ by at most 2.0e-10 rel | pass |
+| Round trip A → B → A, same conversions | identity | 2.2e-16 abs | pass |
+| Hand cases: 5% over 2 years gives 1.1, 1.1025, 1.025⁴ and e^0.1; 5% annual is 2(√1.05 − 1) semiannual and ln 1.05 continuous | the definitions, at 60 digits | 1.7e-16 rel | pass |
+| A datetime or string as a date; unknown convention; missing or misplaced termination date; NaN or infinite rate or time; negative time; zero time for a conversion; frequency not a positive whole number, or given for a simple or continuous rate; 1 + r t ≤ 0 or 1 + r/f ≤ 0; factor ≤ 0 | n/a | `TypeError` or `ValueError` naming the input | pass |
+
+**Open.** ACT/ACT ICMA (needs a coupon schedule), business-day calendars and the 30/360 NASD and Italian
+variants are not implemented. `analyze_bond` does not use these functions yet: it values on coupon dates
+(see above). Not exposed as MCP tools yet (TODO.md).
 
 ## `fit_nelson_siegel`
 

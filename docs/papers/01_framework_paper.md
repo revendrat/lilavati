@@ -247,7 +247,7 @@ validation pages (`docs/validation/`) give each check, the tolerance measured an
 | Accounting | Identities, diagnosis, covenant checks (Z3) | closed forms; exhaustive search | reference-checked |
 | Accounting | Multi-year covenant paths (Z3) | exact simulation; exhaustive search | reference-checked |
 | Accounting | Statement graph with driver shocks | hand calculations; an independent double-entry ledger (no published example) | not reference-checked |
-| Fixed income | Bond price, durations, convexity, DV01 | QuantLib | reference-checked |
+| Fixed income | Bond price, durations, convexity, DV01; day counts and compounding conversions | QuantLib | reference-checked |
 | Fixed income | Nelson–Siegel curve | Nelson & Siegel (1987); QuantLib | reference-checked |
 | Credit | Merton structural model | Merton (1974) equations, as in Hull's textbook | reference-checked |
 | Econometrics | ADF, Engle–Granger with half-life, GARCH(p, q) | statsmodels; arch | reference-checked |
