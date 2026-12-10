@@ -16,4 +16,9 @@ Every number in `main.tex` comes from `results/ANALYSIS.md` (`scripts/analyse_re
 `results/paper_statistics.json` (`scripts/paper_statistics.py`) or the script or validation page named
 next to it. Re-run `uv run python scripts/paper_statistics.py --check` and
 `uv run python scripts/analyse_results.py --check` before each revision. Items still to confirm are
-marked `[VERIFY: ...]` in red in the PDF and `% VERIFY` in `references.bib`.
+marked with `\verifyflag{...}` (red in the PDF) and `% VERIFY` in `references.bib`; none remain in the
+version of 11 December 2026.
+
+Submission (from the conference site): abstract of at most 300 words (the paper's is 295), 3-6 keywords,
+manuscript as a PDF of at most 20 MB, a generative-AI disclosure, and the GitHub URL with replication
+instructions (Appendix B).

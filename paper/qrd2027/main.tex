@@ -29,13 +29,15 @@
 \crefname{section}{Section}{Sections}
 
 \newcommand{\verifyflag}[1]{\textcolor{red}{\textbf{[VERIFY: #1]}}}
-\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\codeus}{\textunderscore\allowbreak}
+\newcommand{\code}[1]{{\ttfamily\small\let\_\codeus #1}}
 \newcommand{\lil}{L\={\i}l\={a}vat\={\i}}
 
 \title{\textbf{Read, Compute, Check: Deterministic Tools and Exact Checks for Language-Model Agents in Quantitative Finance}}
-\author{Revendranath Tirumalsety\,\orcidlink{0000-0003-0549-4022}\\[2pt]
+\author{Revendranath Tirumalsety\,\orcidlink{0000-0003-0549-4022}\thanks{This paper merges and revises
+two working papers distributed with the software (\texttt{docs/papers/} in the repository).}\\[2pt]
 \small Independent researcher\\ \small\href{mailto:revendra.iisc@gmail.com}{\texttt{revendra.iisc@gmail.com}}}
-\date{Full paper submitted to QRD 2027 \quad$\cdot$\quad Draft of 10 December 2026}
+\date{Paper for QRD 2027, Conference on Quant, Risk \& Data, IIT Bombay\\ \small Version of 11 December 2026}
 
 \begin{document}
 \maketitle
@@ -52,18 +54,19 @@ sources read). We evaluate it with a paired design in which the same benchmark q
 content hash, are posed with and without tools. Without tools, five open-weight models served through one
 provider scored between
 21.2 and 100 per cent on the answers they returned. Pooled over the four models with a tool arm, tools
-raised the mean score by 0.21 (95 per cent confidence interval 0.06 to 0.36, clustered by question); of
-80 model--question pairs, 25 improved and 7 worsened. The gain is concentrated in closed-form pricing
-(derivatives: 0.30 to 0.97), whereas on accounting and sustainability cases tools lowered the score,
-because new failures appeared at the tool boundary: malformed calls, looping and a unit mismatch. On
-real 10-K filings, models read all 324 requested line items correctly; the residual errors lay in
+raised the mean score by 0.21 (95 per cent confidence interval 0.06 to 0.36, clustered by question),
+although question by question the direction is less certain: averaged across models, 10 of 20 questions
+improved and 5 worsened.
+The gain is concentrated in closed-form pricing (derivatives: 0.30 to 0.97), whereas on accounting and
+sustainability cases tools lowered the score through new failures at the tool boundary, namely malformed
+and repeated calls. On real 10-K filings, models read all 324 requested line items correctly; the residual errors lay in
 arithmetic, in answer keys and in the checker itself. The results imply that the binding constraint for
 financial agents is not reading but specification, computation and the interface between model and
 tool, and that each of these can be made checkable.
 
 \medskip
 \noindent\textbf{Keywords:} large language models; tool use; numerical reliability; accounting identities;
-satisfiability modulo theories; model risk; reproducibility.\\
+satisfiability modulo theories; model risk.\\
 \noindent\textbf{JEL classification:} C63, C88, G17, M41.
 \end{abstract}
 
@@ -193,10 +196,13 @@ constructs (\cref{sec:limitations}).
 \parencite{yao2023react} show that models can learn or be prompted to call external tools and to
 interleave reasoning with actions. Program-aided language models \parencite{gao2023pal} and
 program-of-thoughts prompting \parencite{chen2023pot} delegate arithmetic to an interpreter and improve
-numerical reasoning, including on FinQA. This line of work treats the tool as correct and the interface
-as transparent. In finance neither assumption is safe: an engine must itself be validated against an
-independent reference, and units and conventions (vega per volatility point or per unit, annual or
-per-period rates) must survive the hand-off. Our design measures both.
+numerical reasoning, including on FinQA. The Berkeley Function Calling Leaderboard
+\parencite{patil2025bfcl} tests whether the calls themselves are valid, and finds that models handle single
+calls well while memory, dynamic decision-making and long-horizon reasoning remain open challenges. This
+line of work takes the tool's output as correct and scores either the final answer or the call. In finance
+neither is enough: an engine must itself be validated against an independent reference, and units and
+conventions (vega per volatility point or per unit, annual or per-period rates) must survive the hand-off
+from tool to answer. Our design measures both.
 
 \paragraph{Exact checking and diagnosis.} Satisfiability modulo theories (SMT) solvers decide formulas
 over arithmetic theories \parencite{demoura2008}, and their optimising extensions solve MaxSMT problems
@@ -324,7 +330,7 @@ four are piloted on real data, one is rule-based and two are not yet checked (\c
 Returning the status with the result lets an agent, or a reviewer, distinguish a Black--Scholes price
 that agrees with QuantLib from a statement projection that no published example has yet confirmed.
 
-\begin{table}[t]
+\begin{table}[!tbp]
 \centering
 \begin{threeparttable}
 \caption{Engines, the references they are checked against, and their validation status}\label{tab:engines}
@@ -336,7 +342,7 @@ Area & Engine & Reference & Status \\
 Accounting & Identities, diagnosis, covenant checks (Z3) & closed forms; exhaustive search & reference \\
 Accounting & Multi-year covenant paths (Z3) & exact simulation; exhaustive search & reference \\
 Accounting & Statement graph with driver shocks & hand calculations; an independent double-entry ledger & not checked \\
-Fixed income & Bond price, durations, convexity, DV01 & QuantLib & reference \\
+Fixed income & Bond price, durations, convexity, DV01; day counts and compounding & QuantLib; exact decimal arithmetic & reference \\
 Fixed income & Nelson--Siegel curve & \textcite{nelson1987}; QuantLib & reference \\
 Credit & Merton structural model & \textcite{merton1974} & reference \\
 Econometrics & ADF, Engle--Granger with half-life, GARCH($p$,$q$) & statsmodels; arch & reference \\
@@ -348,7 +354,7 @@ Execution & Almgren--Chriss schedule & \textcite{almgren2001} & reference \\
 Execution & Order-book snapshot & \textcite{cont2014}; \textcite{stoikov2018} (definitions) & reference \\
 Portfolio & Black--Litterman & \textcite{idzorek2004}; \textcite{he1999}; PyPortfolioOpt & reference \\
 Portfolio & Hierarchical risk parity & \textcite{lopezdeprado2016}, Exhibit 7 & reference \\
-Sustainability & WACI, carbon-tax stress, sustainability-linked bond & definitions; hand-computed cases & reference \\
+Sustainability & WACI, carbon-tax stress, sustainability-linked bond & definitions, hand-computed and in exact arithmetic & reference \\
 Forensics & Beneish M-score, Altman Z-score & \textcite{beneish1999}; \textcite{altman1968} & reference \\
 Committee & Rule-based investment committee & rule over checked components & rule-based \\
 Filings & SEC XBRL extraction, three-statement model & five 10-Ks & pilot \\
@@ -361,7 +367,9 @@ Filings & NSE Integrated Filing reader & one filing & pilot \\
 \item \textit{Notes:} ``Reference'' denotes reference-checked; ``pilot'' denotes piloted on real data. Each
 engine's validation page in the repository (\code{docs/validation/}) names the reference, the cases,
 the tolerance measured and the defects found and fixed. ``Definitions only'' means tests against an
-independent implementation of the method's definitions. The order-book sources publish no numerical
+independent implementation of the method's definitions. ``Exact arithmetic'' means comparison with the
+same definitions evaluated in rational or 60-digit decimal arithmetic on seeded random cases, so that the
+measured error is the engine's floating-point rounding alone. The order-book sources publish no numerical
 example, so that engine is checked against the papers' definitions and case rules.
 \end{tablenotes}
 \end{threeparttable}
@@ -372,7 +380,9 @@ evidence for the principle that numerical code must be tested against an indepen
 than against itself. The \code{arch} library orders GARCH arguments opposite to the usual notation, so
 that a GARCH(1,2) silently returned a zero second coefficient. The Merton solver returned points with
 large equation errors in distress because convergence was never checked. Two Beneish coefficients were
-wrong, one in sign. A Black--Litterman routine returned equal weights when its optimiser failed, and a
+wrong, one in sign. A Beneish M-score of exactly $-1.78$, the published cut-off, was computed as
+$-1.7799999999999998$ and flagged as manipulation; an input entered as NaN made the score NaN, and
+because every comparison with NaN is false the firm was reported as low risk. A Black--Litterman routine returned equal weights when its optimiser failed, and a
 variance built from sums of squares returned $10^{-19}$ rather than zero for a constant strategy and
 passed a zero-variance test. Hierarchical risk parity clustered on the wrong distance, approximated each
 cluster's variance by a covariance trace and raised an error on the paper's own data; it now reproduces
@@ -380,10 +390,11 @@ all ten weights of the paper's numerical example within 0.0041 percentage points
 moved weights by up to 15.64 points. The order-flow imbalance ignored price moves and gave the wrong sign
 when the best bid ticked up. Each is now pinned by a reference test.
 
-As one example of a reference check, the Deflated Sharpe Ratio implementation reproduces the published
-worked example: an annualised Sharpe ratio of 2.5 selected from 100 trials, with variance across trials of
-$1/2$, 1,250 daily observations, skewness $-3$ and kurtosis 10, gives an expected maximum Sharpe ratio of
-0.1132 and a DSR of 0.9004 (\code{docs/validation/financial\_ml.md}).
+As one example of a reference check, the Deflated Sharpe Ratio implementation reproduces the worked
+example of \textcite{bailey2014dsr}: an annualised Sharpe ratio of 2.5 selected from 100 trials, with
+variance across trials of $1/2$, 1,250 daily observations, skewness $-3$ and kurtosis 10, gives an
+expected maximum Sharpe ratio of 0.1132 and a DSR of 0.9004, and after 46 trials the DSR is the article's
+0.9505 (\code{docs/validation/financial\_ml.md}).
 
 \subsection{Exact identity checks and their diagnosis}\label{sec:identities}
 
@@ -585,6 +596,35 @@ Black--Scholes arithmetic). For Qwen3.8 27B,
 10.2 of 12.2 lost items were wrong answers, and for ALLaM 2 7B all 15.75 were. Provider failures account
 for most of the Google models' losses, and they say nothing about the models.
 
+\begin{table}[t]
+\centering
+\begin{threeparttable}
+\caption{Where the score is lost: items lost by cause, generated cases}\label{tab:losses}
+\small
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Model & Arm & \makecell[r]{Items\\lost} & \makecell[r]{Wrong\\answer} & Truncated & Unparsable & \makecell[r]{Protocol\\(model error)} \\
+\midrule
+gpt-oss-120b & no tools & 1.25 & 0.25 & 1.00 & -- & -- \\
+ & tools & 0.25 & 0.25 & -- & -- & -- \\
+gpt-oss-20b & no tools & 6.00 & 0.00 & 6.00 & -- & -- \\
+ & tools & 4.25 & 0.25 & -- & -- & 4.00 \\
+Qwen3.6 27B & no tools & 6.00 & 0.00 & 6.00 & -- & -- \\
+ & tools & 0.00 & 0.00 & -- & -- & -- \\
+Qwen3.8 27B & no tools & 12.17 & 10.17 & -- & 2.00 & -- \\
+ & tools & 4.00 & 0.00 & -- & -- & 4.00 \\
+ALLaM 2 7B & no tools & 15.75 & 15.75 & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item \textit{Notes:} Items lost is 20 minus the sum of case scores; it is split by the outcome class of
+each reply, with partially correct answered cases counted under ``wrong answer''. No provider failures
+occurred in these runs. ALLaM 2 7B has no tool arm because the provider does not support tool calling for
+it. Source: \code{results/paper\_statistics.json}.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
 The wrong answers concentrate where the expectation of \cref{sec:framework} places them. Qwen3.8 27B
 missed the price, delta, gamma and vega in all four generated Black--Scholes cases, with median relative
 errors between 0.56 and 2.13, and missed the portfolio carbon intensity in all four sustainability cases.
@@ -592,6 +632,32 @@ ALLaM 2 7B's errors were larger by one to two orders of magnitude: a median rela
 call price and 111 on vega. Pooled over the four models with both arms, the mean score without tools was
 0.30 on derivatives and 0.56 on fixed income, against 0.90 on three-statement accounting, whose cases ask
 whether given figures reconcile (\cref{tab:tracks-results}).
+
+\begin{table}[t]
+\centering
+\begin{threeparttable}
+\caption{Item mean by track, pooled over the four models with both arms}\label{tab:tracks-results}
+\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Track & Questions & No tools & Tools & Change & Content-free \\
+\midrule
+1. Three-statement accounting & 16 & 0.90 & 0.75 & $-0.15$ & 0.50 \\
+2. Fixed income and credit & 16 & 0.56 & 1.00 & $+0.44$ & 0.00 \\
+5. Derivatives & 16 & 0.30 & 0.97 & $+0.67$ & 0.00 \\
+6. Microstructure and execution & 16 & 0.81 & 1.00 & $+0.19$ & 0.00 \\
+7. Sustainable finance & 16 & 0.84 & 0.75 & $-0.09$ & 0.25 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item \textit{Notes:} Four generated questions per track for each of gpt-oss-120b, gpt-oss-20b, Qwen3.6 27B
+and Qwen3.8 27B (16 model--question pairs per track and arm). Tracks 3 and 4 have golden cases only and
+are not generated. ``Content-free'' is the score of an answerer that returns ``true'' for every boolean
+and zero for every number. With four questions per track and model, track-level differences are
+descriptive. Source: \code{results/paper\_statistics.json}.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
 
 \subsection{Computing with tools (RQ2)}
 
@@ -645,61 +711,6 @@ eight-round limit, and on all four sustainability cases gpt-oss-20b issued malfo
 which the provider rejected. Tools thus removed one failure class and introduced another: the loss for
 these two models with tools is almost entirely protocol failure (4.0 of 4.0 items for Qwen3.8 27B and 4.0
 of 4.25 for gpt-oss-20b; \cref{tab:losses}).
-
-\begin{table}[t]
-\centering
-\begin{threeparttable}
-\caption{Item mean by track, pooled over the four models with both arms}\label{tab:tracks-results}
-\small
-\begin{tabular}{@{}lccccc@{}}
-\toprule
-Track & Questions & No tools & Tools & Change & Content-free \\
-\midrule
-1. Three-statement accounting & 16 & 0.90 & 0.75 & $-0.15$ & 0.50 \\
-2. Fixed income and credit & 16 & 0.56 & 1.00 & $+0.44$ & 0.00 \\
-5. Derivatives & 16 & 0.30 & 0.97 & $+0.67$ & 0.00 \\
-6. Microstructure and execution & 16 & 0.81 & 1.00 & $+0.19$ & 0.00 \\
-7. Sustainable finance & 16 & 0.84 & 0.75 & $-0.09$ & 0.25 \\
-\bottomrule
-\end{tabular}
-\begin{tablenotes}\footnotesize
-\item \textit{Notes:} Four generated questions per track for each of gpt-oss-120b, gpt-oss-20b, Qwen3.6 27B
-and Qwen3.8 27B (16 model--question pairs per track and arm). Tracks 3 and 4 have golden cases only and
-are not generated. ``Content-free'' is the score of an answerer that returns ``true'' for every boolean
-and zero for every number. With four questions per track and model, track-level differences are
-descriptive. Source: \code{results/paper\_statistics.json}.
-\end{tablenotes}
-\end{threeparttable}
-\end{table}
-
-\begin{table}[t]
-\centering
-\begin{threeparttable}
-\caption{Where the score is lost: items lost by cause, generated cases}\label{tab:losses}
-\small
-\begin{tabular}{@{}llrrrrrr@{}}
-\toprule
-Model & Arm & \makecell[r]{Items\\lost} & \makecell[r]{Wrong\\answer} & Truncated & Unparsable & \makecell[r]{Protocol\\(model error)} \\
-\midrule
-gpt-oss-120b & no tools & 1.25 & 0.25 & 1.00 & -- & -- \\
- & tools & 0.25 & 0.25 & -- & -- & -- \\
-gpt-oss-20b & no tools & 6.00 & 0.00 & 6.00 & -- & -- \\
- & tools & 4.25 & 0.25 & -- & -- & 4.00 \\
-Qwen3.6 27B & no tools & 6.00 & 0.00 & 6.00 & -- & -- \\
- & tools & 0.00 & 0.00 & -- & -- & -- \\
-Qwen3.8 27B & no tools & 12.17 & 10.17 & -- & 2.00 & -- \\
- & tools & 4.00 & 0.00 & -- & -- & 4.00 \\
-ALLaM 2 7B & no tools & 15.75 & 15.75 & -- & -- & -- \\
-\bottomrule
-\end{tabular}
-\begin{tablenotes}\footnotesize
-\item \textit{Notes:} Items lost is 20 minus the sum of case scores; it is split by the outcome class of
-each reply, with partially correct answered cases counted under ``wrong answer''. No provider failures
-occurred in these runs. ALLaM 2 7B has no tool arm because the provider does not support tool calling for
-it. Source: \code{results/paper\_statistics.json}.
-\end{tablenotes}
-\end{threeparttable}
-\end{table}
 
 Tool grounding shows how far the design principle held. For both Qwen models every numeric answer field
 equalled a number a tool had returned; for the gpt-oss models the shares were 94.4 and 96.4 per cent. The
@@ -821,9 +832,12 @@ Check accounting outputs exactly and report which figures no identity covers. An
 such as covenant compliance, over ranges and paths rather than at points, because corners do not bound a
 linked multi-period problem. And evaluate agents with paired designs that separate provider, protocol and
 specification failures from wrong answers, storing every reply so that the evaluation itself can be
-audited. These practices are consistent with the general principle of model risk management that models
-should be validated independently of their developers and that their limitations should be documented.
-\verifyflag{optionally cite current US supervisory guidance on model risk management; SR 11-7 (2011) may have been superseded in 2026}
+audited. These practices follow the logic of US supervisory guidance on model risk management, which asks for
+``effective challenge'' by experts with ``sufficient independence to maintain objectivity'' and for
+validation that assesses ``a model's reliability and its limitations'' \parencite{frb2026modelrisk}. The
+same guidance places generative and agentic AI models outside its scope. The separation principle keeps
+the computation that determines a figure in conventional quantitative models, to which such guidance
+applies, and leaves the language model to read and to dispatch.
 
 %=====================================================================================================
 \section{Limitations}\label{sec:limitations}
@@ -867,17 +881,23 @@ every number can be traced to a stored reply and a script.
 \section*{Data and code availability}
 The code, tests, validation pages, benchmark cases, every model reply and the analysis scripts are at
 \url{https://github.com/revendrat/lilavati} (code under the Apache License 2.0; results under CC BY 4.0).
-API keys are read from environment variables only. The commands that regenerate every table are listed in
-\cref{app:repro}.
+API keys are read from environment variables only. The commands that regenerate every results table are
+listed in \cref{app:repro}.
 
 \section*{Use of AI tools}
-The software and this text were developed with AI coding assistants under the author's direction. The
-author reviewed the text, the code and every reference, and takes responsibility for the contents.
-\verifyflag{author to confirm the wording and extent of AI use}
+Generative AI was used in both the research and the writing. The software, its tests and the analysis
+scripts were written with an AI coding assistant (Claude Code, Anthropic) under the author's direction,
+and the same assistant drafted and revised this text. No number in the paper was produced by an AI model
+in text: each is computed by a script in the repository from stored model replies or from the engines.
+References were checked against primary sources. The author reviewed the text and the code and takes
+responsibility for the contents.
 
 \printbibliography
 
+\clearpage
 \appendix
+\crefalias{section}{appendix}
+\setcounter{table}{0}\renewcommand{\thetable}{A\arabic{table}}
 %=====================================================================================================
 \section{Benchmark tracks and cases}\label{app:cases}
 
@@ -909,22 +929,27 @@ answers and a relative tolerance. Engines behind the answers implement \textcite
 
 \section{Reproduction}\label{app:repro}
 
-Every table is regenerated from stored replies without network access:
+Every results table is regenerated from stored replies without network access. The manifest check hashes
+every result file; \code{analyse\_results.py} gives the per-model figures of \cref{tab:notools,tab:paired};
+\code{paper\_statistics.py} gives the pooled, per-track, loss and filing statistics
+(\cref{tab:losses,tab:tracks-results,tab:filings}); \code{trivial\_baseline.py} scores the content-free
+answerer; the extraction reports give the first run's faults (\code{x1}) and Panels B and C of
+\cref{tab:filings} (\code{x2}); and the reference tests check
+the engines of \cref{tab:engines}. The last command reproduces a model run, up to provider
+non-determinism; it needs a Groq API key.
 {\footnotesize
 \begin{verbatim}
 uv sync --extra dev
-uv run python scripts/build_results_manifest.py --check  # every result file, hashed
-uv run python scripts/analyse_results.py --check         # Tables 4 and 5 (per model)
-uv run python scripts/paper_statistics.py --check        # pooled, per-track, losses, filings
-uv run python scripts/trivial_baseline.py                # content-free answerer
-uv run python scripts/run_extraction_repair_eval.py --report  # Table 8, B and C
-uv run pytest tests/reference                            # engine reference checks
-\end{verbatim}}
-A model run is reproduced, up to provider non-determinism, with, for example:
-{\footnotesize
-\begin{verbatim}
+uv run python scripts/build_results_manifest.py --check
+uv run python scripts/analyse_results.py --check
+uv run python scripts/paper_statistics.py --check
+uv run python scripts/trivial_baseline.py
+uv run python scripts/run_extraction_repair_eval.py --report x1
+uv run python scripts/run_extraction_repair_eval.py --report x2
+uv run pytest tests/reference
 GROQ_API_KEY=... uv run python scripts/run_llm_baseline.py --provider groq \
-    --model openai/gpt-oss-120b --generated 4 --seed 2026 --max-tokens 8192
+    --model openai/gpt-oss-120b --generated 4 --seed 2026 --max-tokens 8192 \
+    --out rerun_gpt-oss-120b.jsonl
 \end{verbatim}}
 
 \end{document}
