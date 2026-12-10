@@ -78,9 +78,10 @@ def stress_test_carbon_tax_impact(
     pass_through_rate), deducted from EBIT. Emissions times price must be in the same money unit as
     revenue, ebit and interest_expense: with emissions in tCO2e and a price per tonne, pass financials
     in currency units, not millions. pass_through_rate is a fraction in [0, 1]. Returned _pct fields are
-    fractions (0.25 = 25%); interest_coverage_after is EBIT after the cost / interest expense (times);
-    is_covenant_at_risk compares it with covenant_interest_floor (times). Pass scope2 = 0 when the tax
-    covers Scope 1 only.
+    fractions (0.25 = 25%); ebit_reduction_pct is null when ebit is 0. interest_coverage_after is EBIT
+    after the cost / interest expense (times), null when interest_expense is 0; is_covenant_at_risk is
+    true when it is below covenant_interest_floor (times). Pass scope2 = 0 when the tax covers Scope 1
+    only. Inputs must be finite; emissions, price, interest and floor non-negative; revenue positive.
     """
     result = SustainabilityEngine.stress_test_carbon_tax(
         revenue=revenue,

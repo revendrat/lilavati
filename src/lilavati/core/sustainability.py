@@ -9,6 +9,7 @@ Implements rigorous quantitative modeling for:
 
 from __future__ import annotations
 
+import math
 from collections.abc import Sequence
 
 import numpy as np
@@ -19,6 +20,28 @@ from lilavati.schemas.sustainability import (
     SLBCovenantResult,
     SustainabilityLinkedBond,
 )
+
+# Relative tolerance for comparing a computed value with a threshold, so that a value equal to the
+# threshold in decimal arithmetic is not pushed across it by float rounding (e.g. 0.3 / 0.1 is
+# 2.9999999999999996). It is far below any economically meaningful difference.
+THRESHOLD_REL_TOL = 1e-12
+
+
+def _at_or_below(value: float, limit: float) -> bool:
+    """True if ``value <= limit``, counting values within ``THRESHOLD_REL_TOL`` of the limit as equal."""
+    return value <= limit or math.isclose(value, limit, rel_tol=THRESHOLD_REL_TOL)
+
+
+def _require_finite(**values: float) -> None:
+    for name, value in values.items():
+        if not math.isfinite(value):
+            raise ValueError(f"{name} must be a finite number, got {value}.")
+
+
+def _require_non_negative(**values: float) -> None:
+    for name, value in values.items():
+        if value < 0:
+            raise ValueError(f"{name} must be non-negative, got {value}.")
 
 
 class PortfolioCarbonResult(BaseModel):
@@ -35,7 +58,11 @@ class PortfolioCarbonResult(BaseModel):
         ),
     )
     carbon_intensity_clean: bool = Field(
-        ..., description="True if below Paris-aligned benchmark threshold"
+        ...,
+        description=(
+            "True if WACI is at or below the threshold (relative tolerance 1e-12, so a WACI equal "
+            "to the threshold in decimal arithmetic counts as at it)"
+        ),
     )
 
 
@@ -54,7 +81,12 @@ class SustainabilityEngine:
         WACI = sum(w_i * (Emissions_i / Revenue_i_in_millions)), in tCO2e per $M revenue.
 
         Emissions should be Scope 1 + 2 (tCO2e) per TCFD. Weights must be non-negative
-        (long-only); they are normalised to sum to 1.
+        (long-only); they are normalised to sum to 1. ``carbon_intensity_clean`` is WACI <=
+        ``paris_aligned_threshold``, with a relative tolerance of 1e-12 so that a WACI equal to the
+        threshold in decimal arithmetic is not pushed above it by float rounding.
+
+        Raises ``ValueError`` naming the input for a NaN or infinite value, a negative threshold,
+        mismatched lengths, a non-positive revenue, negative emissions or invalid weights.
         """
         w = np.asarray(portfolio_weights, dtype=np.float64)
         e = np.asarray(emissions, dtype=np.float64)
@@ -64,6 +96,11 @@ class SustainabilityEngine:
             raise ValueError(
                 f"Dimension mismatch: weights ({len(w)}), emissions ({len(e)}), revenues ({len(r)})"
             )
+        for name, arr in (("portfolio_weights", w), ("emissions", e), ("revenues_millions", r)):
+            if not np.all(np.isfinite(arr)):
+                raise ValueError(f"{name} must contain only finite numbers (no NaN or infinity).")
+        _require_finite(paris_aligned_threshold=paris_aligned_threshold)
+        _require_non_negative(paris_aligned_threshold=paris_aligned_threshold)
         if np.any(r <= 0):
             raise ValueError("Revenues must be strictly positive to compute carbon intensity.")
 
@@ -81,7 +118,7 @@ class SustainabilityEngine:
         return PortfolioCarbonResult(
             waci=float(waci_val),
             total_carbon_footprint=total_footprint,
-            carbon_intensity_clean=bool(waci_val <= paris_aligned_threshold),
+            carbon_intensity_clean=_at_or_below(waci_val, paris_aligned_threshold),
         )
 
     @staticmethod
@@ -107,11 +144,39 @@ class SustainabilityEngine:
         Units: emissions times price must be in the same money unit as revenue, EBIT and
         interest. Emissions in tCO2e give a liability in dollars, so pass financials in dollars;
         with financials in USD millions, pass emissions in million tCO2e.
+
+        ``ebit_reduction_pct`` is the cost over |EBIT|, and ``None`` when EBIT is zero (a decline
+        relative to zero is undefined). ``interest_coverage_after`` is EBIT after the cost over
+        interest expense, and ``None`` when interest expense is zero; then no coverage covenant can
+        be breached and ``is_covenant_at_risk`` is False. Otherwise the covenant is at risk when
+        coverage is below the floor by more than a relative 1e-12, so coverage equal to the floor in
+        decimal arithmetic (0.3 / 0.1 = 2.9999999999999996 against 3.0) is not a breach.
+
+        Raises ``ValueError`` naming the input for a NaN or infinite input, a non-positive revenue,
+        negative interest expense, emissions, carbon price or covenant floor, or a pass-through rate
+        outside [0, 1]. EBIT may be negative.
         """
+        _require_finite(
+            revenue=revenue,
+            ebit=ebit,
+            interest_expense=interest_expense,
+            scope1_emissions=scope1_emissions,
+            scope2_emissions=scope2_emissions,
+            carbon_price_per_ton=carbon_price_per_ton,
+            pass_through_rate=pass_through_rate,
+            covenant_interest_floor=covenant_interest_floor,
+        )
         if revenue <= 0:
-            raise ValueError("Revenue must be positive.")
+            raise ValueError(f"revenue must be positive, got {revenue}.")
+        _require_non_negative(
+            interest_expense=interest_expense,
+            scope1_emissions=scope1_emissions,
+            scope2_emissions=scope2_emissions,
+            carbon_price_per_ton=carbon_price_per_ton,
+            covenant_interest_floor=covenant_interest_floor,
+        )
         if not (0.0 <= pass_through_rate <= 1.0):
-            raise ValueError(f"Pass-through rate must be in [0, 1], got {pass_through_rate}")
+            raise ValueError(f"pass_through_rate must be in [0, 1], got {pass_through_rate}.")
 
         taxable_emissions = scope1_emissions + scope2_emissions
         gross_liability = taxable_emissions * carbon_price_per_ton
@@ -121,10 +186,16 @@ class SustainabilityEngine:
         ebit_margin_before = ebit / revenue
         ebit_after = ebit - net_carbon_cost
         ebit_margin_after = ebit_after / revenue
-        ebit_reduction_pct = (ebit - ebit_after) / abs(ebit) if ebit != 0 else 0.0
+        # cost / |EBIT| directly: (ebit - ebit_after) / |ebit| is the same value but cancels when
+        # the cost is small next to EBIT (measured in docs/validation/sustainability.md).
+        ebit_reduction_pct = net_carbon_cost / abs(ebit) if ebit != 0 else None
 
-        coverage_after = ebit_after / interest_expense if interest_expense > 0 else float("inf")
-        covenant_at_risk = coverage_after < covenant_interest_floor
+        coverage_after: float | None
+        if interest_expense > 0:
+            coverage_after = ebit_after / interest_expense
+            covenant_at_risk = not _at_or_below(covenant_interest_floor, coverage_after)
+        else:
+            coverage_after, covenant_at_risk = None, False
 
         return CarbonTaxStressResult(
             carbon_price_per_ton=carbon_price_per_ton,
@@ -134,8 +205,8 @@ class SustainabilityEngine:
             net_carbon_expense=float(net_carbon_cost),
             ebit_margin_before_pct=float(ebit_margin_before),
             ebit_margin_after_pct=float(ebit_margin_after),
-            ebit_reduction_pct=float(ebit_reduction_pct),
-            interest_coverage_after=float(coverage_after),
+            ebit_reduction_pct=ebit_reduction_pct,
+            interest_coverage_after=coverage_after,
             is_covenant_at_risk=covenant_at_risk,
         )
 
@@ -148,9 +219,12 @@ class SustainabilityEngine:
         Evaluates whether a Sustainability-Linked Bond (SLB) achieved its Sustainability
         Performance Target (SPT) or triggers the penalty coupon step-up (ICMA SLB
         Principles, 2023). The penalty is the annual extra interest: notional * step-up.
+
+        Raises ``ValueError`` if ``reported_emissions`` is NaN, infinite or negative; the bond's
+        terms are checked when the ``SustainabilityLinkedBond`` is built.
         """
-        if reported_emissions < 0:
-            raise ValueError("Reported emissions must be non-negative.")
+        _require_finite(reported_emissions=reported_emissions)
+        _require_non_negative(reported_emissions=reported_emissions)
         reduction = (bond.baseline_emissions - reported_emissions) / bond.baseline_emissions
         # Compare on the emissions level, with a tiny relative tolerance, so a target that is
         # met exactly is not missed through floating-point rounding (e.g. 3 -> 2.4 at 20%).
