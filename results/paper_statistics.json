@@ -124,6 +124,34 @@
         "model_error": 4.0,
         "wrong_answer": 0.0
       }
+    },
+    "gain_by_cause": {
+      "openai/gpt-oss-120b": {
+        "items_gained": 1.0,
+        "n": 20,
+        "truncated": 1.0,
+        "wrong_answer": 0.0
+      },
+      "openai/gpt-oss-20b": {
+        "items_gained": 1.75,
+        "n": 20,
+        "model_error": -4.0,
+        "truncated": 6.0,
+        "wrong_answer": -0.25
+      },
+      "qwen/qwen3.6-27b": {
+        "items_gained": 6.0,
+        "n": 20,
+        "truncated": 6.0,
+        "wrong_answer": 0.0
+      },
+      "qwen/qwen3.8-27b": {
+        "items_gained": 8.1667,
+        "n": 20,
+        "model_error": -4.0,
+        "unparsable": 2.0,
+        "wrong_answer": 10.1667
+      }
     }
   },
   "filings": {

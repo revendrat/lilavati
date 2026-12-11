@@ -123,8 +123,21 @@ def benchmark() -> dict[str, Any]:
         total = sum(lost.values())
         losses[f"{m} | {arm}"] = {"lost_items": round(total, 4), "n": len(recs),
                                   **{k: round(v, 4) for k, v in sorted(lost.items())}}
+
+    # The paired gain split by cause: items recovered (+) or newly lost (-) per outcome class,
+    # no-tools loss minus tools loss; the classes sum to the change in items lost.
+    gain_by_cause = {}
+    for m in MODELS:
+        base = losses.get(f"{m} | no_tools")
+        tool = losses.get(f"{m} | tools")
+        if base is None or tool is None:
+            continue
+        classes = sorted({k for k in (*base, *tool) if k not in ("lost_items", "n")})
+        split = {k: round(base.get(k, 0.0) - tool.get(k, 0.0), 4) for k in classes}
+        gain_by_cause[m] = {"items_gained": round(base["lost_items"] - tool["lost_items"], 4),
+                            "n": base["n"], **split}
     return {"per_track_pooled_4_models": per_track, "pooled_paired_tools_minus_no_tools": pooled,
-            "sign_tests": sign_tests, "loss_decomposition": losses}
+            "sign_tests": sign_tests, "loss_decomposition": losses, "gain_by_cause": gain_by_cause}
 
 
 def filings() -> dict[str, Any]:

@@ -270,6 +270,11 @@ Describe this accurately; never write "proven", "formally guaranteed", "audited"
 - **Tool-arm results measure dispatch, not engines.** Expected values come from the engines the tools
   call; say so wherever tool-arm accuracy is reported. A provider rejecting a malformed tool call
   (Groq HTTP 400 `tool_use_failed`) is `model_error`, not a provider failure.
+- **A tool description states every sign convention and unit a model must supply.** The benchmark's
+  `reconcile_cash_flow` said only "opening cash + CFO + CFI + CFF equals closing cash"; Qwen3.8 27B passed
+  investing and financing outflows as positive numbers in all four accounting cases, got "does not
+  reconcile" and repeated the identical call to the round limit. Read the stored `tool_calls` arguments
+  against the case inputs before naming a cause for a tool loop; the vega unit miss had the same root.
 - Answer parsers must handle inline reasoning: strip `<think>...</think>` before extracting JSON.
   A greedy first-`{`-to-last-`}` match failed on braces inside `qwen3.6-27b` reasoning. After a
   parser fix, re-score stored replies (`--rescore`) instead of calling the model again.
@@ -564,3 +569,5 @@ Keep rules short and concrete. Remove rules that no longer apply. Add an entry b
 - 2026-12-10: `core/daycount.py` in the repo map. Where a transcendental function is involved, the exact
   reference is `decimal` at 60 digits (it has `exp`, `ln`, `sqrt`); it showed QuantLib's own compounding
   error (2e-10 relative) is larger than ours (3e-15), so a library cross-check states whose error it is.
+- 2026-12-11: Rule that tool descriptions state sign conventions (Qwen3.8 27B's cash-reconciliation loops,
+  found while revising the QRD paper's section 6.2).
