@@ -1,6 +1,6 @@
 ---
 name: lilavati-bench
-description: Run, analyse and report Līlāvatī-Bench LLM evaluations (no-tool and tool-augmented arms) honestly and reproducibly. Use when a user or student asks to benchmark a model on finance tasks, compare models or tools vs no tools, summarise results/*.jsonl, rebuild the results manifest, or write up benchmark findings.
+description: Run, analyse, review and report Līlāvatī-Bench LLM evaluations (no-tool and tool-augmented arms) honestly and reproducibly. Use when a user or student asks to benchmark a model on finance tasks, compare models or tools vs no tools, summarise results/*.jsonl, review why a model's answer was wrong, rebuild the results manifest, or write up benchmark findings.
 ---
 
 # Līlāvatī-Bench skill (for users, students and contributors)
@@ -8,7 +8,8 @@ description: Run, analyse and report Līlāvatī-Bench LLM evaluations (no-tool 
 Follow these steps in order. The matching tutorials explain the why:
 `docs/tutorials/05_benchmarking_llms_with_open_models.md` (running),
 `06_analysing_and_publishing_results.md` (analysis, publishing),
-`07_tools_versus_mental_math.md` (tool arm). For code changes, also load `lilavati-dev`.
+`07_tools_versus_mental_math.md` (tool arm), `12_reviewing_model_answers.md` (reviewing an answer).
+For code changes, also load `lilavati-dev`.
 
 ## 1. Keys
 
@@ -60,6 +61,20 @@ unparsable), accuracy on answered, item mean with its 95% CI, and tool grounding
 - Quote only numbers that are in `results/ANALYSIS.md` or that you computed in this session from
   stored files; cite the file. Never estimate or round a number into a stronger claim.
 - Note prompt versions and superseded files (`manifest.json` `status`) whenever you cite results.
+
+## 5b. Review why an answer was wrong
+
+```bash
+uv run python scripts/review_replies.py                                    # findings per model and arm
+uv run python scripts/review_replies.py --show <model> <arm> <case_id>      # one written review
+```
+
+- Quote the review's findings and its corrected analysis; do not recompute anything yourself.
+- "Consistent with" names a misreading that *would* give the model's number, not the cause. Say so.
+- A score of 1 does not mean the inputs were read right: the bond tolerance (0.5%) hides a wrong coupon
+  frequency. Check `misread_input` findings on tool-arm replies.
+- Covered: accounting-identity and bond tracks. Other keys are "not reviewed"; never present them as
+  passed.
 
 ## 6. Before you finish
 
