@@ -264,6 +264,10 @@ Describe this accurately; never write "proven", "formally guaranteed", "audited"
 - **External services need real contacts, supplied by the user.** SEC EDGAR requires a contact in the User-Agent;
   never invent one (`admin@lilavati.ai` was) and never use the maintainer's email without asking; read it from
   `LILAVATI_SEC_USER_AGENT`.
+- **A score within tolerance does not show the inputs were read right.** On all four generated bond
+  cases, semiannual coupons move the price by 0.07% to 0.41%, inside the 0.5% tolerance, so a reply that
+  passed `frequency=2` for an annual bond scores as right. Review tool arguments against the case's
+  inputs (`bench/review.py`), and pick tolerances that separate the conventions a case tests (benchmark v2).
 - **Read the prompt before blaming the model.** Prompt v2 defined `bond_price` as "price of the 5-year
   bond" for generated 2-10-year bonds; gpt-oss-120b priced a 10-year bond as 5-year and was scored
   wrong. Bump `llm_eval.PROMPT_VERSION` whenever the model-visible text changes, and never mix versions.
@@ -469,7 +473,7 @@ paper covers cases, tracks, metrics, runs, results and error analysis.
 | Filing connectors | `connectors/sec_filing.py`, `connectors/edgar.py`, `connectors/pdf_10k.py`, `connectors/india_filings.py`, `connectors/nse_integrated_filing.py` | filing-anchored XBRL (`extract_filing`, `fetch_filing_extraction`, MCP `get_filing_figures`); `EdgarClient` (contact from `LILAVATI_SEC_USER_AGENT`, `resolve_cik(online=True)`); three-statement model `statement_model_from_filing` (reported / `derived` / `not_reported`, raises on missing required items); Ind AS crosswalk and NSE's Integrated Filing page reader (user-supplied page, pilot on one filing); validation `docs/validation/connectors.md` |
 | Workflow | `.claude/skills/lilavati-daily/`, `scripts/next_goal.py`, `scripts/check_all.py`, `scripts/check_papers_current.py` | one goal per day; `*Blocked: <reason>.*` and `*Due: YYYY-MM-DD*` markers in TODO.md (a test checks blocked items are marked) |
 | Integrations | `examples/integrations/` | LangGraph, ADK, A2A examples; `--check` verifies answers quote tool outputs; `adk` extra |
-| Benchmark | `bench/` | golden cases, seeded generator (`case_content_hash`, `legacy_case_id`), runner, evaluators. `lilavati-bench run` only runs the reference solver (`--model` is a label) |
+| Benchmark | `bench/` | golden cases, seeded generator (`case_content_hash`, `legacy_case_id`), runner, evaluators. `lilavati-bench run` only runs the reference solver (`--model` is a label). `bench/review.py`: reviews stored replies (faults with evidence, corrected working; T1 and T2 tracks), `scripts/review_replies.py`, Tutorial 12 |
 | LLM evaluation | `bench/llm_eval.py`, `bench/tool_eval.py`, `bench/analysis.py` | prompts (`PROMPT_VERSION`), parsing, outcome classes; tool arm with grounding; summaries, bootstrap CIs, paired differences. Scripts: `run_llm_baseline.py`, `run_tool_baseline.py`, `build_results_manifest.py`, `analyse_results.py` |
 | Tutorials and course | `docs/tutorials/`, `docs/course/index.md` | one tutorial per user-facing feature; user skill `.claude/skills/lilavati-bench/` |
 
@@ -564,3 +568,5 @@ Keep rules short and concrete. Remove rules that no longer apply. Add an entry b
 - 2026-12-10: `core/daycount.py` in the repo map. Where a transcendental function is involved, the exact
   reference is `decimal` at 60 digits (it has `exp`, `ln`, `sqrt`); it showed QuantLib's own compounding
   error (2e-10 relative) is larger than ours (3e-15), so a library cross-check states whose error it is.
+- 2026-12-18: `bench/review.py` in the repo map (answer review, Tutorial 12); rule that a score within
+  tolerance does not show inputs were read right (semiannual coupons inside the 0.5% bond tolerance).

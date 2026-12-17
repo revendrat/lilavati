@@ -123,3 +123,7 @@ it guards against, exercises and instructor notes.
    scenario agent on a one-year three-statement graph (no plug), the scenarios a model would propose,
    a balance check that fails on a wiring fault, and a weighted figure checked against its branches
    (statement graph not yet checked against a reference).
+12. [Tutorial 12: Reviewing a Model's Answer Like a Practitioner](tutorials/12_reviewing_model_answers.md):
+   stored model replies reviewed the way a practitioner reviews a colleague's work: recompute, name each
+   fault with its evidence (a misread input, an answer changed after the tool), write the corrected
+   analysis; and a misread input that the benchmark's tolerance hides.
