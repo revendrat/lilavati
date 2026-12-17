@@ -14,6 +14,8 @@ course on AI in finance.
 3. Explain why a final number alone says little about the cause, and why the arguments a model passes
    to a tool say more.
 4. Find a misread input that the benchmark's tolerance hides.
+5. Review a model's journal entries and trial balance: unbalanced entries, a reversed entry, and a
+   reported trial balance that does not follow from the entries.
 
 ## Where this fits
 
@@ -23,7 +25,8 @@ reviewer asks the next question: *why* was it wrong, and what is the right analy
 people who review finance answers to train models describe the same loop: write questions that probe the
 model, find flawed derivations, misused models, misread data and entries that do not reconcile, then
 write the answer a practitioner would stand behind. This tutorial does the middle step with code, on
-the accounting-identity track (balance sheet and cash reconciliation) and on bond pricing.
+the accounting-identity track (balance sheet and cash reconciliation), on bond pricing, and on journal
+entries (Step 6).
 
 ## 1. The workflow
 
@@ -200,10 +203,71 @@ price by 0.07% to 0.41%, inside the 0.5% tolerance, so the score cannot tell the
 The reviewer can, because it reads the arguments. (The tolerance is part of each published case's
 content hash, so it is not changed here; tighter bond tolerances are a benchmark v2 item in `TODO.md`.)
 
-## 6. What this does and does not show
+## 6. A model's journal entries
 
-- **It covers two tracks.** Balance-sheet and cash-reconciliation keys, and the bond price (plus the
-  duration-range key of the golden case). Other keys are listed as "not reviewed" and other tracks are
+The accountant's version of the same review: a model is asked to record four transactions and give the
+trial balance. `lilavati.core.journal` checks each entry, posts them, and compares the model's trial
+balance with the posted one ([validation](../validation/journal.md)).
+
+```python
+from lilavati.core.journal import Account, JournalEntry, JournalLine, review_journal
+
+chart = [Account(name="Cash", type="asset"), Account(name="Accounts Receivable", type="asset"),
+         Account(name="Equipment", type="asset"), Account(name="Accounts Payable", type="liability"),
+         Account(name="Common Stock", type="equity"), Account(name="Service Revenue", type="revenue"),
+         Account(name="Rent Expense", type="expense")]
+
+
+def je(entry_id: str, *lines: tuple[str, str, str]) -> JournalEntry:
+    return JournalEntry(entry_id=entry_id, lines=[JournalLine(account=a, debit=d, credit=c) for a, d, c in lines])
+
+
+# A model's answer to "record these four transactions and give the trial balance" (illustrative):
+model_entries = [
+    je("1 shares issued for 30,000 cash", ("Cash", "30000", "0"), ("Common Stock", "0", "30000")),
+    je("2 equipment 6,400 on account", ("Equipment", "6400", "0"), ("Accounts Payable", "0", "4600")),
+    je("3 services for 2,500 cash", ("Service Revenue", "2500", "0"), ("Cash", "0", "2500")),
+    je("4 rent 1,200 paid", ("Rent Expense", "1200", "0"), ("Cash", "0", "1200")),
+]
+model_trial_balance = {"Cash": "31300", "Equipment": "6400", "Rent Expense": "1200",
+                       "Accounts Payable": "-6400", "Common Stock": "-30000", "Service Revenue": "-2500"}
+
+review = review_journal(model_entries, chart, reported_trial_balance=model_trial_balance)
+for issue in review.issues:
+    print("entry:", issue.detail)
+tb = review.trial_balance
+print(f"posted trial balance: debits {tb.total_debit_balances}, credits {tb.total_credit_balances}, "
+      f"balances: {tb.balances}")
+print("abnormal balances:", tb.abnormal_accounts)
+for d in review.differences:
+    print(f"reported {d.account} {d.reported}, posted {d.posted}: difference {d.difference}")
+reported = [float(v) for v in model_trial_balance.values()]
+print(f"the model's own trial balance: debits {sum(v for v in reported if v > 0):,.0f}, "
+      f"credits {-sum(v for v in reported if v < 0):,.0f}")
+```
+
+```text
+entry: entry 2 equipment 6,400 on account: debits 6400 and credits 4600 differ by 1800.
+posted trial balance: debits 36400, credits 34600, balances: False
+abnormal balances: ['Service Revenue']
+reported Cash 31300, posted 26300: difference 5000
+reported Accounts Payable -6400, posted -4600: difference -1800
+reported Service Revenue -2500, posted 2500: difference -5000
+the model's own trial balance: debits 38,900, credits 38,900
+```
+
+Three faults, three kinds of evidence. Entry 2 has transposed digits (4,600 for 6,400): the entry check
+names it with its difference. Entry 3 records a cash sale backwards; it balances, so no entry check can
+see it, but it leaves revenue with a debit balance, which the trial balance flags as abnormal. And the
+model's own trial balance balances (38,900 on each side) although its entries do not: it reported the
+figures the transactions should give, not the ones its entries give. A balanced trial balance in an
+answer is not evidence that the entries behind it are right; post them.
+
+## 7. What this does and does not show
+
+- **It covers two tracks and journal entries.** Balance-sheet and cash-reconciliation keys, and the
+  bond price (plus the duration-range key of the golden case); journal entries and trial balances in
+  Step 6, where whether an entry records the right transaction is left to the human reviewer. Other keys are listed as "not reviewed" and other tracks are
   refused, so nothing passes by default. Options, free-text working and an MCP tool are later slices
   (`TODO.md`).
 - **The corrected values are the engines'.** They are as good as the engines, which are checked against
@@ -249,6 +313,8 @@ content hash, so it is not changed here; tighter bond tolerances are a benchmark
    and show that the score then catches the planted fault of Step 5.
 5. Add a probe of your own (for example, the yield read as a percentage) and a test that a reply built
    with that misreading is named by it.
+6. In Step 6, correct entries 2 and 3 and rerun. Which differences remain, and what does that say about
+   the model's trial balance?
 
 ## For instructors
 

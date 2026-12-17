@@ -296,11 +296,14 @@ lack. Our tutorials and cases use our own wording, not the job pages'.
 - [ ] Rubric with two parts: what code checks (numbers, identities, conventions) is scored by code;
       judgement (assumptions, explanation) is recorded for a human grader, separately. Unblocks the
       deferred education/conceptual-competency track once graders exist.
-- [ ] Journal-entry checker (accountant roles): debits equal credits per entry, the normal balance of each
-      account type, and a trial balance rolled into the statement identities with `diagnose_identities`
-      naming the entry at fault. Built separately from the double-entry ledger in
-      `tests/reference/test_statement_graph_reference.py`, which must stay independent as the graph's
-      reference. Reference: textbook worked entries (choose and cite first).
+- [x] Journal-entry checker (accountant roles, 2026-12-18): `core/journal.py`: entries checked (balanced,
+      at least two lines, known accounts, one side per line, valid amounts), trial balance with abnormal
+      balances and the accounting-equation groups, a reported trial balance compared account by account;
+      exact decimals. Checked against a hand-calculated month and exact rational arithmetic on 40 random
+      journals; Tutorial 12 Step 6; `docs/validation/journal.md`. The OpenStax example is not used (CC
+      BY-NC-SA 4.0, no AI ingestion). Separate from the ledger in `test_statement_graph_reference.py`.
+      Open: tie the trial balance to the statement identities with `diagnose_identities` when a model
+      reports statements; an MCP tool (changes the tool count).
 - [ ] Value at risk and expected shortfall (quant roles): historical, parametric (normal) and Monte Carlo,
       with seeded variance reduction; Monte Carlo option prices checked against Black-Scholes; VaR
       backtest exception counts. Reference: textbook worked examples (verify, e.g. Hull, before citing).
