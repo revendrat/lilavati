@@ -14,6 +14,7 @@ Every engine has one status, and every MCP tool returns its engine's status in a
 | Engine | Pillar | Status | MCP tools | Open items | Page |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | Accounting identities, diagnosis and covenant checks (Z3) (`core/invariants.py`) | I | ✅ reference-checked | `diagnose_accounting_identities`, `find_minimum_debt_repayment`, `check_covenants_over_ranges` | the debt-repayment model assumes interest proportional to debt; ranges are independent | [invariants](invariants.md) |
+| Journal entries and trial balance (`core/journal.py`) | I | ✅ reference-checked | none | no published worked example used (the clearest is CC BY-NC-SA): checked against a hand-calculated example and the double-entry definitions in exact arithmetic; does not judge whether an entry records the right transaction | [journal](journal.md) |
 | Statement graph with driver shocks (`core/graph.py`) | I | 🟡 not reference-checked | none | hand-checked and checked against an independent double-entry ledger; no published worked example yet; debt and dividends held constant | [statement_graph](statement_graph.md) |
 | Bond price, durations, convexity, DV01; day counts and compounding (`core/fixed_income.py, core/daycount.py`) | II | ✅ reference-checked | `analyze_bond` | maturities off the coupon grid are rounded (#27) | [fixed_income](fixed_income.md) |
 | Nelson-Siegel curve fit (`core/fixed_income.py`) | II | ✅ reference-checked | `fit_yield_curve` | clearer error for an out-of-bounds start guess (#8) | [fixed_income](fixed_income.md) |

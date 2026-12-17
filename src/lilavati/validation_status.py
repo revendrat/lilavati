@@ -68,6 +68,12 @@ ENGINES: tuple[Engine, ...] = (
            ("diagnose_accounting_identities", "find_minimum_debt_repayment", "check_covenants_over_ranges"),
            open_items="the debt-repayment model assumes interest proportional to debt; ranges are independent",
            readme_row="Covenant checks (net leverage, interest coverage); smallest"),
+    Engine("journal", "Journal entries and trial balance", "I", "core/journal.py",
+           "reference-checked", "validation/journal.md",
+           open_items="no published worked example used (the clearest is CC BY-NC-SA): checked against a "
+                      "hand-calculated example and the double-entry definitions in exact arithmetic; does not "
+                      "judge whether an entry records the right transaction",
+           readme_row="Journal entries: each entry balanced"),
     Engine("statement_graph", "Statement graph with driver shocks", "I", "core/graph.py",
            "not reference-checked", "validation/statement_graph.md",
            open_items="hand-checked and checked against an independent double-entry ledger; no published worked "
