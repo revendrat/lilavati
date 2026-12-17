@@ -92,6 +92,7 @@ nav:
       - Fixed Income: validation/fixed_income.md
       - Derivatives: validation/derivatives.md
       - Invariants: validation/invariants.md
+      - Journal entries: validation/journal.md
       - Sustainability: validation/sustainability.md
       - Forensics: validation/forensics.md
       - Econometrics: validation/econometrics.md

@@ -460,6 +460,7 @@ paper covers cases, tracks, metrics, runs, results and error analysis.
 | :--- | :--- | :--- |
 | Provenance / bi-temporal | `core/provenance.py`, `core/temporal.py` | `CitationRef`, `SourcedValue`, `SourceStore` + `ProvenanceGate(store)` (citation resolution), DuckDB as-of queries |
 | Invariants | `core/invariants.py` | Z3 identity checks; covenant arithmetic |
+| Journal | `core/journal.py` | entries checked (balanced, known accounts, one side per line), trial balance with abnormal balances, reported trial balance compared; exact decimals; reference: hand-calculated example + exact arithmetic (no published example: OpenStax is CC BY-NC-SA) |
 | Statement graph | `core/graph.py` | one-year projection from an opening balance sheet (must balance), no plug; `with_drivers` for scenario copies; checked against an independent double-entry ledger (`tests/reference/test_statement_graph_reference.py`), not a published example; depreciation assumed inside COGS/SG&A |
 | Fixed income | `core/fixed_income.py`, `core/daycount.py` | bonds (price, durations, convexity, DV01), Nelson-Siegel, Merton; day counts (QuantLib's rules, 7 conventions) and compounding conversions |
 | Derivatives | `core/derivatives.py` | BSM + Greeks, CRR, implied vol, SABR (Hagan 2002), butterfly check |
@@ -570,3 +571,6 @@ Keep rules short and concrete. Remove rules that no longer apply. Add an entry b
   error (2e-10 relative) is larger than ours (3e-15), so a library cross-check states whose error it is.
 - 2026-12-18: `bench/review.py` in the repo map (answer review, Tutorial 12); rule that a score within
   tolerance does not show inputs were read right (semiannual coupons inside the 0.5% bond tolerance).
+- 2026-12-18: `core/journal.py` in the repo map. Check a source's licence before copying a worked example
+  into tests: OpenStax's Printing Plus example is CC BY-NC-SA 4.0 and its page excludes AI ingestion, so the
+  journal checker uses a hand-calculated example of our own and exact arithmetic instead.
