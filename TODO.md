@@ -304,9 +304,11 @@ lack. Our tutorials and cases use our own wording, not the job pages'.
       BY-NC-SA 4.0, no AI ingestion). Separate from the ledger in `test_statement_graph_reference.py`.
       Open: tie the trial balance to the statement identities with `diagnose_identities` when a model
       reports statements; an MCP tool (changes the tool count).
-- [ ] Value at risk and expected shortfall (quant roles): historical, parametric (normal) and Monte Carlo,
-      with seeded variance reduction; Monte Carlo option prices checked against Black-Scholes; VaR
-      backtest exception counts. Reference: textbook worked examples (verify, e.g. Hull, before citing).
+- [x] Value at risk and expected shortfall (quant roles, 2026-12-19): `core/risk.py`, historical, normal,
+      lognormal and Monte Carlo VaR and ES; Monte Carlo option prices with antithetic and control variates
+      checked against Black-Scholes; Basel (1996) traffic light against Tables 1 and 2 as printed (read from
+      bis.org); Tutorial 13; `docs/validation/risk.md`. Open: covariance VaR for several positions, Kupiec and
+      Christoffersen tests (read the papers first), an MCP tool (changes the tool count).
 - [ ] Deal arithmetic (investment banking, PE, equity research), after XNPV/XIRR and WACC/FCFF above:
       accretion and dilution with the financing stated, and sources equal uses as a Z3 identity.
       Reference: a cited worked example.
