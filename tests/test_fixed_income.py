@@ -23,12 +23,12 @@ def test_bond_analytics() -> None:
 
 @pytest.mark.parametrize(
     ("years_to_maturity", "frequency"),
-    [(0.2, 2), (0.25, 2), (0.0, 2), (0.04, 12)],
+    [(0.0, 2), (-0.1, 2), (0.2, 2), (0.04, 12)],
 )
 def test_bond_analytics_rejects_maturity_below_one_period(
     years_to_maturity: float, frequency: int
 ) -> None:
-    # Fewer than one whole coupon period rounds to n_periods = 0, which used to end in ZeroDivisionError.
+    # Maturity that leaves no whole coupon period used to end in ZeroDivisionError.
     with pytest.raises(ValueError, match="no whole coupon period"):
         FixedIncomeEngine.analyze_bond(
             face_value=100.0,
@@ -45,6 +45,43 @@ def test_bond_analytics_accepts_one_period_maturity() -> None:
         face_value=100.0, coupon_rate=0.05, ytm=0.06, years_to_maturity=0.5, frequency=2
     )
     assert result.clean_price == pytest.approx(102.5 / 1.03, rel=1e-12)
+
+
+@pytest.mark.parametrize("frequency", [0, -1, -2, 1.5, 2.0, True, False])
+def test_bond_analytics_rejects_invalid_frequency(frequency: object) -> None:
+    with pytest.raises(ValueError, match="frequency must be a positive integer"):
+        FixedIncomeEngine.analyze_bond(
+            face_value=100.0,
+            coupon_rate=0.05,
+            ytm=0.06,
+            years_to_maturity=1.0,
+            frequency=frequency,  # type: ignore[arg-type]
+        )
+
+
+@pytest.mark.parametrize(
+    ("years_to_maturity", "frequency"),
+    [(0.75, 2), (1.25, 2), (0.3, 2), (1.1, 4)],
+)
+def test_bond_analytics_rejects_non_whole_period_maturity(
+    years_to_maturity: float, frequency: int
+) -> None:
+    with pytest.raises(ValueError, match="not a whole number of coupon periods"):
+        FixedIncomeEngine.analyze_bond(
+            face_value=100.0,
+            coupon_rate=0.05,
+            ytm=0.06,
+            years_to_maturity=years_to_maturity,
+            frequency=frequency,
+        )
+
+
+def test_bond_analytics_whole_period_maturity_not_rounded() -> None:
+    # Exactly 2 periods at frequency 2 must price as a 1-year bond, not absorb nearby maturities.
+    result = FixedIncomeEngine.analyze_bond(
+        face_value=100.0, coupon_rate=0.05, ytm=0.06, years_to_maturity=1.0, frequency=2
+    )
+    assert result.clean_price == pytest.approx(99.04326515222924, rel=1e-12)
 
 
 def test_nelson_siegel_curve_fit() -> None:
