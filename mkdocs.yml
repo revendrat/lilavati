@@ -84,6 +84,7 @@ nav:
       - "11. What If? A Scenario Agent on Three Statements": tutorials/11_scenario_agent_on_three_statements.md
       - "12. Reviewing a Model's Answer Like a Practitioner": tutorials/12_reviewing_model_answers.md
       - "13. Checking a Model's Value at Risk": tutorials/13_checking_value_at_risk.md
+      - "14. Returns on Dated Cash Flows (XNPV and XIRR)": tutorials/14_returns_on_dated_cash_flows.md
   - "Course: AI in Finance": course/index.md
   - Using the MCP Servers: mcp-setup.md
   - Integrations (LangGraph, ADK, A2A): integrations.md
@@ -91,6 +92,7 @@ nav:
       - Overview: validation/index.md
       - Status of every engine and tool: validation/status.md
       - Fixed Income: validation/fixed_income.md
+      - Corporate finance (XNPV, XIRR): validation/corporate_finance.md
       - Derivatives: validation/derivatives.md
       - Invariants: validation/invariants.md
       - Journal entries: validation/journal.md

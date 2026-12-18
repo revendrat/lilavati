@@ -17,7 +17,7 @@ AI in finance.
 
 [Tutorial 12](12_reviewing_model_answers.md) reviews a model's answer by recomputing it with tools. This
 tutorial does the same for the quantitative analyst's daily numbers: VaR, ES, a backtest and a Monte
-Carlo price. The engine is `lilavati.core.risk` ([validation](../validation/risk.md)); its conventions are
+Carlo price ([Tutorial 14](14_returns_on_dated_cash_flows.md) does the same for a deal's IRR). The engine is `lilavati.core.risk` ([validation](../validation/risk.md)); its conventions are
 in its docstring, and every number below comes from it.
 
 ## 1. The workflow
