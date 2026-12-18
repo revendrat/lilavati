@@ -467,6 +467,7 @@ paper covers cases, tracks, metrics, runs, results and error analysis.
 | Econometrics | `core/econometrics.py` | ADF, Engle-Granger + OU half-life, GARCH(p,q) (audited) |
 | Financial ML | `core/financial_ml.py`, `core/backtest_overfitting.py` | fractional differencing, d* search, triple barrier (audited); DSR, PSR, PBO (reference-checked); purged K-fold and CPCV (tested against definitions only) |
 | Execution / portfolio | `core/execution.py` | LOB snapshot (Cont-Kukanov-Stoikov OFI, weighted mid), Almgren-Chriss, Black-Litterman (Idzorek 2004), HRP (López de Prado 2016 Exhibit 7): all reference-checked; reference tests in `tests/reference/test_portfolio_reference.py`, `test_order_book_reference.py`; PyPortfolioOpt test-only |
+| Market risk | `core/risk.py` | historical, normal, lognormal and Monte Carlo VaR and ES; Monte Carlo options (antithetic, control variate) against Black-Scholes; Basel 1996 traffic light against its Tables 1 and 2 |
 | Sustainability | `core/sustainability.py` | WACI, carbon-tax stress, SLB step-up |
 | Forensics | `agents/forensics.py` | Beneish (1999), Altman (1968) |
 | Agents | `agents/`, `runtime/`, `framework/` | extraction with repair, research dossier, rule-based committee, search, scenario tree; what each does: `docs/agents.md`; workflows: `docs/agent-workflows.md` |
@@ -574,3 +575,6 @@ Keep rules short and concrete. Remove rules that no longer apply. Add an entry b
 - 2026-12-18: `core/journal.py` in the repo map. Check a source's licence before copying a worked example
   into tests: OpenStax's Printing Plus example is CC BY-NC-SA 4.0 and its page excludes AI ingestion, so the
   journal checker uses a hand-calculated example of our own and exact arithmetic instead.
+- 2026-12-19: `core/risk.py` in the repo map. A Monte Carlo result is checked by its standard error and by
+  the coverage of its intervals (191 of 200 at 95%), not by a fixed tolerance; a regulator's table is read
+  from the primary PDF (the Basel 1996 tables), never from memory.

@@ -118,6 +118,11 @@ ENGINES: tuple[Engine, ...] = (
             "calibrate_sabr_volatility_model", "check_butterfly_arbitrage"),
            open_items="American Greeks are European BSM Greeks; calendar arbitrage not checked",
            readme_row="Black-Scholes price and Greeks"),
+    Engine("market_risk", "Value at risk, expected shortfall, Monte Carlo option prices, Basel backtesting zones",
+           "VI", "core/risk.py", "reference-checked", "validation/risk.md",
+           open_items="single position or P&L series only (no covariance VaR); square-root-of-time scaling "
+                      "is left to the caller; no Kupiec or Christoffersen test",
+           readme_row="Value at risk and expected shortfall"),
     Engine("almgren_chriss", "Almgren-Chriss liquidation schedule", "VI", "core/execution.py",
            "reference-checked", "validation/execution.md", ("compute_almgren_chriss_liquidation_schedule",),
            readme_row="Almgren-Chriss schedule"),
