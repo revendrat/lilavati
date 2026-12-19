@@ -58,6 +58,10 @@ right and every claim being true. These rules come from real bugs found in this 
   returned points with 10–90% equation error because convergence was never checked. For CVXPY,
   check `problem.status == cp.OPTIMAL`: Black-Litterman returned equal weights when the solve failed.
   Name the solver (`solver=cp.CLARABEL`): left to choose, CVXPY picks among whatever is installed.
+  Where an equation can have several roots, do not return whichever one the search meets: XIRR on cash
+  flows that change sign twice has two rates (10% and 20% for −100, 230, −132), and a spreadsheet iterating
+  from a guess reports one. Prove uniqueness where a rule gives it (Descartes' rule of signs), otherwise
+  scan, and raise naming every root found unless the caller brackets one (`core/corporate_finance.py`).
 - **Cite the libraries you rely on** in `docs/validation/libraries.md` (method, check, licence, citation
   confirmed against the publisher or the project's citing page; versions from `uv.lock`).
 - **Never return a placeholder that looks computed.** If a search or solver finds nothing, raise.
@@ -222,7 +226,8 @@ Describe this accurately; never write "proven", "formally guaranteed", "audited"
   error measured is the engine's rounding alone), run seeded random cases of realistic size, compare
   verdicts too, and give the test file a `__main__` that prints the worst errors the page quotes
   (`tests/reference/test_sustainability_reference.py`). Scale errors by the operands where the inputs
-  cancel (EBIT − cost near zero). Check the test fails on a mutated engine (an old coefficient). This
+  cancel (EBIT − cost near zero), and by the size of what is summed, not by the inputs: at a rate of −49%
+  XNPV's discounted flows are 1e7 times its inputs, so an error scaled by the inputs looked like 1e-8. Check the test fails on a mutated engine (an old coefficient). This
   found a cancellation: (EBIT − (EBIT − cost)) / |EBIT| had 4.3e-13 relative error, cost / |EBIT| 2.9e-16.
 - Benchmark results: report provider failures (429/503/timeouts/empty replies) separately from
   wrong answers; include a content-free baseline; publish raw outputs in `results/`.
@@ -468,6 +473,7 @@ paper covers cases, tracks, metrics, runs, results and error analysis.
 | Financial ML | `core/financial_ml.py`, `core/backtest_overfitting.py` | fractional differencing, d* search, triple barrier (audited); DSR, PSR, PBO (reference-checked); purged K-fold and CPCV (tested against definitions only) |
 | Execution / portfolio | `core/execution.py` | LOB snapshot (Cont-Kukanov-Stoikov OFI, weighted mid), Almgren-Chriss, Black-Litterman (Idzorek 2004), HRP (López de Prado 2016 Exhibit 7): all reference-checked; reference tests in `tests/reference/test_portfolio_reference.py`, `test_order_book_reference.py`; PyPortfolioOpt test-only |
 | Market risk | `core/risk.py` | historical, normal, lognormal and Monte Carlo VaR and ES; Monte Carlo options (antithetic, control variate) against Black-Scholes; Basel 1996 traffic light against its Tables 1 and 2 |
+| Corporate finance | `core/corporate_finance.py` | XNPV and XIRR on dated cash flows (Actual/365 Fixed by default, as Excel), bracketed Brent search with a residual check, Descartes' rule for uniqueness; against Excel's documented examples, 60-digit `decimal` and `np.roots` |
 | Sustainability | `core/sustainability.py` | WACI, carbon-tax stress, SLB step-up |
 | Forensics | `agents/forensics.py` | Beneish (1999), Altman (1968) |
 | Agents | `agents/`, `runtime/`, `framework/` | extraction with repair, research dossier, rule-based committee, search, scenario tree; what each does: `docs/agents.md`; workflows: `docs/agent-workflows.md` |
@@ -578,3 +584,5 @@ Keep rules short and concrete. Remove rules that no longer apply. Add an entry b
 - 2026-12-19: `core/risk.py` in the repo map. A Monte Carlo result is checked by its standard error and by
   the coverage of its intervals (191 of 200 at 95%), not by a fixed tolerance; a regulator's table is read
   from the primary PDF (the Basel 1996 tables), never from memory.
+- 2026-12-19: `core/corporate_finance.py` (XNPV, XIRR) in the repo map; the several-roots rule under solver
+  output, and error scaled by the size of the discounted terms.

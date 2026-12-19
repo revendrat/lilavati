@@ -196,8 +196,11 @@ Do not tag, publish or announce until every item below is true; then ask the mai
     - [ ] Day counts and rate conversions as MCP tools (`compute_year_fraction`, `convert_interest_rate`),
           so an agent names the convention and the tool counts. Changes the tool count (32) that the QRD
           paper quotes: after the paper is submitted, or update the paper with it.
-    - [ ] XNPV and XIRR: bracketed root finding with a residual check, and a warning when the cash flows
-          change sign more than once.
+    - [x] XNPV and XIRR (2026-12-19): `core/corporate_finance.py`, bracketed Brent search with a residual
+          check; unique when the flows change sign once (Descartes), otherwise every rate found is named and
+          the function raises unless a bracket picks one (instead of a warning). Excel's documented examples,
+          60-digit `decimal`, `np.roots`; Tutorial 14; `docs/validation/corporate_finance.md`. Open: an MCP
+          tool (changes the tool count), periodic NPV/IRR and modified IRR.
     - [ ] WACC, FCFF and FCFE, terminal value and the enterprise-to-equity bridge, against textbook worked
           problems (choose and cite them first).
     - [ ] A ratio engine whose outputs carry their inputs' citations (margins, DuPont, working-capital days,
