@@ -1,0 +1,2 @@
+# XeLaTeX, so that the text is set in the system's Times New Roman (fontspec)
+$pdf_mode = 5;
