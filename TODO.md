@@ -196,8 +196,11 @@ Do not tag, publish or announce until every item below is true; then ask the mai
     - [ ] Day counts and rate conversions as MCP tools (`compute_year_fraction`, `convert_interest_rate`),
           so an agent names the convention and the tool counts. Changes the tool count (32) that the QRD
           paper quotes: after the paper is submitted, or update the paper with it.
-    - [ ] XNPV and XIRR: bracketed root finding with a residual check, and a warning when the cash flows
-          change sign more than once.
+    - [x] XNPV and XIRR (2026-12-19): `core/corporate_finance.py`, bracketed Brent search with a residual
+          check; unique when the flows change sign once (Descartes), otherwise every rate found is named and
+          the function raises unless a bracket picks one (instead of a warning). Excel's documented examples,
+          60-digit `decimal`, `np.roots`; Tutorial 14; `docs/validation/corporate_finance.md`. Open: an MCP
+          tool (changes the tool count), periodic NPV/IRR and modified IRR.
     - [ ] WACC, FCFF and FCFE, terminal value and the enterprise-to-equity bridge, against textbook worked
           problems (choose and cite them first).
     - [ ] A ratio engine whose outputs carry their inputs' citations (margins, DuPont, working-capital days,
@@ -269,6 +272,64 @@ Do not tag, publish or announce until every item below is true; then ask the mai
 - [ ] Larger evidence base, real-document, look-ahead and multi-step tracks (7.13c, 7.14–7.16).
 - [ ] Scheduled live-model CI job (7.21b); live Anthropic tool-calling run (7.22). *Blocked: needs a CI secret and an Anthropic API key.*
 
+## Reviewing model answers like a practitioner (2026-12-17)
+
+Public job descriptions for paid "AI trainer" roles in finance and accounting (quantitative analyst,
+accountant, credit analyst, auditor, actuary, investment banker, FP&A, economist, tax; read 2026-12-17)
+all describe one loop: write prompts that probe the model, review its answers for flawed derivations,
+misused models, misread data, misapplied standards and entries that do not reconcile, then write the
+correct analysis with the working shown. Līlāvatī covers the first and third steps for its engines (bench
+cases; every number from a tool). These items add the review step and the topics the roles test that we
+lack. Our tutorials and cases use our own wording, not the job pages'.
+
+- [x] Review workflow, slice 1 (2026-12-18): `lilavati.bench.review` (`review_record`, `review_results`)
+      for the accounting-identity (T1) and bond (T2) tracks, on stored records (no API key); finding classes
+      no answer, missing key, wrong value, misread input (tool argument against the case's input),
+      changed after the tool; notes for transcription, repeated calls, rejected calls and "consistent
+      with" probes (named misreadings, never a cause); the corrected analysis with each tool call.
+      `scripts/review_replies.py`, Tutorial 12, `tests/test_review.py` (planted faults; four mutations
+      of the reviewer caught). On the 92 stored replies: 28 with faults; answer faults exactly where the
+      stored score is below 1; Qwen3.8 27B's four tool-arm T1 runs passed CFI and CFF as positive numbers
+      in 8 identical calls each; the probes match 4 of the 6 wrong bond prices (3 are a par price of 100).
+- [ ] Review workflow, slice 2: a model extracts inputs, method and intermediate values from a free-text
+      answer (extraction only, no arithmetic), then slice 1 checks them; quotes checked against the reply
+      text. *Blocked: needs API budget for the evaluation runs.*
+- [ ] Review workflow, slice 3: options track (Greeks units, vega per vol point) and an MCP tool
+      `review_answer`. The tool changes the tool count the QRD paper quotes: after submission.
+- [ ] Rubric with two parts: what code checks (numbers, identities, conventions) is scored by code;
+      judgement (assumptions, explanation) is recorded for a human grader, separately. Unblocks the
+      deferred education/conceptual-competency track once graders exist.
+- [x] Journal-entry checker (accountant roles, 2026-12-18): `core/journal.py`: entries checked (balanced,
+      at least two lines, known accounts, one side per line, valid amounts), trial balance with abnormal
+      balances and the accounting-equation groups, a reported trial balance compared account by account;
+      exact decimals. Checked against a hand-calculated month and exact rational arithmetic on 40 random
+      journals; Tutorial 12 Step 6; `docs/validation/journal.md`. The OpenStax example is not used (CC
+      BY-NC-SA 4.0, no AI ingestion). Separate from the ledger in `test_statement_graph_reference.py`.
+      Open: tie the trial balance to the statement identities with `diagnose_identities` when a model
+      reports statements; an MCP tool (changes the tool count).
+- [x] Value at risk and expected shortfall (quant roles, 2026-12-19): `core/risk.py`, historical, normal,
+      lognormal and Monte Carlo VaR and ES; Monte Carlo option prices with antithetic and control variates
+      checked against Black-Scholes; Basel (1996) traffic light against Tables 1 and 2 as printed (read from
+      bis.org); Tutorial 13; `docs/validation/risk.md`. Open: covariance VaR for several positions, Kupiec and
+      Christoffersen tests (read the papers first), an MCP tool (changes the tool count).
+- [ ] Deal arithmetic (investment banking, PE, equity research), after XNPV/XIRR and WACC/FCFF above:
+      accretion and dilution with the financing stated, and sources equal uses as a Z3 identity.
+      Reference: a cited worked example.
+- [ ] Debt service coverage ratio with the cash flow available for debt service stated (credit roles);
+      CDS hazard rates are in the README's planned list (QuantLib as reference).
+- [ ] Audit roles: Benford first-digit and first-two-digit tests in the forensics engine, and monetary-unit
+      sampling sample sizes (verify Nigrini and the AICPA sampling tables before citing). Materiality stays
+      a judgement for the rubric's human part.
+- [ ] Variance bridge (FP&A): price, volume and mix effects that sum exactly to the change, checked in
+      exact arithmetic against the definition.
+- [ ] Chain-ladder reserving (actuary roles): development factors and Mack's standard error on the
+      Taylor-Ashe triangle (verify Mack 1993 before citing; the `chainladder` package as a test-only
+      cross-check needs a dependency decision).
+- [ ] Regression diagnostics for the economist roles: OLS with heteroskedasticity- and autocorrelation-
+      robust standard errors via statsmodels, reported with the assumptions they need.
+- Not adopted: tax treatment. The roles' main failure is citing outdated code sections; checking it needs
+  versioned statute text per jurisdiction, which we cannot test against a reference.
+
 ## Phase 9 (months 1–3): contracts and evidence
 
 - [ ] `VerifiedResult` contract on top of `SourcedValue`; adopt it in all MCP servers. Typed quantities:
@@ -311,6 +372,9 @@ Do not tag, publish or announce until every item below is true; then ask the mai
       at once, with one role server, and with the example-bearing descriptions; record tokens and tool
       rounds. Measure this before building any code-execution surface. *Blocked: needs API budget (Groq runs).*
 - [ ] Benchmark v2: all 7 tracks generated, 20+ cases per track, 3+ samples per model, private seed.
+      Tighten the bond tolerance (0.5% now): on all four generated v3 bond cases, semiannual coupons move
+      the price by 0.07% to 0.41%, so a reply with the wrong coupon frequency scores as right (Tutorial 12,
+      Step 5). The tolerance is part of each case's hash, so this needs new cases, not an edit.
       *Blocked: the bigger benchmark run needs API budget; after reviewer feedback.*
 - [ ] Abstention cases (missing or contradictory inputs, where the right answer is "cannot conclude").
 - [ ] Real-document cases: SEC EDGAR for 2 issuers and one Ind AS annual report (7.5, 7.14).

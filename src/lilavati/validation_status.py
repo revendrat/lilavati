@@ -68,6 +68,12 @@ ENGINES: tuple[Engine, ...] = (
            ("diagnose_accounting_identities", "find_minimum_debt_repayment", "check_covenants_over_ranges"),
            open_items="the debt-repayment model assumes interest proportional to debt; ranges are independent",
            readme_row="Covenant checks (net leverage, interest coverage); smallest"),
+    Engine("journal", "Journal entries and trial balance", "I", "core/journal.py",
+           "reference-checked", "validation/journal.md",
+           open_items="no published worked example used (the clearest is CC BY-NC-SA): checked against a "
+                      "hand-calculated example and the double-entry definitions in exact arithmetic; does not "
+                      "judge whether an entry records the right transaction",
+           readme_row="Journal entries: each entry balanced"),
     Engine("statement_graph", "Statement graph with driver shocks", "I", "core/graph.py",
            "not reference-checked", "validation/statement_graph.md",
            open_items="hand-checked and checked against an independent double-entry ledger; no published worked "
@@ -78,6 +84,11 @@ ENGINES: tuple[Engine, ...] = (
            "reference-checked", "validation/fixed_income.md", ("analyze_bond",),
            open_items="maturities off the coupon grid are rounded (#27)",
            readme_row="Bond price, Macaulay/modified duration"),
+    Engine("corporate_finance", "Net present value and internal rate of return of dated cash flows (XNPV, XIRR)",
+           "II", "core/corporate_finance.py", "reference-checked", "validation/corporate_finance.md",
+           open_items="no periodic NPV/IRR or modified IRR; with several sign changes the IRR may not be unique "
+                      "and the function raises unless a bracket is given",
+           readme_row="Net present value and internal rate of return of dated cash flows"),
     Engine("nelson_siegel", "Nelson-Siegel curve fit", "II", "core/fixed_income.py",
            "reference-checked", "validation/fixed_income.md", ("fit_yield_curve",),
            open_items="clearer error for an out-of-bounds start guess (#8)", readme_row="Nelson-Siegel curve fit"),
@@ -112,6 +123,11 @@ ENGINES: tuple[Engine, ...] = (
             "calibrate_sabr_volatility_model", "check_butterfly_arbitrage"),
            open_items="American Greeks are European BSM Greeks; calendar arbitrage not checked",
            readme_row="Black-Scholes price and Greeks"),
+    Engine("market_risk", "Value at risk, expected shortfall, Monte Carlo option prices, Basel backtesting zones",
+           "VI", "core/risk.py", "reference-checked", "validation/risk.md",
+           open_items="single position or P&L series only (no covariance VaR); square-root-of-time scaling "
+                      "is left to the caller; no Kupiec or Christoffersen test",
+           readme_row="Value at risk and expected shortfall"),
     Engine("almgren_chriss", "Almgren-Chriss liquidation schedule", "VI", "core/execution.py",
            "reference-checked", "validation/execution.md", ("compute_almgren_chriss_liquidation_schedule",),
            readme_row="Almgren-Chriss schedule"),

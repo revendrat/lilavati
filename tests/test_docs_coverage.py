@@ -47,5 +47,5 @@ def test_tutorial_has_the_standard_sections(tutorial: Path) -> None:
 
 def test_readme_tutorial_count() -> None:
     m = re.search(r"Every feature comes with a tutorial \((\w+) so far\)", read("README.md"))
-    words = {"eight": 8, "nine": 9, "ten": 10, "eleven": 11, "twelve": 12}
+    words = {"eight": 8, "nine": 9, "ten": 10, "eleven": 11, "twelve": 12, "thirteen": 13, "fourteen": 14, "fifteen": 15, "sixteen": 16}
     assert m and words.get(m.group(1), -1) == len(TUTORIALS), "update the tutorial count in README.md"

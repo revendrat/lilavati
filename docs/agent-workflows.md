@@ -21,7 +21,7 @@ are described in [agents](agents.md).
 | 1. Extraction with diagnosis-driven repair | implemented; first real-model runs on five 10-Ks (no misreadings left to repair) | `FilingExtractionAgent`, `SourceStore`, `diagnose_identities` |
 | 2. Covenant monitoring against guidance | tools implemented; agent proposed | `get_filing_figures`, workflow 1, `check_covenant_path`, `find_minimum_upfront_repayment_for_path` |
 | 3. Point-in-time research dossier | implemented | `FinancialResearchAgent` |
-| 4. Answers with evidence | proposed | MCP tools, `ProvenanceGate(store)`, answer check from the integrations |
+| 4. Answers with evidence | proposed; review of stored answers implemented | MCP tools, `ProvenanceGate(store)`, answer check from the integrations, `lilavati.bench.review` |
 | 5. Committee ladder | research design (Phase 11) | role prompts, `AdversarialCommittee`, gates |
 
 ## 1. Extraction with diagnosis-driven repair (implemented)
@@ -160,6 +160,13 @@ checked by workflow 4.
    number marked unsupported. An answer resting on a `not reference-checked` engine says so.
 
 **Evaluate** on the benchmark's tool arm: unsupported numbers per answer, with and without the gate.
+
+**Review after the fact (implemented, 2026-12-18).** `lilavati.bench.review` reviews a stored answer the
+way a practitioner would: it recomputes the answer with the tools on the case's own inputs, compares each
+tool argument with the input it stands for, compares the final answer with what the model's own tool call
+returned, and writes the corrected analysis with each tool call. On the stored tool-arm replies it finds
+the cash-flow sign misreads behind Qwen3.8 27B's tool loops. Accounting-identity and bond tracks only;
+[Tutorial 12](tutorials/12_reviewing_model_answers.md).
 
 ## 5. Committee ladder (research design, Phase 11)
 

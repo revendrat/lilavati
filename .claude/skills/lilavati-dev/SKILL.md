@@ -58,6 +58,10 @@ right and every claim being true. These rules come from real bugs found in this 
   returned points with 10–90% equation error because convergence was never checked. For CVXPY,
   check `problem.status == cp.OPTIMAL`: Black-Litterman returned equal weights when the solve failed.
   Name the solver (`solver=cp.CLARABEL`): left to choose, CVXPY picks among whatever is installed.
+  Where an equation can have several roots, do not return whichever one the search meets: XIRR on cash
+  flows that change sign twice has two rates (10% and 20% for −100, 230, −132), and a spreadsheet iterating
+  from a guess reports one. Prove uniqueness where a rule gives it (Descartes' rule of signs), otherwise
+  scan, and raise naming every root found unless the caller brackets one (`core/corporate_finance.py`).
 - **Cite the libraries you rely on** in `docs/validation/libraries.md` (method, check, licence, citation
   confirmed against the publisher or the project's citing page; versions from `uv.lock`).
 - **Never return a placeholder that looks computed.** If a search or solver finds nothing, raise.
@@ -222,7 +226,8 @@ Describe this accurately; never write "proven", "formally guaranteed", "audited"
   error measured is the engine's rounding alone), run seeded random cases of realistic size, compare
   verdicts too, and give the test file a `__main__` that prints the worst errors the page quotes
   (`tests/reference/test_sustainability_reference.py`). Scale errors by the operands where the inputs
-  cancel (EBIT − cost near zero). Check the test fails on a mutated engine (an old coefficient). This
+  cancel (EBIT − cost near zero), and by the size of what is summed, not by the inputs: at a rate of −49%
+  XNPV's discounted flows are 1e7 times its inputs, so an error scaled by the inputs looked like 1e-8. Check the test fails on a mutated engine (an old coefficient). This
   found a cancellation: (EBIT − (EBIT − cost)) / |EBIT| had 4.3e-13 relative error, cost / |EBIT| 2.9e-16.
 - Benchmark results: report provider failures (429/503/timeouts/empty replies) separately from
   wrong answers; include a content-free baseline; publish raw outputs in `results/`.
@@ -264,6 +269,10 @@ Describe this accurately; never write "proven", "formally guaranteed", "audited"
 - **External services need real contacts, supplied by the user.** SEC EDGAR requires a contact in the User-Agent;
   never invent one (`admin@lilavati.ai` was) and never use the maintainer's email without asking; read it from
   `LILAVATI_SEC_USER_AGENT`.
+- **A score within tolerance does not show the inputs were read right.** On all four generated bond
+  cases, semiannual coupons move the price by 0.07% to 0.41%, inside the 0.5% tolerance, so a reply that
+  passed `frequency=2` for an annual bond scores as right. Review tool arguments against the case's
+  inputs (`bench/review.py`), and pick tolerances that separate the conventions a case tests (benchmark v2).
 - **Read the prompt before blaming the model.** Prompt v2 defined `bond_price` as "price of the 5-year
   bond" for generated 2-10-year bonds; gpt-oss-120b priced a 10-year bond as 5-year and was scored
   wrong. Bump `llm_eval.PROMPT_VERSION` whenever the model-visible text changes, and never mix versions.
@@ -461,12 +470,15 @@ paper covers cases, tracks, metrics, runs, results and error analysis.
 | :--- | :--- | :--- |
 | Provenance / bi-temporal | `core/provenance.py`, `core/temporal.py` | `CitationRef`, `SourcedValue`, `SourceStore` + `ProvenanceGate(store)` (citation resolution), DuckDB as-of queries |
 | Invariants | `core/invariants.py` | Z3 identity checks; covenant arithmetic |
+| Journal | `core/journal.py` | entries checked (balanced, known accounts, one side per line), trial balance with abnormal balances, reported trial balance compared; exact decimals; reference: hand-calculated example + exact arithmetic (no published example: OpenStax is CC BY-NC-SA) |
 | Statement graph | `core/graph.py` | one-year projection from an opening balance sheet (must balance), no plug; `with_drivers` for scenario copies; checked against an independent double-entry ledger (`tests/reference/test_statement_graph_reference.py`), not a published example; depreciation assumed inside COGS/SG&A |
 | Fixed income | `core/fixed_income.py`, `core/daycount.py` | bonds (price, durations, convexity, DV01), Nelson-Siegel, Merton; day counts (QuantLib's rules, 7 conventions) and compounding conversions |
 | Derivatives | `core/derivatives.py` | BSM + Greeks, CRR, implied vol, SABR (Hagan 2002), butterfly check |
 | Econometrics | `core/econometrics.py` | ADF, Engle-Granger + OU half-life, GARCH(p,q) (audited) |
 | Financial ML | `core/financial_ml.py`, `core/backtest_overfitting.py` | fractional differencing, d* search, triple barrier (audited); DSR, PSR, PBO (reference-checked); purged K-fold and CPCV (tested against definitions only) |
 | Execution / portfolio | `core/execution.py` | LOB snapshot (Cont-Kukanov-Stoikov OFI, weighted mid), Almgren-Chriss, Black-Litterman (Idzorek 2004), HRP (López de Prado 2016 Exhibit 7): all reference-checked; reference tests in `tests/reference/test_portfolio_reference.py`, `test_order_book_reference.py`; PyPortfolioOpt test-only |
+| Market risk | `core/risk.py` | historical, normal, lognormal and Monte Carlo VaR and ES; Monte Carlo options (antithetic, control variate) against Black-Scholes; Basel 1996 traffic light against its Tables 1 and 2 |
+| Corporate finance | `core/corporate_finance.py` | XNPV and XIRR on dated cash flows (Actual/365 Fixed by default, as Excel), bracketed Brent search with a residual check, Descartes' rule for uniqueness; against Excel's documented examples, 60-digit `decimal` and `np.roots` |
 | Sustainability | `core/sustainability.py` | WACI, carbon-tax stress, SLB step-up |
 | Forensics | `agents/forensics.py` | Beneish (1999), Altman (1968) |
 | Agents | `agents/`, `runtime/`, `framework/` | extraction with repair, research dossier, rule-based committee, search, scenario tree; what each does: `docs/agents.md`; workflows: `docs/agent-workflows.md` |
@@ -474,7 +486,7 @@ paper covers cases, tracks, metrics, runs, results and error analysis.
 | Filing connectors | `connectors/sec_filing.py`, `connectors/edgar.py`, `connectors/pdf_10k.py`, `connectors/india_filings.py`, `connectors/nse_integrated_filing.py` | filing-anchored XBRL (`extract_filing`, `fetch_filing_extraction`, MCP `get_filing_figures`); `EdgarClient` (contact from `LILAVATI_SEC_USER_AGENT`, `resolve_cik(online=True)`); three-statement model `statement_model_from_filing` (reported / `derived` / `not_reported`, raises on missing required items); Ind AS crosswalk and NSE's Integrated Filing page reader (user-supplied page, pilot on one filing); validation `docs/validation/connectors.md` |
 | Workflow | `.claude/skills/lilavati-daily/`, `scripts/next_goal.py`, `scripts/check_all.py`, `scripts/check_papers_current.py` | one goal per day; `*Blocked: <reason>.*` and `*Due: YYYY-MM-DD*` markers in TODO.md (a test checks blocked items are marked) |
 | Integrations | `examples/integrations/` | LangGraph, ADK, A2A examples; `--check` verifies answers quote tool outputs; `adk` extra |
-| Benchmark | `bench/` | golden cases, seeded generator (`case_content_hash`, `legacy_case_id`), runner, evaluators. `lilavati-bench run` only runs the reference solver (`--model` is a label) |
+| Benchmark | `bench/` | golden cases, seeded generator (`case_content_hash`, `legacy_case_id`), runner, evaluators. `lilavati-bench run` only runs the reference solver (`--model` is a label). `bench/review.py`: reviews stored replies (faults with evidence, corrected working; T1 and T2 tracks), `scripts/review_replies.py`, Tutorial 12 |
 | LLM evaluation | `bench/llm_eval.py`, `bench/tool_eval.py`, `bench/analysis.py` | prompts (`PROMPT_VERSION`), parsing, outcome classes; tool arm with grounding; summaries, bootstrap CIs, paired differences. Scripts: `run_llm_baseline.py`, `run_tool_baseline.py`, `build_results_manifest.py`, `analyse_results.py` |
 | Tutorials and course | `docs/tutorials/`, `docs/course/index.md` | one tutorial per user-facing feature; user skill `.claude/skills/lilavati-bench/` |
 
@@ -571,3 +583,13 @@ Keep rules short and concrete. Remove rules that no longer apply. Add an entry b
   error (2e-10 relative) is larger than ours (3e-15), so a library cross-check states whose error it is.
 - 2026-12-11: Rule that tool descriptions state sign conventions (Qwen3.8 27B's cash-reconciliation loops,
   found while revising the QRD paper's section 6.2).
+- 2026-12-18: `bench/review.py` in the repo map (answer review, Tutorial 12); rule that a score within
+  tolerance does not show inputs were read right (semiannual coupons inside the 0.5% bond tolerance).
+- 2026-12-18: `core/journal.py` in the repo map. Check a source's licence before copying a worked example
+  into tests: OpenStax's Printing Plus example is CC BY-NC-SA 4.0 and its page excludes AI ingestion, so the
+  journal checker uses a hand-calculated example of our own and exact arithmetic instead.
+- 2026-12-19: `core/risk.py` in the repo map. A Monte Carlo result is checked by its standard error and by
+  the coverage of its intervals (191 of 200 at 95%), not by a fixed tolerance; a regulator's table is read
+  from the primary PDF (the Basel 1996 tables), never from memory.
+- 2026-12-19: `core/corporate_finance.py` (XNPV, XIRR) in the repo map; the several-roots rule under solver
+  output, and error scaled by the size of the discounted terms.
