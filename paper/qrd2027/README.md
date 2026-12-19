@@ -4,11 +4,13 @@ LaTeX source of the full paper submitted to QRD 2027 (Conference on Quant, Risk 
 4–6 March 2027; full papers due 20 December 2026). It merges the two working papers in
 `docs/papers/` (the framework and the benchmark) into one paper.
 
-Build (needs TeX Live with biblatex-apa and biber):
+Build (needs TeX Live with XeLaTeX, fontspec, biblatex-apa and biber, and the Times New Roman font
+installed, as on macOS and Windows; the text is set in Times New Roman, mathematics in Times via
+`mathptmx`, code in Latin Modern Mono):
 
 ```bash
 cd paper/qrd2027
-latexmk -pdf main.tex        # writes main.pdf
+latexmk main.tex             # XeLaTeX (latexmkrc); writes main.pdf
 latexmk -c                   # removes the auxiliary files
 ```
 

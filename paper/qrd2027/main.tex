@@ -1,12 +1,26 @@
 % Līlāvatī: full paper for QRD 2027 (Conference on Quant, Risk & Data, IIT Bombay, 4-6 March 2027).
-% Build: see README.md in this folder (latexmk -pdf main.tex). Every number in this file comes from
+% Build: see README.md in this folder (latexmk main.tex; XeLaTeX via latexmkrc). Every number in this file comes from
 % results/ANALYSIS.md (scripts/analyse_results.py), results/paper_statistics.json
 % (scripts/paper_statistics.py) or the script or validation page named next to it.
 \documentclass[11pt,a4paper]{article}
 
-\usepackage[T1]{fontenc}
-\usepackage[utf8]{inputenc}
-\usepackage{mathptmx}            % Times
+\usepackage{mathptmx}            % Times for mathematical letters and symbols
+\usepackage{fontspec}            % XeLaTeX: text in Times New Roman (the system font)
+\setmainfont{Times New Roman}
+\DeclareSymbolFont{operators}{TU}{\rmdefault}{m}{n} % digits and upright maths in Times New Roman
+\SetSymbolFont{operators}{bold}{TU}{\rmdefault}{b}{n}
+\DeclareSymbolFont{tnrletters}{TU}{\rmdefault}{m}{it} % maths variables a-z, A-Z in Times New Roman Italic
+\makeatletter
+\@tempcnta=`a \loop\Umathcode\@tempcnta="7 \symtnrletters \@tempcnta
+  \ifnum\@tempcnta<`z \advance\@tempcnta\@ne\repeat
+\@tempcnta=`A \loop\Umathcode\@tempcnta="7 \symtnrletters \@tempcnta
+  \ifnum\@tempcnta<`Z \advance\@tempcnta\@ne\repeat
+\makeatother
+\DeclareMathAlphabet{\mathrm}{TU}{\rmdefault}{m}{n}
+\DeclareMathAlphabet{\mathit}{TU}{\rmdefault}{m}{it}
+\DeclareMathAlphabet{\mathbf}{TU}{\rmdefault}{b}{n}
+\AtBeginDocument{\Umathchardef\neq="3 \symoperators "2260 \let\ne\neq} % Times New Roman's own sign
+\setlength{\emergencystretch}{3em} % used only where a paragraph would otherwise overrun the margin
 \usepackage[british]{babel}
 \usepackage[margin=2.5cm]{geometry}
 \usepackage{setspace}
@@ -1021,7 +1035,7 @@ in text: each is computed by a script in the repository from stored model replie
 References were checked against primary sources. The author reviewed the text and the code and takes
 responsibility for the contents.
 
-{\setlength{\emergencystretch}{3em}\printbibliography}
+\printbibliography
 
 \clearpage
 \appendix
