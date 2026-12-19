@@ -36,7 +36,7 @@
 \author{Revendranath Tirumalsety\,\orcidlink{0000-0003-0549-4022}\thanks{This paper merges and revises
 two working papers distributed with the software (\texttt{docs/papers/} in the repository).}\\[2pt]
 \small Independent researcher\\ \small\href{mailto:revendra.iisc@gmail.com}{\texttt{revendra.iisc@gmail.com}}}
-\date{Paper for QRD 2027, Conference on Quant, Risk \& Data, IIT Bombay\\ \small Version of 11 December 2026}
+\date{Paper for QRD 2027, Conference on Quant, Risk \& Data, IIT Bombay\\ \small Version of 19 December 2026}
 
 \begin{document}
 \maketitle
@@ -49,7 +49,7 @@ generative and agentic AI outside its scope, whereas the Reserve Bank of India's
 within it and requires every model to be independently validated. This paper asks where such agents fail
 and whether a layer of deterministic tools and exact checks removes those failures or merely relocates
 them. We build \lil{}, an open-source layer that separates
-reading (the model), computing (22 engines exposed as 32 tools over the Model Context Protocol, each
+reading (the model), computing (25 engines exposed as 32 tools over the Model Context Protocol, each
 carrying its validation status) and checking (exact accounting identities with a minimal-change
 diagnosis, covenant tests over input ranges and multi-year paths, and citations resolved against the
 sources read). In a pilot evaluation, the same benchmark questions, matched by a content hash, are posed
@@ -109,7 +109,7 @@ failures tools introduce. RQ3 asks whether, on real filings, reading or computin
 constraint, and what exact checks can and cannot catch.
 
 To answer them we build \lil{}, an open-source tool layer that separates three roles. The model reads
-text and chooses tools. Twenty-two deterministic engines compute, each tested against an independent
+text and chooses tools. Twenty-five deterministic engines compute, each tested against an independent
 reference where one exists and each reporting its validation status in every result. Checks decide what
 may pass: accounting identities are evaluated in exact rational arithmetic with the Z3 solver
 \parencite{demoura2008}; when they fail, a MaxSMT diagnosis names the smallest sets of figures that could
@@ -262,7 +262,7 @@ holds in practice, through tool grounding.
 
 \subsection{A taxonomy of failures}
 
-Separating the roles also separates the failures. \Cref{tab:taxonomy} lists seven classes observed in
+Separating the roles also separates the failures. \Cref{tab:taxonomy} lists eight classes observed in
 this study, the role each belongs to and the check, if any, that detects it. The taxonomy matters for
 measurement. A benchmark that scores every non-answer as wrong attributes to the model what may be a
 provider's overload or a token limit, and one that trusts its answer key attributes to the model what
@@ -284,11 +284,12 @@ Class & Role & Fault of & Detected by \\
 5. Unit or convention mismatch & interface & model and tool description & tool grounding \\
 6. Answer key or prompt defect & specification & benchmark & every model failing identically \\
 7. Checker defect & checking & harness & abstentions whose values are correct \\
+8. Tolerance defect & specification & benchmark & tool arguments compared with the case's inputs \\
 \bottomrule
 \end{tabularx}
 \begin{tablenotes}\footnotesize
-\item \textit{Notes:} Classes 6 and 7 are faults of the evaluation itself; they were found only because every
-reply was stored and every failure was read. Examples of each class are given in \cref{sec:errors}.
+\item \textit{Notes:} Classes 6 to 8 are faults of the evaluation itself; they were found only because every
+reply, with its tool calls, was stored and read. Examples of each class are given in \cref{sec:errors}.
 \end{tablenotes}
 \end{threeparttable}
 \end{table}
@@ -322,12 +323,12 @@ Protocol \parencite{mcp2025}, so that agents built with any MCP client can call 
                font=\small, inner sep=5pt, text width=13.6cm},
   lab/.style={font=\small\bfseries}]
 \node[tier] (t4) {\textbf{Tier 4. Agents and workflows.} Tool loop with reflection; filing extraction with
-diagnosis-driven re-reading; research dossier; rule-based investment committee; scenario tree.};
+diagnosis-driven re-reading; research dossier; rule-based investment committee; scenario tree; review of stored answers.};
 \node[tier, below=3mm of t4] (t3) {\textbf{Tier 3. Gates.} Exact identities with MaxSMT diagnosis (Z3);
 covenants at points, over ranges and over multi-year paths; citation resolution; as-of dates.};
-\node[tier, below=3mm of t3] (t2) {\textbf{Tier 2. Engines.} 22 engines, 32 MCP tools on 8 servers: fixed
-income and credit, econometrics, financial ML and backtest statistics, derivatives, execution and
-portfolio, sustainability, forensics. Validation status returned with every result.};
+\node[tier, below=3mm of t3] (t2) {\textbf{Tier 2. Engines.} 25 engines, 32 MCP tools on 8 servers: journal
+entries, fixed income and credit, corporate finance, econometrics, financial ML and backtest statistics,
+derivatives, market risk, execution and portfolio, sustainability, forensics. Validation status returned with every result.};
 \node[tier, below=3mm of t2] (t1) {\textbf{Tier 1. Connectors and provenance.} SEC XBRL (filing-anchored);
 10-K PDF; Ind AS crosswalk; NSE Integrated Filing reader; SHA-256 source store; bi-temporal store (DuckDB).};
 \draw[-{Latex}] ([xshift=6.6cm]t1.north) -- ([xshift=6.6cm]t2.south);
@@ -345,7 +346,7 @@ gates in tier 3. Counts are those of the repository at the date of this draft
 
 Each engine carries one of four statuses, defined once in code and returned in every tool result: checked
 against an independent reference within a stated tolerance; piloted on named real filings; a fixed
-decision rule over checked components; or not yet checked. Of the 22 engines, 15 are reference-checked,
+decision rule over checked components; or not yet checked. Of the 25 engines, 18 are reference-checked,
 four are piloted on real data, one is rule-based and two are not yet checked (\cref{tab:engines}).
 Returning the status with the result lets an agent, or a reviewer, distinguish a Black--Scholes price
 that agrees with QuantLib from a statement projection that no published example has yet confirmed.
@@ -361,15 +362,18 @@ Area & Engine & Reference & Status \\
 \midrule
 Accounting & Identities, diagnosis, covenant checks (Z3) & closed forms; exhaustive search & reference \\
 Accounting & Multi-year covenant paths (Z3) & exact simulation; exhaustive search & reference \\
+Accounting & Journal entries and trial balance & a hand-calculated month; double-entry definitions in exact arithmetic & reference \\
 Accounting & Statement graph with driver shocks & hand calculations; an independent double-entry ledger & not checked \\
 Fixed income & Bond price, durations, convexity, DV01; day counts and compounding & QuantLib; exact decimal arithmetic & reference \\
 Fixed income & Nelson--Siegel curve & \textcite{nelson1987}; QuantLib & reference \\
 Credit & Merton structural model & \textcite{merton1974} & reference \\
+Corporate finance & XNPV and XIRR of dated cash flows & \textcite{microsoft_xnpv,microsoft_xirr}; exact decimal arithmetic; NumPy polynomial roots & reference \\
 Econometrics & ADF, Engle--Granger with half-life, GARCH($p$,$q$) & statsmodels; arch & reference \\
 Financial ML & Fractional differencing, $d^*$ search, triple barrier & \textcite{lopezdeprado2018} & reference \\
 Financial ML & PSR, DSR, probability of backtest overfitting & \textcite{bailey2014dsr}; \textcite{bailey2017pbo} & reference \\
 Financial ML & Purged $K$-fold, combinatorial purged CV & definitions only & not checked \\
 Derivatives & BSM, Greeks, CRR, implied volatility, SABR, butterfly & QuantLib; \textcite{hagan2002} & reference \\
+Market risk & VaR, ES, Monte Carlo option prices, backtesting traffic light & definitions in exact arithmetic; Black--Scholes; \textcite{bcbs1996backtesting} & reference \\
 Execution & Almgren--Chriss schedule & \textcite{almgren2001} & reference \\
 Execution & Order-book snapshot & \textcite{cont2014}; \textcite{stoikov2018} (definitions) & reference \\
 Portfolio & Black--Litterman & \textcite{idzorek2004}; \textcite{he1999}; PyPortfolioOpt & reference \\
@@ -431,6 +435,30 @@ variance across trials of $1/2$, 1,250 daily observations, skewness $-3$ and kur
 expected maximum Sharpe ratio of 0.1132 and a DSR of 0.9004, and after 46 trials the DSR is the article's
 0.9505 (\code{docs/validation/financial\_ml.md}).
 
+For market risk, value at risk and expected shortfall are computed by historical, normal and lognormal
+methods and by Monte Carlo. Expected shortfall is the average of the loss quantiles above the confidence
+level \parencite{acerbi2002coherence}, and Monte Carlo option prices use antithetic and control variates
+\parencite{glasserman2003monte}. Each method is checked against an independent computation of its
+definition: the historical expected shortfall agrees with the exact integral of the empirical quantile
+function to within $2.4\times10^{-16}$, and 191 of 200 Monte Carlo 95 per cent intervals cover the
+Black--Scholes price. The backtesting traffic light reproduces the cumulative probabilities and zones of
+Table~2 of \textcite{bcbs1996backtesting}. In an illustrative review, a model scaled a one-day value at risk
+to ten days by 10 rather than $\sqrt{10}$, overstating it by a factor of 2.51; recomputing with the tool
+exposed the error (\code{docs/validation/risk.md}).
+
+For corporate finance, the engine computes the net present value and internal rate of return of cash
+flows on irregular dates (XNPV and XIRR) in the spreadsheet convention of a 365-day year
+\parencite{microsoft_xnpv,microsoft_xirr}. On the spreadsheet's documented example, the engine's rate lies
+$1.9\times10^{-17}$ from the exact root found in 60-digit arithmetic, whereas the printed spreadsheet value
+lies $1.5\times10^{-9}$ from it, within its stated tolerance of $10^{-8}$. The difference that matters,
+however, is uniqueness rather than precision. Cash flows that change sign more than once can have several
+rates of return: $-100$, $230$ and $-132$ a year apart have exactly two, 10 and 20 per cent, and an
+iteration from a starting guess reports one of them. The engine counts the sign changes, which by
+Descartes' rule of signs bound the number of rates; when it finds more than one rate, it raises an error
+naming them all rather than choosing. In an illustrative review, a model computed a deal's return as if its
+four cash flows were a year apart. The exit came after 4.77 years, and the rate fell from 21.1 to 12.9 per
+cent, from above a 15 per cent hurdle to below it (\code{docs/validation/corporate\_finance.md}).
+
 \subsection{Exact identity checks and their diagnosis}\label{sec:identities}
 
 The identity engine checks the statement identities on the figures given. Writing $A_t$ for total assets,
@@ -469,6 +497,15 @@ that figure, and it is the single smallest explanation. In the repository's test
 figures, the single candidate returned is total assets, with implied value US\$404,548 million, the
 reported figure (\code{docs/validation/invariants.md}). When only one identity fails, all its figures are
 candidates, because arithmetic cannot distinguish them, and the engine says so.
+
+The same discipline applies one level down, to bookkeeping. A journal-entry checker posts a preparer's
+entries in exact decimal arithmetic, names each entry whose debits and credits differ and by how much,
+flags accounts left with a balance on the wrong side, and compares the trial balance the preparer
+reported with the one its entries imply. It is checked against a hand-calculated month of entries and
+against the double-entry definitions evaluated in exact rational arithmetic on 40 random journals. It
+cannot judge whether an entry records the right transaction: a cash sale recorded backwards balances, and
+only the abnormal revenue balance it leaves reveals it. In an illustrative review, a trial balance that
+balanced at 38,900 on each side came from entries that did not balance (\code{docs/validation/journal.md}).
 
 \subsection{Covenant questions over sets of inputs}
 
@@ -513,6 +550,17 @@ against every identity they allow; on failure, only the figures named by the dia
 re-read request names the failed identities but not the values they imply, because a model shown the
 expected value can copy it instead of reading the source. After a fixed number of rounds the agent
 abstains on what remains and lists the figures that no identity constrains.
+
+A second workflow reviews an answer after the fact, as a model-risk reviewer would. It recomputes the
+answer with the tools on the case's own inputs, compares every argument the model passed to a tool with
+the input it stands for, compares the final answer with what the model's own tool call returned, and
+writes the corrected analysis as the list of tool calls and their outputs. Each finding is assigned a
+class: no answer, a wrong value, a misread input or an answer changed after the tool. Where only a final
+number is available, the reviewer also tries named misreadings of the inputs (a bond's coupon frequency,
+its maturity, coupon and yield swapped) and reports any that reproduces the wrong number as
+\emph{consistent with} that misreading, not as its cause. The reviewer refuses a reply whose case hash
+differs from the question's, and refuses to review against an answer key with which the tools disagree.
+It covers the accounting-identity and bond tracks (\code{lilavati.bench.review}).
 
 %=====================================================================================================
 \section{Evaluation design}\label{sec:design}
@@ -854,7 +902,7 @@ PDF took 5.1 s (\code{scripts/benchmark\_latency.py}, 22 November 2026; figures 
 
 \subsection{Error analysis}\label{sec:errors}
 
-The recorded failures fall into the seven classes of \cref{tab:taxonomy}. Provider failures (class 1) cost
+The recorded failures fall into the eight classes of \cref{tab:taxonomy}. Provider failures (class 1) cost
 the Google runs up to 11 of 20 generated cases (\cref{tab:google}). Truncation (class 2) cost gpt-oss-20b and Qwen3.6 27B six
 cases each without tools and none with tools. Wrong arithmetic (class 3) is concentrated in Black--Scholes,
 bond pricing and carbon intensity, and appears even on real filings once figures are read correctly.
@@ -864,6 +912,18 @@ Walmart's net sales where the prompt asked for total revenue; both were found be
 identically, and the stored replies were re-scored, not re-asked. Checker defects (class 7) include the
 spacing-sensitive quote check. Classes 6 and 7 are faults of the evaluation, and an evaluation that did
 not store and read every failure would have reported them as model errors.
+
+The classification of tool-arm failures was first done by reading the stored records; the reviewer of
+\cref{sec:agents} now does it in code. Over the 92 stored replies on the accounting and bond tracks, it
+reports faults in 28, and a reply has a fault in its answer exactly when its stored score is below one,
+for all 92. From the stored tool arguments alone, it recovers the cause reported in \cref{sec:results}: in
+all four accounting cases Qwen3.8 27B passed the investing and financing outflows as positive numbers, in
+eight identical calls per case. From final numbers alone it can say less: the named misreadings reproduce
+four of the six wrong bond prices, three of them a par price of exactly 100. It also found a defect of the
+benchmark that no score could show. On all four generated bond cases, semiannual instead of annual coupons
+move the price by 0.07 to 0.41 per cent, inside the 0.5 per cent tolerance, so a reply that misreads the
+coupon frequency is scored correct; only its tool arguments reveal the misreading. This is class 8, a
+tolerance too loose to separate the conventions a case is meant to test (\code{scripts/review\_replies.py}).
 
 \subsection{Interpretation}
 
@@ -914,7 +974,10 @@ indications, not rankings. Second, the generated cases are single-step; multi-st
 statements, where reading, computing and checking interleave, is not yet tested. Third, the tool arm's
 answer key comes from the same engines that the tools call, so it measures tool selection, parameter
 extraction and copying, not engine correctness, which is established separately by the reference checks
-of \cref{tab:engines}; two engines are not yet reference-checked. Fourth, no identity failed in the
+of \cref{tab:engines}; two engines are not yet reference-checked. The bond cases' tolerance of 0.5 per
+cent is also wider than the price difference between annual and semiannual coupons on every generated bond
+case, so the score cannot detect that misreading; the tolerance is part of each case's content hash and
+can be changed only in a new version of the cases. Fourth, no identity failed in the
 real-filing runs, so the diagnosis-driven repair step is implemented and tested on synthetic faults but
 its effect on accuracy with real models is unmeasured; it needs harder inputs, such as PDF page text or
 quarterly columns. Fifth, only open-weight and free-tier models were run, Groq is not deterministic at
@@ -958,7 +1021,7 @@ in text: each is computed by a script in the repository from stored model replie
 References were checked against primary sources. The author reviewed the text and the code and takes
 responsibility for the contents.
 
-\printbibliography
+{\setlength{\emergencystretch}{3em}\printbibliography}
 
 \clearpage
 \appendix
@@ -1028,7 +1091,8 @@ every result file; \code{analyse\_results.py} gives the per-model figures of \cr
 \code{paper\_statistics.py} gives the pooled, per-track, loss and filing statistics
 (\cref{tab:losses,tab:tracks-results,tab:filings}); \code{trivial\_baseline.py} scores the content-free
 answerer; the extraction reports give the first run's faults (\code{x1}) and Panels B and C of
-\cref{tab:filings} (\code{x2}); and the reference tests check
+\cref{tab:filings} (\code{x2}); \code{review\_replies.py} reviews every stored reply on the accounting and
+bond tracks (\cref{sec:errors}); and the reference tests check
 the engines of \cref{tab:engines}. The last command reproduces a model run, up to provider
 non-determinism; it needs a Groq API key.
 {\footnotesize
@@ -1040,6 +1104,7 @@ uv run python scripts/paper_statistics.py --check
 uv run python scripts/trivial_baseline.py
 uv run python scripts/run_extraction_repair_eval.py --report x1
 uv run python scripts/run_extraction_repair_eval.py --report x2
+uv run python scripts/review_replies.py
 uv run pytest tests/reference
 GROQ_API_KEY=... uv run python scripts/run_llm_baseline.py --provider groq \
     --model openai/gpt-oss-120b --generated 4 --seed 2026 --max-tokens 8192 \
