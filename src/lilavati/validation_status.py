@@ -84,10 +84,11 @@ ENGINES: tuple[Engine, ...] = (
            "reference-checked", "validation/fixed_income.md", ("analyze_bond",),
            open_items="maturities off the coupon grid are rounded (#27)",
            readme_row="Bond price, Macaulay/modified duration"),
-    Engine("corporate_finance", "Net present value and internal rate of return of dated cash flows (XNPV, XIRR)",
+    Engine("corporate_finance", "XNPV and XIRR of dated cash flows; loan payments, DSCR, debt yield and LLCR",
            "II", "core/corporate_finance.py", "reference-checked", "validation/corporate_finance.md",
            open_items="no periodic NPV/IRR or modified IRR; with several sign changes the IRR may not be unique "
-                      "and the function raises unless a bracket is given",
+                      "and the function raises unless a bracket is given; no interest-only, balloon or sculpted "
+                      "repayment; the LLCR discount rate is the caller's",
            readme_row="Net present value and internal rate of return of dated cash flows"),
     Engine("nelson_siegel", "Nelson-Siegel curve fit", "II", "core/fixed_income.py",
            "reference-checked", "validation/fixed_income.md", ("fit_yield_curve",),

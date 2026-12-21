@@ -315,8 +315,12 @@ lack. Our tutorials and cases use our own wording, not the job pages'.
 - [ ] Deal arithmetic (investment banking, PE, equity research), after XNPV/XIRR and WACC/FCFF above:
       accretion and dilution with the financing stated, and sources equal uses as a Z3 identity.
       Reference: a cited worked example.
-- [ ] Debt service coverage ratio with the cash flow available for debt service stated (credit roles);
-      CDS hazard rates are in the README's planned list (QuantLib as reference).
+- [x] Debt service coverage ratio with the cash flow available for debt service stated (credit roles,
+      2026-12-22): loan payments and balances, DSCR against a minimum (exact), debt yield, breakeven ratio and
+      LLCR in `core/corporate_finance.py`; OTS Examination Handbook 210 Appendix A (2009) worked example, OCC
+      (2022) and SAMA (2020) definitions, exact amortisation schedules; two OTS figures are the source's slips;
+      Tutorial 14 Step 5. Open: interest-only, balloon and sculpted repayment; PLCR; an MCP tool (changes the
+      tool count); CDS hazard rates stay in the README's planned list (QuantLib as reference).
 - [ ] Audit roles: Benford first-digit and first-two-digit tests in the forensics engine, and monetary-unit
       sampling sample sizes (verify Nigrini and the AICPA sampling tables before citing). Materiality stays
       a judgement for the rubric's human part.

@@ -133,6 +133,10 @@ right and every claim being true. These rules come from real bugs found in this 
   where they differ: OU half-life is −ln2/ln φ, not ln2/(1−φ) (27% high at φ = e^−0.5).
 - **Use published coefficients exactly** and cite them (the Beneish TATA/LVGI coefficients were
   wrong, including a sign). A test should pin the constant (e.g. all indices = 1 ⇒ known value).
+- **A published worked example is a reference to recompute, not to match.** The OTS handbook's DSCR example
+  prints 1.19 for 624,600 / 528,606 (1.1816) and prices a rate reset as 30 new years on the original
+  principal. Reproduce every printed figure; where one disagrees, show the exact arithmetic, record it as the
+  source's slip or simplification on the validation page, and never tune the engine to match it.
 - **Assert the reason, not just the outcome.** `assert "REJECTED" in result.pm_decision` passed for a
   firm meant to show manipulation, but it was rejected because its cash flow statement did not
   reconcile. Assert the specific verdict (`startswith("REJECT: manipulation")`) and the inputs'
@@ -478,7 +482,7 @@ paper covers cases, tracks, metrics, runs, results and error analysis.
 | Financial ML | `core/financial_ml.py`, `core/backtest_overfitting.py` | fractional differencing, d* search, triple barrier (audited); DSR, PSR, PBO (reference-checked); purged K-fold and CPCV (tested against definitions only) |
 | Execution / portfolio | `core/execution.py` | LOB snapshot (Cont-Kukanov-Stoikov OFI, weighted mid), Almgren-Chriss, Black-Litterman (Idzorek 2004), HRP (López de Prado 2016 Exhibit 7): all reference-checked; reference tests in `tests/reference/test_portfolio_reference.py`, `test_order_book_reference.py`; PyPortfolioOpt test-only |
 | Market risk | `core/risk.py` | historical, normal, lognormal and Monte Carlo VaR and ES; Monte Carlo options (antithetic, control variate) against Black-Scholes; Basel 1996 traffic light against its Tables 1 and 2 |
-| Corporate finance | `core/corporate_finance.py` | XNPV and XIRR on dated cash flows (Actual/365 Fixed by default, as Excel), bracketed Brent search with a residual check, Descartes' rule for uniqueness; against Excel's documented examples, 60-digit `decimal` and `np.roots` |
+| Corporate finance | `core/corporate_finance.py` | loan payments, DSCR (exact minimum), debt yield, LLCR against the OTS 2009 worked example and exact schedules; XNPV and XIRR on dated cash flows (Actual/365 Fixed by default, as Excel), bracketed Brent search with a residual check, Descartes' rule for uniqueness; against Excel's documented examples, 60-digit `decimal` and `np.roots` |
 | Sustainability | `core/sustainability.py` | WACI, carbon-tax stress, SLB step-up |
 | Forensics | `agents/forensics.py` | Beneish (1999), Altman (1968) |
 | Agents | `agents/`, `runtime/`, `framework/` | extraction with repair, research dossier, rule-based committee, search, scenario tree; what each does: `docs/agents.md`; workflows: `docs/agent-workflows.md` |
@@ -593,3 +597,5 @@ Keep rules short and concrete. Remove rules that no longer apply. Add an entry b
   from the primary PDF (the Basel 1996 tables), never from memory.
 - 2026-12-19: `core/corporate_finance.py` (XNPV, XIRR) in the repo map; the several-roots rule under solver
   output, and error scaled by the size of the discounted terms.
+- 2026-12-22: debt service in `core/corporate_finance.py` (repo map); rule that a published worked example is
+  recomputed, not matched (two OTS handbook figures are the source's slips).
