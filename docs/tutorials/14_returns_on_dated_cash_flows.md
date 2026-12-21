@@ -1,9 +1,10 @@
-# Tutorial 14: Returns on Dated Cash Flows (XNPV and XIRR)
+# Tutorial 14: Returns and Debt Service on Dated Cash Flows (XNPV, XIRR, DSCR)
 
 **Who this is for:** analysts in investment banking, private equity, corporate finance and equity research
-who check a deal's internal rate of return (their own, a colleague's or a model's), and students meeting
+who check a deal's internal rate of return, and credit analysts who check whether a property's or a
+project's cash flow carries its debt (their own figures, a colleague's or a model's), and students meeting
 discounted cash flows for the first time; a session in a course on AI in finance.
-**Time:** about 25 minutes. **Cost:** free (no API calls, no network).
+**Time:** about 35 minutes. **Cost:** free (no API calls, no network).
 
 ## Learning objectives
 
@@ -11,6 +12,8 @@ discounted cash flows for the first time; a session in a course on AI in finance
    dates, and state the conventions behind each number.
 2. Catch a model that ignores the dates and treats each cash flow as one year.
 3. Recognise cash flows with more than one IRR, and decide with XNPV at the hurdle rate instead.
+4. Compute a loan's debt service, its debt service coverage ratio (DSCR) against a covenant minimum and
+   its loan life coverage ratio (LLCR), and stress them.
 
 ## Where this fits
 
@@ -133,15 +136,57 @@ and applied a rule that does not hold here: at 15% the project adds 1,890 USD. T
 names both rates, and lets you choose one with `bracket`. For a decision, XNPV at the hurdle rate is
 the number to report.
 
-## 5. What this does and does not show
+## 5. Can the cash flows carry the debt?
+
+A credit agent is asked: "Does this property loan meet our 1.20 minimum DSCR, and does it still after a 10%
+fall in net operating income?" The property is the illustrative one in the US Office of Thrift
+Supervision's examination handbook (section 210, Appendix A, January 2009): net operating income (NOI) of
+694,000 USD a year and a 6.3m USD mortgage at 7.5% over 30 years. DSCR is NOI over annual debt service,
+principal and interest (the OCC's
+[Comptroller's Handbook](https://www.occ.treas.gov/publications-and-resources/publications/comptrollers-handbook/files/commercial-real-estate-lending/index-commercial-real-estate-lending.html),
+2022). The LLCR is the present value of the cash flow available for debt service over the remaining loan
+life, plus any debt reserve, over the debt outstanding (the Saudi Central Bank's definition); here annual
+NOI is discounted at 7.5% a year.
+
+```python
+from lilavati.core.corporate_finance import dscr, level_payment, llcr, remaining_balance
+
+noi = 694_000.0  # the OTS handbook's illustrative property (Appendix A to section 210, 2009)
+monthly = level_payment(6_300_000, 0.075, 30)  # 7.5% nominal, paid monthly
+annual_payments = level_payment(6_300_000, 0.075, 30, payments_per_year=1)  # a model's annual-payment shortcut
+for label, debt_service in [("monthly payments x 12", 12 * monthly), ("one payment a year", annual_payments)]:
+    result = dscr(noi, debt_service, minimum=1.20)
+    print(f"{label:<22} debt service {debt_service:>10,.0f}  DSCR {result.ratio:.4f}  meets 1.20: {result.meets_minimum}")
+stressed = dscr(0.9 * noi, 12 * monthly, minimum=1.20)
+print(f"NOI 10% lower          DSCR {stressed.ratio:.4f}  meets 1.20: {stressed.meets_minimum}")
+balance = remaining_balance(6_300_000, 0.075, 30, payments_made=60)
+print(f"balance after 5 years  {balance:,.0f}")
+print(f"LLCR, 25 years of NOI at 7.5%: {llcr([noi] * 25, 0.075, balance):.4f}")
+```
+
+```text
+monthly payments x 12  debt service    528,606  DSCR 1.3129  meets 1.20: True
+one payment a year     debt service    533,429  DSCR 1.3010  meets 1.20: True
+NOI 10% lower          DSCR 1.1816  meets 1.20: False
+balance after 5 years  5,960,899
+LLCR, 25 years of NOI at 7.5%: 1.2978
+```
+
+The handbook prints 528,606 and a DSCR of 1.31, which the tool reproduces with monthly payments; a model
+that treats the loan as paid once a year gets 533,429 and 1.30. Either way the loan meets 1.20 today and
+breaches it after a 10% fall in NOI. The handbook prints that stressed ratio as 1.19; 624,600 / 528,606 is
+1.18. Even a supervisor's worked example can carry a slip, and recomputing it is how you find out. A minimum
+is compared exactly on the figures as typed, so a ratio exactly at 1.20 meets it.
+
+## 6. What this does and does not show
 
 - **It shows** how to recompute a model's XNPV and XIRR with a stated day count, how to catch ignored
-  dates, and how to see when an IRR is not unique.
+  dates, how to see when an IRR is not unique, and how to recompute and stress a loan's DSCR.
 - **It does not show** that the cash flows are the right ones: the tool takes what the model read from
   the deal file. Checking a figure against its source is [Tutorial 08](08_real_10k_llm_vs_lilavati.md)'s
   subject.
-- **The checks** are against Excel's documented examples, exact 60-digit arithmetic and NumPy's
-  polynomial roots ([validation](../validation/corporate_finance.md)).
+- **The checks** are against Excel's documented examples, the OTS handbook's worked example, exact
+  arithmetic (60-digit decimals, rational amortisation schedules) and NumPy's polynomial roots ([validation](../validation/corporate_finance.md)).
 
 ## What can go wrong
 
@@ -155,6 +200,15 @@ the number to report.
 - **Signs.** Payments negative, receipts positive; flows that never change sign have no IRR.
 - **A rate that is not a root.** The tool checks that XNPV at its rate is zero to 1e-9 of the size of
   the discounted flows and raises otherwise; a spreadsheet's #NUM! is the same signal.
+
+- **What counts as cash flow.** DSCR is only as good as its numerator: NOI for underwriting, a defined cash
+  flow available for debt service in a covenant, and the two can differ (the OCC's handbook says so). Name
+  it. Interest-only and amortising payments give different debt service for the same loan.
+- **Payment frequency.** A 7.5% mortgage rate is nominal and paid monthly; paying once a year at 7.5% is a
+  different loan (Step 5).
+- **A rate reset.** After a reset the new payment amortises the balance then outstanding over the remaining
+  term. The OTS handbook's reset example instead prices 30 years on the original principal (771,904 against
+  763,960 recast); state which you mean.
 
 ## Using this with Claude Code
 
@@ -173,6 +227,9 @@ the number to report.
    still unique?
 4. Find cash flows with three sign changes and three IRRs. Check each with `xnpv`.
 5. Write a test that pins the XNPV of a two-flow investment to a hand calculation.
+6. In Step 5, find the NOI at which the DSCR is exactly 1.20, and check that `dscr` says it meets the minimum.
+7. The OTS loan resets from 6.5% to 9.5% after two years. Compute the new payment with
+   `remaining_balance` and `level_payment` over the remaining 28 years, and the DSCR after the reset.
 
 ## For instructors
 
@@ -181,3 +238,5 @@ the number to report.
 - **Discussion:** Step 4's project has a positive XNPV at 15% and IRRs of 10% and 20%. Why does the IRR
   rule fail, and what should the memo report?
 - **Assessment idea:** a set of cash flows with no IRR; students explain why and what to report instead.
+- **Credit lab:** students recompute every figure in the OTS handbook's example (Step 5) and find the two that
+  do not reproduce, with the reason for each.
