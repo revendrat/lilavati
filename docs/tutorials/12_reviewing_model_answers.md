@@ -16,6 +16,8 @@ course on AI in finance.
 4. Find a misread input that the benchmark's tolerance hides.
 5. Review a model's journal entries and trial balance: unbalanced entries, a reversed entry, and a
    reported trial balance that does not follow from the entries.
+6. Review a model's variance commentary: split the volume variance into mix and quantity, and the
+   quantity variance into market share and market size, with every part summing exactly.
 
 ## Where this fits
 
@@ -263,11 +265,59 @@ model's own trial balance balances (38,900 on each side) although its entries do
 figures the transactions should give, not the ones its entries give. A balanced trial balance in an
 answer is not evidence that the entries behind it are right; post them.
 
-## 7. What this does and does not show
+## 7. A model's variance commentary
 
-- **It covers two tracks and journal entries.** Balance-sheet and cash-reconciliation keys, and the
-  bond price (plus the duration-range key of the golden case); journal entries and trial balances in
-  Step 6, where whether an entry records the right transaction is left to the human reviewer. Other keys are listed as "not reviewed" and other tracks are
+The FP&A version: a model is given a month's budget and actual sales by product and asked to explain the
+change in contribution. It writes: "Contribution beat budget by 2,580, driven by strong sales execution:
+the volume variance was 2,900 favourable, partly offset by 320 of price." The numbers are right; the
+explanation is not yet supported. `lilavati.core.variances` splits the volume variance into mix and
+quantity, and the quantity variance into market share and market size, in exact arithmetic
+([validation](../validation/variances.md)). The data is illustrative.
+
+```python
+import pandas as pd
+
+from lilavati.core.variances import ProductLine, sales_variances
+
+# An illustrative coffee roaster's month (synthetic): budget and actual by blend, standard variable cost per bag
+lines = [
+    ProductLine(name="Espresso", budget_units=4_000, actual_units=3_600, budget_price=12.0, actual_price=11.5,
+                standard_cost=7.0),
+    ProductLine(name="House", budget_units=6_000, actual_units=7_400, budget_price=9.0, actual_price=9.2,
+                standard_cost=5.0),
+    ProductLine(name="Decaf", budget_units=2_000, actual_units=1_800, budget_price=10.0, actual_price=10.0,
+                standard_cost=6.5),
+]
+r = sales_variances(lines, budget_market_size=60_000, actual_market_size=75_000)
+print(pd.DataFrame([line.model_dump() for line in r.lines]).set_index("name").round(2).to_string())
+print(f"budget contribution {r.budget_margin:,.0f}; actual {r.actual_margin:,.0f}; "
+      f"change {r.actual_margin - r.budget_margin:,.0f}")
+print(f"price {r.price:,.0f} + volume {r.volume:,.0f}; volume = mix {r.mix:,.0f} + quantity {r.quantity:,.0f}")
+print(f"quantity = market share {r.market_share:,.0f} + market size {r.market_size:,.0f}")
+```
+
+```text
+           price  volume      mix  budget_mix  actual_mix
+name                                                     
+Espresso -1800.0 -2000.0 -3333.33        0.33        0.28
+House     1480.0  5600.0  4000.00        0.50        0.58
+Decaf        0.0  -700.0 -1166.67        0.17        0.14
+budget contribution 51,000; actual 53,580; change 2,580
+price -320 + volume 2,900; volume = mix -500 + quantity 3,400
+quantity = market share -9,350 + market size 12,750
+```
+
+The 2,900 of volume is a market that grew by a quarter (12,750 favourable) and a roaster that lost share in
+it (9,350 adverse), with sales shifting towards the lower-margin House blend (mix 500 adverse). "Strong
+sales execution" is the reverse of what the figures show. Every part sums exactly to the change in
+contribution, so the corrected commentary can quote them without a rounding line. Whether the share was
+lost to a competitor's price cut is a question for a person with the market data.
+
+## 8. What this does and does not show
+
+- **It covers two tracks, journal entries and sales variances.** Balance-sheet and cash-reconciliation
+  keys, and the bond price (plus the duration-range key of the golden case); journal entries and trial
+  balances in Step 6, sales variances in Step 7, where whether an entry records the right transaction is left to the human reviewer. Other keys are listed as "not reviewed" and other tracks are
   refused, so nothing passes by default. Options, free-text working and an MCP tool are later slices
   (`TODO.md`).
 - **The corrected values are the engines'.** They are as good as the engines, which are checked against
@@ -294,6 +344,10 @@ answer is not evidence that the entries behind it are right; post them.
   content hash and refuses a mismatch.
 - **Re-asking the model.** Never re-run a model to "check" a stored answer; review the stored reply.
 
+- **The valuation basis of a variance.** Variances valued at standard contribution, standard profit or
+  standard revenue differ; the `standard_cost` you pass decides which (Step 7). Mix and quantity variances
+  also add units of different products, which is meaningful only when the units are comparable.
+
 ## Using this with Claude Code
 
 - Ask an assistant such as Claude Code, in this repository: "review the stored replies of qwen3.8-27b on
@@ -315,6 +369,8 @@ answer is not evidence that the entries behind it are right; post them.
    with that misreading is named by it.
 6. In Step 6, correct entries 2 and 3 and rerun. Which differences remain, and what does that say about
    the model's trial balance?
+7. In Step 7, value the variances at standard revenue (`standard_cost=0`). Which variances change, and
+   which stay the same?
 
 ## For instructors
 
