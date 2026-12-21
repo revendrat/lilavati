@@ -74,6 +74,11 @@ ENGINES: tuple[Engine, ...] = (
                       "hand-calculated example and the double-entry definitions in exact arithmetic; does not "
                       "judge whether an entry records the right transaction",
            readme_row="Journal entries: each entry balanced"),
+    Engine("variances", "Sales variances: price, volume, mix, quantity, market share and size", "I",
+           "core/variances.py", "reference-checked", "validation/variances.md",
+           open_items="sales variances only (no cost, mix-and-yield or planning variances); mix and quantity "
+                      "assume comparable units",
+           readme_row="Sales variances: price, volume, mix"),
     Engine("statement_graph", "Statement graph with driver shocks", "I", "core/graph.py",
            "not reference-checked", "validation/statement_graph.md",
            open_items="hand-checked and checked against an independent double-entry ledger; no published worked "

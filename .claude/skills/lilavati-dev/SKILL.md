@@ -136,7 +136,8 @@ right and every claim being true. These rules come from real bugs found in this 
 - **A published worked example is a reference to recompute, not to match.** The OTS handbook's DSCR example
   prints 1.19 for 624,600 / 528,606 (1.1816) and prices a rate reset as 30 new years on the original
   principal. Reproduce every printed figure; where one disagrees, show the exact arithmetic, record it as the
-  source's slip or simplification on the validation page, and never tune the engine to match it.
+  source's slip or simplification on the validation page, and never tune the engine to match it. CPA
+  Ireland's variance article computes a 54,000 market size variance and its conclusion calls it 10,000.
 - **Assert the reason, not just the outcome.** `assert "REJECTED" in result.pm_decision` passed for a
   firm meant to show manipulation, but it was rejected because its cash flow statement did not
   reconcile. Assert the specific verdict (`startswith("REJECT: manipulation")`) and the inputs'
@@ -483,6 +484,7 @@ paper covers cases, tracks, metrics, runs, results and error analysis.
 | Execution / portfolio | `core/execution.py` | LOB snapshot (Cont-Kukanov-Stoikov OFI, weighted mid), Almgren-Chriss, Black-Litterman (Idzorek 2004), HRP (López de Prado 2016 Exhibit 7): all reference-checked; reference tests in `tests/reference/test_portfolio_reference.py`, `test_order_book_reference.py`; PyPortfolioOpt test-only |
 | Market risk | `core/risk.py` | historical, normal, lognormal and Monte Carlo VaR and ES; Monte Carlo options (antithetic, control variate) against Black-Scholes; Basel 1996 traffic light against its Tables 1 and 2 |
 | Corporate finance | `core/corporate_finance.py` | loan payments, DSCR (exact minimum), debt yield, LLCR against the OTS 2009 worked example and exact schedules; XNPV and XIRR on dated cash flows (Actual/365 Fixed by default, as Excel), bracketed Brent search with a residual check, Descartes' rule for uniqueness; against Excel's documented examples, 60-digit `decimal` and `np.roots` |
+| Sales variances | `core/variances.py` | price, volume, mix, quantity, market share and size in exact rationals (sum with no residue); CPA Ireland (Currie 2024) worked example |
 | Sustainability | `core/sustainability.py` | WACI, carbon-tax stress, SLB step-up |
 | Forensics | `agents/forensics.py` | Beneish (1999), Altman (1968) |
 | Agents | `agents/`, `runtime/`, `framework/` | extraction with repair, research dossier, rule-based committee, search, scenario tree; what each does: `docs/agents.md`; workflows: `docs/agent-workflows.md` |
@@ -599,3 +601,5 @@ Keep rules short and concrete. Remove rules that no longer apply. Add an entry b
   output, and error scaled by the size of the discounted terms.
 - 2026-12-22: debt service in `core/corporate_finance.py` (repo map); rule that a published worked example is
   recomputed, not matched (two OTS handbook figures are the source's slips).
+- 2026-12-22: `core/variances.py` (sales variances) in the repo map; the CPA Ireland slip added to the
+  worked-example rule. A tutorial uses its own figures where a source's licence is unclear.

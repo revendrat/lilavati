@@ -324,8 +324,10 @@ lack. Our tutorials and cases use our own wording, not the job pages'.
 - [ ] Audit roles: Benford first-digit and first-two-digit tests in the forensics engine, and monetary-unit
       sampling sample sizes (verify Nigrini and the AICPA sampling tables before citing). Materiality stays
       a judgement for the rubric's human part.
-- [ ] Variance bridge (FP&A): price, volume and mix effects that sum exactly to the change, checked in
-      exact arithmetic against the definition.
+- [x] Variance bridge (FP&A, 2026-12-22): `core/variances.py`, price, volume, mix, quantity, market share and
+      market size variances summing exactly; CPA Ireland's worked example (Currie 2024) and the definitions in
+      exact arithmetic; Tutorial 12 Step 7; `docs/validation/variances.md`. Open: cost variances (materials,
+      labour, overheads, mix and yield), planning and operational variances, an MCP tool.
 - [ ] Chain-ladder reserving (actuary roles): development factors and Mack's standard error on the
       Taylor-Ashe triangle (verify Mack 1993 before citing; the `chainladder` package as a test-only
       cross-check needs a dependency decision).
