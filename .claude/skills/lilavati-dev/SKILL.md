@@ -117,7 +117,8 @@ right and every claim being true. These rules come from real bugs found in this 
   float result crosses it (`tests/test_beneish.py`, `tests/reference/test_forensics_reference.py`).
 - **NaN passes every comparison check.** `nan > -1.78` is false, so a NaN Beneish input reported "LOW
   RISK"; `revenue <= 0` is false for NaN, so a NaN revenue returned a carbon-stress result. Check
-  `math.isfinite` on every input first, then signs, and name the input in the error.
+  `math.isfinite` on every input first, then signs, and name the input in the error. A tolerance can be NaN too: the causality check's rtol × max(|a|, |b|) was NaN when one side was
+  NaN, so a value that appeared only with future data passed; use `np.fmax` (ignores NaN) and test it.
 - **An undefined ratio is `None`, not 0.0 or infinity.** The carbon stress reported a 0.0 EBIT decline for
   zero EBIT (while the cost took it below zero) and an infinite coverage for zero interest (JSON cannot
   carry it; the MCP layer sent null while Python returned inf).
@@ -494,7 +495,7 @@ paper covers cases, tracks, metrics, runs, results and error analysis.
 | Derivatives | `core/derivatives.py` | BSM + Greeks, CRR, implied vol, SABR (Hagan 2002), butterfly check |
 | Econometrics | `core/econometrics.py` | ADF, Engle-Granger + OU half-life, GARCH(p,q) (audited) |
 | Market timing | `core/market_timing.py` | Treynor-Mazuy and Henriksson-Merton regressions (statsmodels OLS, HC1 default) and the nonparametric test (hypergeometric, SciPy; exact critical values up to 5,000 periods); all 27 critical values of Henriksson-Merton (1981) Tables II.1-II.3; Treynor-Mazuy (1966) not read |
-| Financial ML | `core/financial_ml.py`, `core/backtest_overfitting.py` | fractional differencing, d* search, triple barrier (audited); DSR, PSR, PBO (reference-checked); purged K-fold and CPCV (tested against definitions only) |
+| Financial ML | `core/financial_ml.py`, `core/backtest_overfitting.py`, `core/backtest_timing.py` | fractional differencing, d* search, triple barrier (audited); DSR, PSR, PBO (reference-checked); purged K-fold and CPCV (tested against definitions only); walk-forward splits (equal to scikit-learn's TimeSeriesSplit for one-bar labels), signal causality check, lagged returns |
 | Execution / portfolio | `core/execution.py` | LOB snapshot (Cont-Kukanov-Stoikov OFI, weighted mid), Almgren-Chriss, Black-Litterman (Idzorek 2004), HRP (López de Prado 2016 Exhibit 7): all reference-checked; reference tests in `tests/reference/test_portfolio_reference.py`, `test_order_book_reference.py`; PyPortfolioOpt test-only |
 | Market risk | `core/risk.py` | historical, normal, lognormal and Monte Carlo VaR and ES; Monte Carlo options (antithetic, control variate) against Black-Scholes; Basel 1996 traffic light against its Tables 1 and 2 |
 | Corporate finance | `core/corporate_finance.py` | loan payments, DSCR (exact minimum), debt yield, LLCR against the OTS 2009 worked example and exact schedules; XNPV and XIRR on dated cash flows (Actual/365 Fixed by default, as Excel), bracketed Brent search with a residual check, Descartes' rule for uniqueness; against Excel's documented examples, 60-digit `decimal` and `np.roots` |
@@ -621,3 +622,4 @@ Keep rules short and concrete. Remove rules that no longer apply. Add an entry b
 - 2026-12-25: `core/market_timing.py` in the repo map; a printed formula can be the source's slip (the paper's
   tables decide); exact arithmetic in an engine only for bounded sizes.
 - 2026-12-25: a cutoff belongs to its case (benchmark TPI used the latest cutoff of all cases); `detect_look_ahead` and the store's scale fix in the repo map; the copy-whole-state rule applies to stores too.
+- 2026-12-25: `core/backtest_timing.py` in the repo map; a NaN tolerance hides a change (causality check).
