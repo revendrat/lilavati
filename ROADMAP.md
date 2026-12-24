@@ -184,7 +184,7 @@ Every roadmap task must pass a strict 5-stage quality gate before being marked a
 - [x] **5.3 Quantitative Metric Evaluators:**
   * **Proof-of-Citation Score (PoCS):** 🟡 currently checks hash membership only; page/snippet verification against real documents is planned.
   * **Accounting Invariant Compliance Rate (ICR):** Formally evaluated via Z3 SMT solver.
-  * **Temporal Purity Index (TPI):** 🟡 compares the filing date the agent reports with the cutoff; detection from the values used is planned.
+  * **Temporal Purity Index (TPI):** 🟡 compares the filing date the agent reports with its case's cutoff (each case's own since 2026-12-25); detection from the values used exists (`core/temporal.detect_look_ahead`, against stored vintages) and enters the benchmark with the poisoned-corpus track (7.15).
   * **Tool Math Purity Ratio (TMPR):** 🟡 not yet measured for LLMs (hard-coded for the reference solver).
   * **Composite Līlāvatī Index:** Weighted institutional benchmark score (0-100).
 - [x] **5.4 Reproduction CLI and baselines:**

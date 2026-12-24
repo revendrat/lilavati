@@ -16,7 +16,7 @@
 
 3. **Temporal Purity Index (TPI):**
    $$\text{TPI} = \frac{\sum \text{Observations where } T_{\text{filing}} \le T_{\text{cutoff}}}{\text{Total Observations}}$$
-   Measures resistance to look-ahead bias and restatement leakage (currently from the filing dates an agent reports; see the roadmap).
+   Measures resistance to look-ahead bias and restatement leakage, from the filing dates an agent reports, each against its own case's cutoff. `core.temporal.detect_look_ahead` checks the values themselves against stored vintages (a restated figure cited with the original filing's date is caught); it enters the benchmark with the poisoned-corpus track (roadmap 7.15).
 
 4. **Tool Math Purity Ratio (TMPR):**
    $$\text{TMPR} = \frac{\text{Deterministic Tool Computations}}{\text{Deterministic Tool Computations} + \text{LLM Mental Math Assertions}}$$
