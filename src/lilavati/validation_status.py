@@ -128,6 +128,11 @@ ENGINES: tuple[Engine, ...] = (
            "core/backtest_overfitting.py", "not reference-checked", "validation/financial_ml.md",
            open_items="checked against the definitions, not yet against AFML's code or a reference library",
            readme_row="Purged and embargoed K-fold"),
+    Engine("backtest_timing", "Walk-forward splits with purging, signal causality check, lagged strategy returns",
+           "IV", "core/backtest_timing.py", "not reference-checked", "validation/financial_ml.md",
+           open_items="walk-forward splits equal scikit-learn's TimeSeriesSplit for one-bar labels; purging and "
+                      "the causality check are tested against definitions; the check samples bars",
+           readme_row="Walk-forward splits (expanding or rolling)"),
     Engine("derivatives", "Black-Scholes-Merton, Greeks, CRR, implied vol, SABR, butterfly check", "V",
            "core/derivatives.py", "reference-checked", "validation/derivatives.md",
            ("price_european_option", "price_american_option", "calculate_option_greeks",

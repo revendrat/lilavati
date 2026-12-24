@@ -168,3 +168,31 @@ C(N − 1, k − 1) paths.
 
 Open: compare with AFML snippets 7.1-7.3 and with a reference implementation (skfolio's
 `CombinatorialPurgedCV` would need a test-only dependency; check its licence first), then mark reference-checked.
+
+## Backtest timing (`core/backtest_timing.py`)
+
+Added 2026-12-25. Tests: `tests/reference/test_backtest_timing_reference.py` (179 tests: 162 grid settings,
+135 of them compared with scikit-learn) and `tests/test_backtest_timing.py` (input checks). Status: **not
+reference-checked** as a whole: the walk-forward splits match a reference library, but purging and the
+causality check are tested against their definitions and signals of known causality, as for purged K-fold
+above.
+
+| Check | Reference | Measured | Status |
+| :--- | :--- | :--- | :--- |
+| Walk-forward splits with one-bar labels: n = 12, 57, 100; 2, 3 or 5 splits; test size default, 3 or 7; expanding or rolling (5, 15); gap 0 or 2 (162 settings) | scikit-learn 1.9.1 `TimeSeriesSplit` | identical train and test positions in the 135 settings scikit-learn accepts; both raise in the other 27 | pass |
+| one split (scikit-learn requires two) | hand calculation | as computed | pass |
+| purging: labels [i, i + 3], 20 observations, 2 test blocks of 4 | hand calculation: labels ending at or after the first test bar (9, 10, 11; then 13, 14, 15) | exact; earlier test bars train later splits | pass |
+| purging with datetime64 labels and a rolling window of 6 | hand calculation | exact | pass |
+| causal signals: trailing mean, exponential smoothing, expanding z-score, momentum sign (300 prices, 40 bars checked) | causal by construction | no bar changes; largest difference 0.0 | pass |
+| signals that use the future: centred mean, full-sample z-score, next bar's return | non-causal by construction | caught | pass |
+| a leak at one bar | the check covers only the bars it samples | missed when bar 101 is not checked, caught when it is | as documented |
+| a value that appears only with future data (NaN without it) | a change | caught; **fixed in development**: the tolerance rtol × max(abs) was NaN when one side was NaN, and every comparison with NaN is false, so the change passed | fixed |
+| lagged returns: positions times the next bar's return; lag 2; lag 0 refused unless asked | hand calculation | exact | pass |
+| same-bar fills on a random walk: a momentum rule | same-bar returns are abs(r) on every bar | non-negative on every bar; with lag 1 the mean is within 3 standard errors of 0 | pass |
+
+Six deliberate mutations (a strict inequality in the purge; the gap ignored; a rolling window one short;
+the NaN tolerance as first written; same-bar returns; test blocks shifted by one) each make a test fail.
+
+Not covered: purging by label *start* inside the test block (training precedes testing, so only label ends
+matter); embargo after the test block (no training follows it in walk-forward); signals with internal state
+outside the data passed (a fitted model reused across calls is not re-fitted by the check).
