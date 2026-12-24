@@ -140,6 +140,13 @@ right and every claim being true. These rules come from real bugs found in this 
   principal. Reproduce every printed figure; where one disagrees, show the exact arithmetic, record it as the
   source's slip or simplification on the validation page, and never tune the engine to match it. CPA
   Ireland's variance article computes a 54,000 market size variance and its conclusion calls it 10,000.
+  A printed formula can be the slip: Henriksson and Merton's variance (10b) has n₁ for n; read literally it
+  reproduces none of their own normal-approximation table, so let the paper's tables decide between readings.
+- **Exact arithmetic belongs in the reference test unless the input size is bounded.** The market-timing test
+  first summed hypergeometric tails in exact integers; on a 400,000-period sample C(400000, 200000) has about
+  120,000 digits and the test ran for minutes. The engine uses SciPy's distribution (log space); the test sums
+  the tails exactly on moderate sizes; where the engine must be exact (a critical value at a boundary), cap the
+  size and say so in the error (`MAX_EXACT_OBS`). The same holds for exact HC2/HC3 references: keep them small.
 - **Assert the reason, not just the outcome.** `assert "REJECTED" in result.pm_decision` passed for a
   firm meant to show manipulation, but it was rejected because its cash flow statement did not
   reconcile. Assert the specific verdict (`startswith("REJECT: manipulation")`) and the inputs'
@@ -482,6 +489,7 @@ paper covers cases, tracks, metrics, runs, results and error analysis.
 | Fixed income | `core/fixed_income.py`, `core/daycount.py` | bonds (price, durations, convexity, DV01), Nelson-Siegel, Merton; day counts (QuantLib's rules, 7 conventions) and compounding conversions |
 | Derivatives | `core/derivatives.py` | BSM + Greeks, CRR, implied vol, SABR (Hagan 2002), butterfly check |
 | Econometrics | `core/econometrics.py` | ADF, Engle-Granger + OU half-life, GARCH(p,q) (audited) |
+| Market timing | `core/market_timing.py` | Treynor-Mazuy and Henriksson-Merton regressions (statsmodels OLS, HC1 default) and the nonparametric test (hypergeometric, SciPy; exact critical values up to 5,000 periods); all 27 critical values of Henriksson-Merton (1981) Tables II.1-II.3; Treynor-Mazuy (1966) not read |
 | Financial ML | `core/financial_ml.py`, `core/backtest_overfitting.py` | fractional differencing, d* search, triple barrier (audited); DSR, PSR, PBO (reference-checked); purged K-fold and CPCV (tested against definitions only) |
 | Execution / portfolio | `core/execution.py` | LOB snapshot (Cont-Kukanov-Stoikov OFI, weighted mid), Almgren-Chriss, Black-Litterman (Idzorek 2004), HRP (López de Prado 2016 Exhibit 7): all reference-checked; reference tests in `tests/reference/test_portfolio_reference.py`, `test_order_book_reference.py`; PyPortfolioOpt test-only |
 | Market risk | `core/risk.py` | historical, normal, lognormal and Monte Carlo VaR and ES; Monte Carlo options (antithetic, control variate) against Black-Scholes; Basel 1996 traffic light against its Tables 1 and 2 |
@@ -606,3 +614,5 @@ Keep rules short and concrete. Remove rules that no longer apply. Add an entry b
 - 2026-12-22: `core/variances.py` (sales variances) in the repo map; the CPA Ireland slip added to the
   worked-example rule. A tutorial uses its own figures where a source's licence is unclear.
 - 2026-12-24: neutral fallbacks inside a score are placeholders too (Beneish `neutralised_indices`).
+- 2026-12-25: `core/market_timing.py` in the repo map; a printed formula can be the source's slip (the paper's
+  tables decide); exact arithmetic in an engine only for bounded sizes.
