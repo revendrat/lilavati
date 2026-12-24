@@ -100,6 +100,7 @@ nav:
       - Sustainability: validation/sustainability.md
       - Forensics: validation/forensics.md
       - Econometrics: validation/econometrics.md
+      - Market timing: validation/market_timing.md
       - Financial ML: validation/financial_ml.md
       - Execution & portfolio: validation/execution.md
       - Market risk (VaR, ES, Monte Carlo): validation/risk.md

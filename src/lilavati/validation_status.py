@@ -110,6 +110,11 @@ ENGINES: tuple[Engine, ...] = (
            "reference-checked", "validation/econometrics.md",
            ("analyze_stationarity", "analyze_cointegration", "fit_garch_volatility"),
            readme_row="ADF stationarity test"),
+    Engine("market_timing", "Market-timing tests: Treynor-Mazuy, Henriksson-Merton regression and nonparametric test",
+           "III", "core/market_timing.py", "reference-checked", "validation/market_timing.md",
+           open_items="Treynor and Mazuy (1966) not read (specification as Henriksson and Merton describe it); no "
+                      "HAC standard errors, multi-factor benchmark or conditional version",
+           readme_row="Market-timing tests of a fund"),
     Engine("financial_ml", "Fractional differencing, minimal-d search, triple barrier", "IV",
            "core/financial_ml.py", "reference-checked", "validation/financial_ml.md",
            ("find_optimal_fractional_diff", "apply_triple_barrier_labels"),
