@@ -75,3 +75,14 @@ def test_mcp_committee_memo_tool() -> None:
     assert "formal_invariants_satisfied" in res
     assert res["formal_invariants_satisfied"] is True
     assert [c["holds"] for c in res["checks"]] == [True, True]
+
+
+def test_mcp_beneish_tool_reports_neutralised_indices() -> None:
+    res = compute_forensic_beneish_m_score(
+        revenue_t=1000.0, revenue_t_minus_1=900.0, cogs_t=500.0, cogs_t_minus_1=450.0,
+                receivables_t=120.0, receivables_t_minus_1=110.0, current_assets_t=400.0,
+                current_assets_t_minus_1=350.0, ppe_t=600.0, ppe_t_minus_1=550.0, total_assets_t=1200.0,
+                total_assets_t_minus_1=1100.0, depreciation_t=0.0, depreciation_t_minus_1=45.0, sga_t=150.0,
+                sga_t_minus_1=140.0, long_term_debt_t=200.0, long_term_debt_t_minus_1=200.0,
+                current_liabilities_t=100.0, current_liabilities_t_minus_1=90.0, net_income_t=150.0, cfo_t=180.0)
+    assert list(res["neutralised_indices"]) == ["depi"]

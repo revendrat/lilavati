@@ -35,7 +35,7 @@ counts as equal to it and is not flagged.
 | NaN or infinite input (each of the 22) | n/a | `ValueError` naming the input | **fixed**: M was NaN, and NaN > −1.78 is false, so the firm was reported "LOW RISK" |
 | Revenue or total assets (either year), prior-year receivables or SG&A, or PP&E + depreciation (either year) zero or negative | n/a | `ValueError` naming the input | **fixed**: zero raised a bare `ZeroDivisionError`; a negative revenue gave a number |
 | TATA definition | Beneish (1999) | n/a | documented: (NI − CFO)/TA simplification, not the balance-sheet accruals definition |
-| GMI, AQI, DEPI and LVGI when their ratio is undefined (zero gross margin this year; zero AQI denominator last year; zero depreciation this year; zero leverage last year) | n/a | n/a | **open**: each falls back to 1.0 (neutral) without saying so |
+| GMI, AQI, DEPI and LVGI when their ratio is undefined (zero gross margin this year; zero AQI denominator last year; zero depreciation this year; zero leverage last year) | n/a | `neutralised_indices` names each index set to 1.0 with the reason, in the result, the risk assessment and the MCP tool (`tests/test_beneish.py`, `tests/test_mcp_committee.py`; the tests fail on the code before 2026-12-24) | **partly fixed** (2026-12-24): reported, no longer silent. Open: whether Beneish (1999) sets such indices to 1 or excludes the firms; the paper (Financial Analysts Journal 55(5), doi:10.2469/faj.v55.n5.2296) is members-only at CFA Institute and could not be read, so neutralising is kept and disclosed |
 
 ## `calculate_altman_z_score`
 
@@ -65,6 +65,6 @@ pressure to manipulate, so fast-growing companies can exceed the threshold witho
 The screen is computed correctly; read a flag together with the indices behind it. Test:
 `tests/test_advanced_agents.py::test_research_flags_high_growth_through_beneish`.
 
-**Open.** The four neutral fallbacks above; the TATA simplification; fast-growing firms flagged
+**Open.** Whether to neutralise or refuse the four undefined indices (now reported, see above); the TATA simplification; fast-growing firms flagged
 through SGI. The rule-based committee that combines these scores is described in
 [agents](../agents.md).

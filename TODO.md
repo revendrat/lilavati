@@ -173,11 +173,14 @@ Do not tag, publish or announce until every item below is true; then ask the mai
       a limit pushed across it by float rounding (WACI, covenant coverage, Beneish cut-off, Altman zone edge),
       NaN, infinite and negative inputs accepted (a NaN Beneish input reported "LOW RISK"), Beneish zero
       denominators, 0.0 and infinity reported for undefined ratios, and cancellation in the EBIT decline.
-- [ ] Beneish: four indices fall back to 1.0 (neutral) without saying so: GMI when this year's gross margin
-      is zero, AQI when last year's denominator 1 − (CA + PP&E)/TA is zero, DEPI when this year's
-      depreciation is zero, LVGI when last year's leverage is zero. Report which indices were neutralised
-      (a field next to the score, and in the MCP result), and check what Beneish (1999) does with such firms
-      before choosing between neutralising and refusing (`docs/validation/forensics.md`).
+- [ ] Beneish: four indices fall back to 1.0 (neutral) when their ratio is undefined (GMI when this year's
+      gross margin is zero, AQI when last year's denominator 1 − (CA + PP&E)/TA is zero, DEPI when this
+      year's depreciation is zero, LVGI when last year's leverage is zero).
+    - [x] Slice 1 (2026-12-24): reported in `neutralised_indices` (with the reason), the risk assessment and
+          the MCP result.
+    - [ ] Slice 2: check what Beneish (1999) does with such firms before choosing between neutralising and
+          refusing (`docs/validation/forensics.md`). *Blocked: the paper (Financial Analysts Journal 55(5),
+          doi:10.2469/faj.v55.n5.2296) is members-only at CFA Institute; needs a copy from the maintainer.*
 - [ ] MCP tool descriptions with one or two worked examples and explicit units, for the tools with many or
       nested inputs (Greeks, bonds, Black-Litterman, covenant paths). The QRD paper traced a vega error to a
       description that did not state the unit of the nested Greeks.
