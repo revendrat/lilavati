@@ -339,6 +339,28 @@ lack. Our tutorials and cases use our own wording, not the job pages'.
 - Not adopted: tax treatment. The roles' main failure is citing outdated code sections; checking it needs
   versioned statute text per jurisdiction, which we cannot test against a reference.
 
+## Timing tests (brainstormed with the maintainer, 2026-12-25)
+
+"Timing" covers five separate questions. They are built one after another, in this order, one pull request
+each, with a primary source read before any formula is coded.
+
+- [x] 1. Market-timing tests of a fund's returns (2026-12-25): `core/market_timing.py`, Treynor-Mazuy and
+      Henriksson-Merton regressions (HC1 default) and the Henriksson-Merton nonparametric test with exact
+      critical values; all 27 critical values of Henriksson and Merton's (1981) Tables II.1-II.3, exact OLS
+      and HC0-HC3, simulated timers (eqs. 22-24); Tutorial 09 Step 8; `docs/validation/market_timing.md`.
+      Open: Treynor and Mazuy (1966) not read (HBR archive closed); HAC standard errors (with the regression
+      diagnostics item above); an MCP tool; multi-factor and conditional versions.
+- [ ] 2. Point-in-time and look-ahead: the gate compares a value's filing (knowledge) date with the cutoff,
+      not its period-end date; restatement vintages (a figure as first reported against as restated); real
+      TPI from the values used (with the poisoned-corpus track 7.15).
+- [ ] 3. Backtest timing: purged K-fold and CPCV checked against López de Prado's code (today against an
+      independent implementation of the definitions only); walk-forward (expanding and rolling) splits;
+      a signal-lag check that fails when a signal uses data from its own bar.
+- [ ] 4. Latency: `scripts/benchmark_latency.py` measured in CI or recorded in the results manifest, with a
+      regression guard; numbers quoted only from a stored run.
+- [ ] 5. Event studies: abnormal and cumulative abnormal returns around an event date (market model,
+      estimation and event windows), with the test statistics of a cited source (read it first).
+
 ## Phase 9 (months 1–3): contracts and evidence
 
 - [ ] `VerifiedResult` contract on top of `SourcedValue`; adopt it in all MCP servers. Typed quantities:
