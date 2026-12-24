@@ -46,6 +46,11 @@ class BeneishMScoreResult(BaseModel):
     sgai: float = Field(..., description="Sales, General and Administrative expenses Index")
     lvgi: float = Field(..., description="Leverage Index")
     tata: float = Field(..., description="Total Accruals to Total Assets")
+    neutralised_indices: dict[str, str] = Field(
+        default_factory=dict,
+        description="Indices set to 1.0 (neutral) because their ratio is undefined, with the reason. When "
+                    "this is not empty the score is not the published model evaluated on these inputs.",
+    )
     risk_assessment: str
 
 
@@ -110,7 +115,9 @@ class ForensicEngine:
         and PP&E + depreciation in either year. Four indices fall back to 1.0 (neutral) without
         saying so: GMI when this year's gross margin is zero, AQI when last year's denominator is
         zero, DEPI when this year's depreciation rate is not positive, LVGI when last year's
-        leverage is not positive (open; see docs/validation/forensics.md).
+        leverage is not positive. Each such index is named, with the reason, in
+        ``neutralised_indices`` and in the risk assessment; whether Beneish (1999) neutralises or
+        excludes such firms is not yet confirmed (docs/validation/forensics.md).
         """
         inputs = {
             "revenue_t": revenue_t,
@@ -158,12 +165,22 @@ class ForensicEngine:
         # GMI: Gross Margin Index
         gm_t_minus_1 = (revenue_t_minus_1 - cogs_t_minus_1) / revenue_t_minus_1
         gm_t = (revenue_t - cogs_t) / revenue_t
-        gmi = gm_t_minus_1 / gm_t if gm_t != 0 else 1.0
+        neutralised: dict[str, str] = {}
+        if gm_t != 0:
+            gmi = gm_t_minus_1 / gm_t
+        else:
+            gmi = 1.0
+            neutralised["gmi"] = "this year's gross margin is zero, so the gross margin index is undefined"
 
         # AQI: Asset Quality Index
         denom_aqi = 1.0 - (current_assets_t_minus_1 + ppe_t_minus_1) / total_assets_t_minus_1
         numer_aqi = 1.0 - (current_assets_t + ppe_t) / total_assets_t
-        aqi = (numer_aqi / denom_aqi) if (denom_aqi != 0 and total_assets_t_minus_1 > 0) else 1.0
+        if denom_aqi != 0:
+            aqi = numer_aqi / denom_aqi
+        else:
+            aqi = 1.0
+            neutralised["aqi"] = ("last year's 1 - (current assets + PP&E) / total assets is zero, so the asset "
+                                  "quality index is undefined")
 
         # SGI: Sales Growth Index
         sgi = revenue_t / revenue_t_minus_1
@@ -171,7 +188,12 @@ class ForensicEngine:
         # DEPI: Depreciation Index
         depr_rate_t_minus_1 = depreciation_t_minus_1 / (ppe_t_minus_1 + depreciation_t_minus_1)
         depr_rate_t = depreciation_t / (ppe_t + depreciation_t)
-        depi = depr_rate_t_minus_1 / depr_rate_t if depr_rate_t > 0 else 1.0
+        if depr_rate_t > 0:
+            depi = depr_rate_t_minus_1 / depr_rate_t
+        else:
+            depi = 1.0
+            neutralised["depi"] = ("this year's depreciation rate is not positive, so the depreciation index is "
+                                   "undefined")
 
         # SGAI: Sales, General and Administrative Expenses Index
         sgai = (sga_t / revenue_t) / (sga_t_minus_1 / revenue_t_minus_1)
@@ -181,7 +203,11 @@ class ForensicEngine:
         leverage_t_minus_1 = (
             long_term_debt_t_minus_1 + current_liabilities_t_minus_1
         ) / total_assets_t_minus_1
-        lvgi = leverage_t / leverage_t_minus_1 if leverage_t_minus_1 > 0 else 1.0
+        if leverage_t_minus_1 > 0:
+            lvgi = leverage_t / leverage_t_minus_1
+        else:
+            lvgi = 1.0
+            neutralised["lvgi"] = "last year's leverage is not positive, so the leverage index is undefined"
 
         # TATA: Total Accruals to Total Assets
         total_accruals = net_income_t - cfo_t
@@ -206,6 +232,10 @@ class ForensicEngine:
             if is_manip
             else f"LOW RISK (M-Score: {m_score:.2f} <= -1.78): Financial reporting quality appears healthy."
         )
+        if neutralised:
+            names = ", ".join(name.upper() for name in neutralised)
+            assessment += (f" Indices set to 1.0 (neutral) because their ratio is undefined: {names}; the score is "
+                           "not the published model on these inputs.")
 
         return BeneishMScoreResult(
             m_score=float(m_score),
@@ -218,6 +248,7 @@ class ForensicEngine:
             sgai=float(sgai),
             lvgi=float(lvgi),
             tata=float(tata),
+            neutralised_indices=neutralised,
             risk_assessment=assessment,
         )
 

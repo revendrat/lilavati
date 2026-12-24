@@ -84,3 +84,33 @@ def test_zero_ppe_plus_depreciation_raises_value_error(year: str) -> None:
     # The depreciation rate D / (PP&E + D) is undefined when both are zero.
     with pytest.raises(ValueError, match=f"ppe_{year} \\+ depreciation_{year}"):
         ForensicEngine.calculate_beneish_m_score(**_args(**{f"ppe_{year}": 0.0, f"depreciation_{year}": 0.0}))
+
+
+@pytest.mark.parametrize(
+    ("over", "index", "reason"),
+    [
+        ({"cogs_t": 1000.0}, "gmi", "gross margin"),  # this year's gross margin is zero
+        ({"current_assets_t_minus_1": 700.0}, "aqi", "asset quality"),  # 1 - (CA + PP&E)/TA = 0 last year
+        ({"depreciation_t": 0.0}, "depi", "depreciation"),  # this year's depreciation rate is zero
+        ({"long_term_debt_t_minus_1": 0.0, "current_liabilities_t_minus_1": 0.0}, "lvgi", "leverage"),
+    ],
+)
+def test_neutral_fallbacks_are_reported(over: dict[str, float], index: str, reason: str) -> None:
+    res = ForensicEngine.calculate_beneish_m_score(**_args(**over))
+    assert getattr(res, index) == 1.0
+    assert list(res.neutralised_indices) == [index]
+    assert reason in res.neutralised_indices[index]
+    assert index.upper() in res.risk_assessment and "1.0" in res.risk_assessment
+
+
+def test_no_fallback_reports_none() -> None:
+    res = ForensicEngine.calculate_beneish_m_score(**_args(receivables_t=135.4, cfo_t=20.0))
+    assert res.neutralised_indices == {}
+    assert "neutral" not in res.risk_assessment
+
+
+def test_an_index_that_is_exactly_one_is_not_a_fallback() -> None:
+    # Identical years give GMI = AQI = DEPI = LVGI = 1 by computation, not by fallback.
+    res = ForensicEngine.calculate_beneish_m_score(**_args())
+    assert (res.gmi, res.aqi, res.depi, res.lvgi) == (1.0, 1.0, 1.0, 1.0)
+    assert res.neutralised_indices == {}

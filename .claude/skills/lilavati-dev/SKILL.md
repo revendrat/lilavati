@@ -67,6 +67,8 @@ right and every claim being true. These rules come from real bugs found in this 
 - **Never return a placeholder that looks computed.** If a search or solver finds nothing, raise.
   Do not fill result fields with defaults: the fractional-d search returned `optimal_d=1.0,
   adf_p_value=1.0` and the undifferenced input as if they were results.
+  A neutral fallback inside a score counts: the Beneish M-score set GMI, AQI, DEPI and LVGI to 1.0 when
+  undefined and said nothing; it now names them (`neutralised_indices`) next to the score.
 - **A limit or failure must not look like success.** When a loop stops at a limit, report it
   (`AgentOutput.completed = False`). `max_reflection_iterations` once also capped tool rounds,
   so a 3-step tool plan returned an empty answer with `smt_invariants_verified=True`.
@@ -603,3 +605,4 @@ Keep rules short and concrete. Remove rules that no longer apply. Add an entry b
   recomputed, not matched (two OTS handbook figures are the source's slips).
 - 2026-12-22: `core/variances.py` (sales variances) in the repo map; the CPA Ireland slip added to the
   worked-example rule. A tutorial uses its own figures where a source's licence is unclear.
+- 2026-12-24: neutral fallbacks inside a score are placeholders too (Beneish `neutralised_indices`).

@@ -160,7 +160,10 @@ def compute_forensic_beneish_m_score(
     / total assets, a simplification of Beneish's accruals). Fast-growing companies can exceed -1.78
     through the sales growth index alone; read the indices behind a flag. Every input must be finite;
     revenue and total assets (both years), prior-year receivables and SG&A, and PP&E + depreciation
-    (both years) must be positive, or the tool raises an error naming the input.
+    (both years) must be positive, or the tool raises an error naming the input. neutralised_indices
+    names any of GMI, AQI, DEPI and LVGI set to 1.0 because its ratio is undefined (zero gross margin this
+    year, zero asset-quality denominator last year, no depreciation this year, no leverage last year), with
+    the reason; when it is not empty the score is not the published model on these inputs.
     """
     res = ForensicEngine.calculate_beneish_m_score(
         revenue_t=revenue_t,
