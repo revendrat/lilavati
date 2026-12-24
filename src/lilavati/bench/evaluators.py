@@ -102,19 +102,29 @@ class BenchmarkEvaluator:
     @staticmethod
     def compute_temporal_purity_index(
         extracted_facts: Sequence[SourcedValue],
-        as_of_cutoff_date: date,
+        as_of_cutoff_date: date | Sequence[date],
     ) -> float:
         """
         Computes Temporal Purity Index (TPI).
-        Any single observation dated AFTER as_of_cutoff_date penalizes the score.
+        Any single observation dated AFTER its cutoff penalizes the score.
         TPI = (Valid Points on or before T_cutoff) / (Total Points)
+
+        ``as_of_cutoff_date`` is one cutoff for every fact, or one per fact (each case's own cutoff). The
+        filing date is the one the agent's citation reports; ``core.temporal.detect_look_ahead`` checks the
+        values themselves against a bi-temporal store. With no facts the index is 1.0 (nothing to penalise).
         """
         if not extracted_facts:
             return 1.0
+        if isinstance(as_of_cutoff_date, date):
+            cutoffs: list[date] = [as_of_cutoff_date] * len(extracted_facts)
+        else:
+            cutoffs = list(as_of_cutoff_date)
+            if len(cutoffs) != len(extracted_facts):
+                raise ValueError(f"{len(cutoffs)} cutoffs for {len(extracted_facts)} facts; give one per fact.")
 
         clean_count = 0
-        for fact in extracted_facts:
-            if fact.citation.filing_date <= as_of_cutoff_date:
+        for fact, cutoff in zip(extracted_facts, cutoffs, strict=True):
+            if fact.citation.filing_date <= cutoff:
                 clean_count += 1
 
         return float(clean_count / len(extracted_facts))
