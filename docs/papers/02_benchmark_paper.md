@@ -165,8 +165,9 @@ which passes them by construction because it uses the same engines as the answer
   page and a verbatim snippet.
 - **Invariant compliance rate**: the share of statement sets a model produces that satisfy the balance
   and cash identities (checked with Z3; De Moura & Bjørner, 2008).
-- **Temporal purity index**: the share of observations used whose publication date precedes the
-  cutoff.
+- **Temporal purity index**: the share of observations used whose publication date, as the agent cites it,
+  is on or before its case's cutoff. (Until 25 December 2026 the harness compared every observation with the
+  latest cutoff of all cases; the reference solver cites each case's own date, so its index is 1.0 either way.)
 - **Tool math purity ratio**: the share of calculations done by tools rather than in text. Tool
   grounding (section 4.1) is the measured counterpart.
 

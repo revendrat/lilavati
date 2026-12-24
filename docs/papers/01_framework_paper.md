@@ -218,10 +218,12 @@ only the form of a citation is checked.
 
 ### 3.4 Point-in-time queries
 
-A bi-temporal store on DuckDB records for each fact its valid period and the period in which it was
-known. A query at epoch $t$ returns only facts known at $t$ whose period ended by $t$, so a restatement
-filed later is excluded. This limits look-ahead leakage through the store; it does not stop an agent
-using information obtained elsewhere.
+A bi-temporal store on DuckDB records for each fact its valid period and the date it was filed, and keeps
+every restatement as a separate vintage. A query at epoch $t$ returns the latest vintage filed by $t$, so a
+restatement filed later is excluded. This limits look-ahead leakage through the store; it does not stop an agent
+using information obtained elsewhere. A separate check compares the values an agent used with the vintages:
+a value equal to one filed after $t$ is look-ahead even when the agent cites an earlier filing date (tested
+on a synthetic corpus; not reference-checked).
 
 ### 3.5 Validation status as data
 
@@ -551,7 +553,8 @@ Seven limitations qualify the results.
 5. **The repair step is unmeasured.** No identity failed in the real-model runs, so its effect on
    accuracy is not known.
 6. **Point-in-time control is partial.** The bi-temporal store limits leakage through its own queries,
-   not through what an agent learns elsewhere.
+   not through what an agent learns elsewhere; the value check finds leaks only among figures whose vintages
+   are stored, and no real restatement data set is loaded yet.
 7. **Indian filings are read from a rendered page.** The reader matches labels, so a change in NSE's
    rendering surfaces as missing items; the XBRL instance itself is not yet read.
 
