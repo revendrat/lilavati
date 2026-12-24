@@ -350,9 +350,13 @@ each, with a primary source read before any formula is coded.
       and HC0-HC3, simulated timers (eqs. 22-24); Tutorial 09 Step 8; `docs/validation/market_timing.md`.
       Open: Treynor and Mazuy (1966) not read (HBR archive closed); HAC standard errors (with the regression
       diagnostics item above); an MCP tool; multi-factor and conditional versions.
-- [ ] 2. Point-in-time and look-ahead: the gate compares a value's filing (knowledge) date with the cutoff,
-      not its period-end date; restatement vintages (a figure as first reported against as restated); real
-      TPI from the values used (with the poisoned-corpus track 7.15).
+- [~] 2. Point-in-time and look-ahead. Done 2026-12-25: `BiTemporalWarehouse.vintages` and
+      `detect_look_ahead` (values used checked against stored vintages: known, superseded, later vintage, not
+      yet filed, unmatched), the store now keeps scale and filing type (it dropped them), and the benchmark TPI
+      checks each fact against its own case's cutoff (it used the latest of all cases); Tutorial 09 Step 9;
+      `docs/validation/temporal.md`. The gate already compared filing dates, not period ends. Open: value-based
+      TPI in the benchmark with the poisoned-corpus track (7.15; needs cases with vintages and model runs);
+      a run with no citations reports TPI 1.0; real vintages (SEC amendments, ALFRED).
 - [ ] 3. Backtest timing: purged K-fold and CPCV checked against López de Prado's code (today against an
       independent implementation of the definitions only); walk-forward (expanding and rolling) splits;
       a signal-lag check that fails when a signal uses data from its own bar.

@@ -88,10 +88,14 @@ right and every claim being true. These rules come from real bugs found in this 
   595,000. The statement graph added the balance-sheet gap to equity (an opening cash of 1e9 "balanced"
   with a plug of 999,999,974), which also hid that its operating cash flow left out the working-capital
   changes it reported. Grep for checks fed by their own derivation before trusting a `True`.
+- **A cutoff belongs to its case.** The benchmark's TPI checked every fact against the latest cutoff of all
+  cases, so a fact filed after its own case's cutoff passed. When a check aggregates cases, carry each item's
+  own limit with it, and test an item that fails its own limit but passes another case's.
 - **Copy an object's whole state, not a re-listed subset of its arguments.** The scenario tree rebuilt
   each branch from eleven named constructor arguments and dropped receivable and payable days, so every
   branch silently used the defaults (45 and 30). Clone with a method that carries every field
-  (`StatementGraph.with_drivers`) and test that a non-default field survives the copy.
+  (`StatementGraph.with_drivers`) and test that a non-default field survives the copy. A store is a copy too:
+  the bi-temporal store kept a value but not its scale, so 100 in millions came back as 100.
 - **A subtotal made of several lines is their sum, not the first line found.** The Ind AS map took
   "first key present" for cost of goods sold (Schedule III shows materials consumed, purchases of
   stock-in-trade and change in inventories) and for tax (current only, no deferred). Map each
@@ -482,7 +486,7 @@ paper covers cases, tracks, metrics, runs, results and error analysis.
 
 | Area | Module | Notes |
 | :--- | :--- | :--- |
-| Provenance / bi-temporal | `core/provenance.py`, `core/temporal.py` | `CitationRef`, `SourcedValue`, `SourceStore` + `ProvenanceGate(store)` (citation resolution), DuckDB as-of queries |
+| Provenance / bi-temporal | `core/provenance.py`, `core/temporal.py` | `CitationRef`, `SourcedValue`, `SourceStore` + `ProvenanceGate(store)` (citation resolution), DuckDB as-of queries, `vintages`, `detect_look_ahead` (values used against stored vintages; the store once dropped the scale) |
 | Invariants | `core/invariants.py` | Z3 identity checks; covenant arithmetic |
 | Journal | `core/journal.py` | entries checked (balanced, known accounts, one side per line), trial balance with abnormal balances, reported trial balance compared; exact decimals; reference: hand-calculated example + exact arithmetic (no published example: OpenStax is CC BY-NC-SA) |
 | Statement graph | `core/graph.py` | one-year projection from an opening balance sheet (must balance), no plug; `with_drivers` for scenario copies; checked against an independent double-entry ledger (`tests/reference/test_statement_graph_reference.py`), not a published example; depreciation assumed inside COGS/SG&A |
@@ -616,3 +620,4 @@ Keep rules short and concrete. Remove rules that no longer apply. Add an entry b
 - 2026-12-24: neutral fallbacks inside a score are placeholders too (Beneish `neutralised_indices`).
 - 2026-12-25: `core/market_timing.py` in the repo map; a printed formula can be the source's slip (the paper's
   tables decide); exact arithmetic in an engine only for bounded sizes.
+- 2026-12-25: a cutoff belongs to its case (benchmark TPI used the latest cutoff of all cases); `detect_look_ahead` and the store's scale fix in the repo map; the copy-whole-state rule applies to stores too.

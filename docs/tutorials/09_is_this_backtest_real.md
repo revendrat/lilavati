@@ -2,7 +2,7 @@
 
 **Who this is for:** anyone who selects trading rules or models by backtest, and anyone reviewing a
 backtest someone else selected; a session in a course on AI in finance.
-**Time:** about 60 minutes. **Cost:** free (no API calls).
+**Time:** about 70 minutes. **Cost:** free (no API calls).
 
 ## Learning objectives
 
@@ -14,7 +14,8 @@ backtest someone else selected; a session in a course on AI in finance.
 4. Build purged and embargoed cross-validation splits for labels that span several bars.
 5. Test whether a fund manager timed the market (Treynor-Mazuy, Henriksson-Merton), from returns alone
    and from observed forecasts.
-6. State what these statistics do and do not show.
+6. Check that a backtest used only figures public on its date, restatements included.
+7. State what these statistics do and do not show.
 
 ## Where this fits
 
@@ -325,7 +326,73 @@ The last line is the paper's "stopped clock": a forecaster who always says "up" 
 because the market rose in most months, yet p₁ + p₂ = 1 and the test finds nothing. A test of the hit rate
 against 50% would have credited it with skill.
 
-## 9. From an agent
+## 9. What did the backtest know on the day?
+
+A backtest that trades on 10 November 2024 may use only what was public that day. Restatements make this
+easy to get wrong: a database that keeps only the latest figure hands the backtest a number filed later.
+`lilavati.core.temporal` keeps every vintage (the first report and each restatement, with its filing date)
+and `detect_look_ahead` checks the *values* a backtest or agent used against what was public on its date.
+The company is synthetic: ACME first files quarterly revenue of 100 (millions) on 1 November, restates it to
+95 on 20 November, and files the next quarter's 120 in February.
+
+```python
+from datetime import date
+
+import pandas as pd
+
+from lilavati.core.provenance import CitationRef, SourcedValue
+from lilavati.core.temporal import BiTemporalWarehouse, UsedValue, detect_look_ahead
+
+Q3, Q4 = date(2024, 9, 30), date(2024, 12, 31)
+
+
+def filed(value: float, on: date, period: date, form: str) -> SourcedValue:
+    cit = CitationRef(doc_hash=f"{on}{form}".ljust(64, "0"), filing_type=form, filing_date=on, period_end=period,
+                      page=1, raw_snippet=f"revenue {value}m")
+    return SourcedValue(value=value, unit="USD", scale=1_000_000, citation=cit)
+
+
+store = BiTemporalWarehouse()  # a synthetic company, ACME: revenue in millions
+store.store_fact("ACME", "revenue", filed(100.0, date(2024, 11, 1), Q3, "10-Q"))
+store.store_fact("ACME", "revenue", filed(95.0, date(2024, 11, 20), Q3, "10-Q/A"), is_restatement=True)
+store.store_fact("ACME", "revenue", filed(120.0, date(2025, 2, 1), Q4, "10-K"))
+
+# Values a backtest used when it traded on 2024-11-10
+used = [UsedValue(ticker="ACME", metric="revenue", period_end=Q3, value=100.0, scale=1_000_000),
+        UsedValue(ticker="ACME", metric="revenue", period_end=Q3, value=95.0, scale=1_000_000),
+        UsedValue(ticker="ACME", metric="revenue", period_end=Q4, value=120.0, scale=1_000_000)]
+report = detect_look_ahead(used, store, as_of_date=date(2024, 11, 10))
+print(pd.DataFrame([{"period": f.used.period_end, "value used": f.used.value * f.used.scale,
+                     "public on the day": f.known_value, "status": f.status, "filed": f.matched_filing_date}
+                    for f in report.findings]).to_string(index=False))
+print(f"value purity {report.value_purity_index:.3f} ({report.look_ahead} of {report.checked} values from the future)")
+
+from lilavati.bench.evaluators import BenchmarkEvaluator
+
+claimed = filed(95.0, date(2024, 11, 1), Q3, "10-Q")  # the restated value, cited with the original 10-Q's date
+print("TPI from the cited filing date:", BenchmarkEvaluator.compute_temporal_purity_index([claimed], date(2024, 11, 10)))
+```
+
+```text
+    period  value used  public on the day        status      filed
+2024-09-30 100000000.0        100000000.0         known 2024-11-01
+2024-09-30  95000000.0        100000000.0 later_vintage 2024-11-20
+2024-12-31 120000000.0                NaN not_yet_filed 2025-02-01
+value purity 0.333 (2 of 3 values from the future)
+```
+
+```text
+TPI from the cited filing date: 1.0
+```
+
+The restated 95 and next quarter's 120 were not public on 10 November. The last line shows why the check
+reads values: an agent that uses the restated 95 but cites the original 10-Q's date passes the benchmark's
+Temporal Purity Index, which reads the filing dates agents report, while the value check catches it. A value
+that equals no vintage is "unmatched" (a misread or an estimate, not counted as look-ahead), and an older value
+replaced before the day is "superseded" (stale, not from the future)
+([validation](../validation/temporal.md)).
+
+## 10. From an agent
 
 The DSR and PBO are MCP tools on `lilavati-mcp-financial-ml` ([MCP setup](../mcp-setup.md)). The
 call below reproduces the published worked example (López de Prado 2015, slides 13 and 14, from
@@ -377,6 +444,10 @@ DSR 0.9004, SR0 0.1132 (daily), status: reference-checked
   rescale γ (Treynor-Mazuy's coefficient is per unit of x²).
 - **Heteroskedastic by construction.** A timer's residual grows with the size of the market move, so the
   timing regressions default to robust (HC1) standard errors; autocorrelation-robust errors are not offered yet.
+- **The latest figure is not the figure of the day.** A store that overwrites restated figures leaks them into
+  every earlier date; keep each vintage with its filing date, and check values, not the dates an agent cites
+  (section 9). While building this, the benchmark's TPI was found checking every fact against the latest cutoff
+  of all cases, so a fact filed after its own case's cutoff passed; it now uses each case's cutoff.
 - **Labels that span a fold.** With long triple-barrier horizons, purging can leave a fold with no
   training data; the code raises instead of training on nothing.
 

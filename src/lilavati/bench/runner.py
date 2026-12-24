@@ -11,6 +11,7 @@ from __future__ import annotations
 import math
 import time
 from collections.abc import Callable, Sequence
+from datetime import date
 from typing import Any
 
 import numpy as np
@@ -345,6 +346,7 @@ class BenchmarkRunner:
             solver_fn = ReferenceAgentSolver.solve
 
         all_sourced: list[SourcedValue] = []
+        cutoffs: list[date] = []  # each fact's own case cutoff, aligned with all_sourced
         all_models: list[ThreeStatementModel] = []
         track_scores: dict[str, float] = {}
         ground_truth_hashes = {c.doc_hash for c in self.cases}
@@ -355,6 +357,7 @@ class BenchmarkRunner:
         for case in self.cases:
             result = solver_fn(case)
             all_sourced.extend(result.sourced_values)
+            cutoffs.extend([case.as_of_date] * len(result.sourced_values))
             all_models.extend(result.three_statement_models)
             total_tool_calls += result.tool_calls_count
             total_mental_math += result.mental_math_violations
@@ -372,11 +375,10 @@ class BenchmarkRunner:
             models=all_models,
         )
 
-        # TPI cutoff based on latest case as-of-date
-        latest_cutoff = max(c.as_of_date for c in self.cases)
+        # TPI: each fact against its own case's cutoff (not the latest cutoff of all cases)
         tpi = self.evaluator.compute_temporal_purity_index(
             extracted_facts=all_sourced,
-            as_of_cutoff_date=latest_cutoff,
+            as_of_cutoff_date=cutoffs,
         )
 
         # Tool Math Purity Ratio

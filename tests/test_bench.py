@@ -223,3 +223,27 @@ def test_bench_cli_execution(capsys: pytest.CaptureFixture[str]) -> None:
         with pytest.raises(SystemExit) as exc:
             main()
         assert exc.value.code == 0
+
+
+def test_temporal_purity_uses_each_cases_own_cutoff() -> None:
+    """A fact filed after its own case's cutoff is a look-ahead even if another case's cutoff is later.
+
+    The runner once checked every fact against the latest cutoff of all cases (2024-11-08), so a fact for the
+    2024-08-31 case filed on 2024-11-08 counted as clean.
+    """
+    cases = load_all_test_cases()
+    earliest = min(cases, key=lambda c: c.as_of_date)
+    latest_cutoff = max(c.as_of_date for c in cases)
+    assert earliest.as_of_date < latest_cutoff
+
+    def leaky_solver(case):
+        result = ReferenceAgentSolver.solve(case)
+        if case.case_id == earliest.case_id:
+            leak = CitationRef(doc_hash=case.doc_hash, filing_type="10-Q", filing_date=latest_cutoff,
+                               period_end=case.as_of_date, page=1, raw_snippet="filed after this case's cutoff")
+            result.sourced_values.append(SourcedValue(value=1.0, citation=leak))
+        return result
+
+    card = BenchmarkRunner(cases=cases).run_suite(agent_id="leaky", solver_fn=leaky_solver)
+    n_facts = sum(len(ReferenceAgentSolver.solve(c).sourced_values) for c in cases) + 1
+    assert card.temporal_purity_index == pytest.approx((n_facts - 1) / n_facts)
