@@ -1,4 +1,4 @@
-# Tutorial 09: Is This Backtest Real? Deflated Sharpe, PBO and Purged Cross-Validation
+# Tutorial 09: Is This Backtest Real? Deflated Sharpe, PBO, Purged Cross-Validation and Timing
 
 **Who this is for:** anyone who selects trading rules or models by backtest, and anyone reviewing a
 backtest someone else selected; a session in a course on AI in finance.
@@ -22,7 +22,9 @@ backtest someone else selected; a session in a course on AI in finance.
 
 [Tutorial 02](02_statistical_arbitrage_and_execution_agent.md) builds a trading rule and checks each
 number it uses. This tutorial asks the next question: when a rule was chosen as the best of many
-backtests, how much of its performance is selection? It needs no model and no API key.
+backtests, how much of its performance is selection? It needs no model and no API key. Sections 8 to 10 are
+the timing tests (market timing, look-ahead, signals that peek); [Timing tests](../timing.md) says which
+question each one answers.
 
 ## 1. The idea
 

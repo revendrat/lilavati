@@ -54,7 +54,7 @@ Every roadmap task must pass a strict 5-stage quality gate before being marked a
 - [x] **0.3 AI Coding Agent Skill:** `.claude/skills/lilavati-dev/SKILL.md`: coding, testing and documentation rules for AI agents, updated as bugs reveal new patterns.
 - [x] **0.4 Cryptographic Provenance Engine:** `CitationRef` and `SourcedValue` with SHA-256 document hashing.
 - [x] **0.5 Suvarṇa Z3 Formal Invariant Engine:** First-order logic verification for 3-statement balance and debt covenants.
-- [x] **0.6 Financial Econometrics Suite:** ADF unit root test, Engle-Granger cointegration, OU half-life, and GARCH(p,q).
+- [x] **0.6 Financial Econometrics Suite:** ADF unit root test, Engle-Granger cointegration, OU half-life, and GARCH(p,q). Added 2026-12-25: Treynor-Mazuy and Henriksson-Merton market-timing tests (`core/market_timing.py`).
 - [x] **0.7 FastMCP Econometrics Server:** Exposes stationarity, cointegration, and GARCH tools over FastMCP.
 - [x] **0.8 Financial Machine Learning Suite:** Fractional differentiation ($d^*$) and Triple-Barrier path-dependent labeling.
 - [x] **0.9 FastMCP Financial ML Server:** Exposes fractional differentiation and triple-barrier tools over FastMCP.
@@ -84,7 +84,7 @@ Every roadmap task must pass a strict 5-stage quality gate before being marked a
   * *Validation:* checked on Maruti Suzuki's audited consolidated results for FY2025-26, line by line against the printed statements (cost of goods sold, operating income, balance sheet and cash checks all hold; the exchange filing folds right-of-use assets into PP&E), plus a fictional disclosure for edge cases (`docs/validation/connectors.md`). 🟡 One company and year; no retrieval. <!-- claims-ok: Maruti's results were audited by its auditors -->
 - [x] **1.4 Bi-Temporal DuckDB Local Data Warehouse:**
   * DuckDB storage layer implementing dual-time indexing: `valid_time` (period described) vs `as_of_timestamp` (filing date).
-  * Enforces temporal filters preventing look-ahead leakage in historical backtests.
+  * Applies temporal filters that limit look-ahead leakage in historical backtests (restatements kept as vintages; values used checked with `detect_look_ahead`).
   * *Validation:* Query historical filing before and after an 8-K/restatement; verify restatement is invisible at $T_0$.
 - [ ] **1.5 Pluggable PDF parser connectors (🗺️ planned):**
   * Today the 10-K PDF parser (`connectors/pdf_10k.py`) reads text with pypdf only, and its labels are Apple's.
@@ -225,7 +225,7 @@ Every roadmap task must pass a strict 5-stage quality gate before being marked a
 - [x] 7.1 Fix Beneish M-score coefficients (TATA 4.679, LVGI −0.327) with tests against Beneish (1999).
 - [x] 7.2 Fix Almgren-Chriss schedule (clipping bug, price units, discrete solution) with reference tests.
 - [~] 7.3 Reference-value audit of every engine, published in `docs/validation/`. 🟡 Done: fixed income, derivatives, invariants, sustainability, forensics, Almgren-Chriss, econometrics, financial ML (33 bugs fixed). Done 2026-12-01: order book (Cont-Kukanov-Stoikov order-flow imbalance with price moves; Stoikov's weighted mid), Black-Litterman (Idzorek 2004 Table 6, He-Litterman 1999 Table 1), HRP (López de Prado 2016, Exhibit 7 weight for weight; 3 bugs fixed); statement graph checked against an independent double-entry ledger (no published reference yet). Revisited 2026-12-10: sustainability and forensic scores, each formula also evaluated in exact arithmetic on 2,000 seeded cases per function (11 bugs fixed: values at a limit pushed across it by float rounding, NaN, infinite and negative inputs accepted, undefined ratios reported as 0.0 or infinity, a cancellation). Pending: a published three-statement example for the graph; connectors against a reference data set (needs network access to sec.gov).
-- [x] 7.4 Purged and embargoed K-fold and combinatorial purged CV (López de Prado 2018, ch. 7 and 12), with the Probabilistic and Deflated Sharpe ratios and the probability of backtest overfitting (CSCV), in `core/backtest_overfitting.py` (2026-11-26). DSR and PBO checked against the authors' worked example and Algorithm 2.3; the CV splits against an independent implementation of the definitions (not yet against AFML's code). Tutorial 09.
+- [x] 7.4 Purged and embargoed K-fold and combinatorial purged CV (López de Prado 2018, ch. 7 and 12), with the Probabilistic and Deflated Sharpe ratios and the probability of backtest overfitting (CSCV), in `core/backtest_overfitting.py` (2026-11-26). DSR and PBO checked against the authors' worked example and Algorithm 2.3; the CV splits against an independent implementation of the definitions (not yet against AFML's code). Tutorial 09. Added 2026-12-25: walk-forward splits with purged labels (equal to scikit-learn's `TimeSeriesSplit` for one-bar labels), a signal causality check and lagged strategy returns in `core/backtest_timing.py` (Tutorial 09 section 10; [timing tests](docs/timing.md)).
 - [~] 7.5 Live-data validation: EDGAR company facts for at least 2 real issuers; the 10-K parser on at least 2 filings; one real Ind AS annual report. 🟡 Started 2026-11-22: 10-K parser checked line by line on Apple's FY2026 10-K (4 bugs fixed; `docs/validation/connectors.md`); EDGAR client contact fixed. Done 2026-11-23: filing-anchored XBRL extraction validated on 5 companies (71 of 71 values found in the filing documents; comparative-period bug fixed); LLM comparison on 4 real 10-Ks (Tutorial 08). Also 2026-11-23: the same flow as the MCP tool `get_filing_figures`, with ticker lookup through SEC's company list. Done 2026-11-24: Ind AS crosswalk on Maruti Suzuki's FY2025-26 audited results. Pending: banks and insurers, 10-Q validation (cash-flow items are year-to-date) and restatements, a second Ind AS company. <!-- claims-ok: audited refers to the company's audited results -->
 
 **7B. Honest documentation (blocking)**
@@ -245,7 +245,7 @@ Every roadmap task must pass a strict 5-stage quality gate before being marked a
 - [ ] 7.13b Citable snapshot: GitHub release archived on Zenodo (DOI) once the maintainer enables the integration.
 - [ ] 7.13c Larger evidence base: 20+ generated cases per track on all 7 tracks, 3+ samples per model, held-out private seed.
 - [ ] 7.14 Citation track on real documents (real PoCS).
-- [ ] 7.15 Look-ahead track with a poisoned corpus (real TPI).
+- [ ] 7.15 Look-ahead track with a poisoned corpus (real TPI). The value check it needs exists (`core/temporal.detect_look_ahead`, stored vintages, 2026-12-25); the cases and model runs do not.
 - [ ] 7.16 Multi-step three-statement generated cases.
 
 **7F. Positioning & integrations (blocking for soft release)**
@@ -287,6 +287,7 @@ Each phase ends in a gate: measurable evidence before the next phase starts.*
 
 - [ ] Meta-labeling, information-driven bars (dollar/volume/imbalance); purged and embargoed CV done (7.4)
 - [ ] Johansen/VECM, KPSS, Phillips-Perron, EGARCH, DCC-GARCH, Markov-switching/HMM
+- [ ] Event studies (abnormal and cumulative abnormal returns) and latency measured in CI: timing items 4 and 5 in TODO.md, both waiting on the maintainer
 - [ ] Heston, local volatility, full-surface no-arbitrage checks
 - [ ] Key-rate durations, Nelson-Siegel-Svensson, CDS hazard-rate bootstrapping, debt tranche waterfalls
 - [ ] VPIN, TWAP/VWAP/POV execution schedules
