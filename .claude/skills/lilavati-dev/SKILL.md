@@ -233,6 +233,11 @@ Describe this accurately; never write "proven", "formally guaranteed", "audited"
   The papers carried a non-existent "FinBench" (arXiv:2311.12345, a placeholder id), a citation to a fictional
   "Līlāvatī Benchmark Consortium", wrong years (Toolformer, ReAct) and a wrong author list (TAT-QA). Never cite a
   source you have not looked up; if a detail (e.g. page range) cannot be confirmed, give the DOI instead.
+- **A source we cannot read goes on the hand-download list.** Paywalls, captchas and bot protection are not
+  worked around, and unofficial copies are not used: record the source, where it is and what it unblocks in
+  TODO.md ("Papers and files to download by hand"), mark the item `*Blocked*`, and use the file only once the
+  maintainer puts it in `data/raw/`. An official open scan is fine (Henriksson and Merton 1981 from MIT
+  Libraries' Internet Archive copy, when MIT DSpace showed a captcha).
 - **Totals quoted from a table must be recomputed from the results file**, not carried over from an
   earlier run: the SEC pilot was quoted as "64 of 64" in four places while its table and
   `results/connectors/sec_filings_pilot.json` said 71 of 71. A page that says it is "generated" or
@@ -623,3 +628,4 @@ Keep rules short and concrete. Remove rules that no longer apply. Add an entry b
   tables decide); exact arithmetic in an engine only for bounded sizes.
 - 2026-12-25: a cutoff belongs to its case (benchmark TPI used the latest cutoff of all cases); `detect_look_ahead` and the store's scale fix in the repo map; the copy-whole-state rule applies to stores too.
 - 2026-12-25: `core/backtest_timing.py` in the repo map; a NaN tolerance hides a change (causality check).
+- 2026-12-25: hand-download list for sources we cannot read; `docs/timing.md` summarises the timing tests.

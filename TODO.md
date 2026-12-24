@@ -534,6 +534,29 @@ each, with a primary source read before any formula is coded.
    (Project-Leelavati, 2024, MIT) and with udgamlabs/lilavati (a 95M-parameter model, October 2026,
    installed from git). Keep it with a note, or rename to `lilavati_finance` while that is still cheap.
 
+### Papers and files to download by hand (added 2026-12-25)
+
+We read only official or openly licensed copies, and we do not get past paywalls, captchas or bot protection.
+These sources block an item; if you have legitimate access, save the file in the git-ignored `data/raw/` (it is
+never committed) and say which item it is for.
+
+| Source | Where | Unblocks | Why we could not read it |
+| :--- | :--- | :--- | :--- |
+| Kothari, S. P. and Warner, J. B., "Econometrics of event studies" (working paper; chapter in Eckbo (ed.), *Handbook of Corporate Finance: Empirical Corporate Finance*, vol. A, 2007) | SSRN abstract 608601 (free with an SSRN account) | timing item 5, event studies | SSRN returns 403 to automated access |
+| MacKinlay, A. C. (1997), "Event studies in economics and finance", *Journal of Economic Literature* 35(1), 13-39 | AEA (members) or JSTOR | timing item 5 (alternative to the above) | AEA members only; copies on course pages are unofficial |
+| Beneish, M. D. (1999), "The detection of earnings manipulation", *Financial Analysts Journal* 55(5), doi:10.2469/faj.v55.n5.2296 | CFA Institute (members) | Beneish slice 2 (neutralise or exclude undefined indices) | members only; the author's page returns 404 |
+| Treynor, J. and Mazuy, F. (1966), "Can mutual funds outguess the market?", *Harvard Business Review* 44 (July-August), 131-136 | HBR archive | timing item 1, to confirm the quadratic specification at its source (today taken from Henriksson and Merton) | HBR archive closed |
+| Nigrini's Benford tables and the AICPA audit sampling guide | publisher or AICPA | audit roles: Benford tests and monetary-unit sample sizes | not yet looked for an open copy |
+| Mack, T. (1993), the chain-ladder standard error (title and venue to verify) | to find | chain-ladder reserving | not yet looked for |
+
+### Pending decisions (added 2026-12-25)
+
+1. Latency (timing item 4): a CI job running `scripts/benchmark_latency.py` with a regression guard, or a stored
+   run in `results/` with its manifest entry? Either changes CI or the published evidence.
+2. Test-only dependencies: skfolio (to check purged K-fold and CPCV; licence first) and `chainladder` (to
+   cross-check chain-ladder reserving).
+3. The `tutorials` extra: matplotlib for charts; torch CPU-only, skipped in CI.
+
 ## Architecture RFC of 2026-12-10: decisions
 
 An outside RFC proposed nine work packages. Its evidence was the file tree of 24 November and ROADMAP.md
