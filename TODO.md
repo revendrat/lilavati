@@ -357,13 +357,18 @@ each, with a primary source read before any formula is coded.
       `docs/validation/temporal.md`. The gate already compared filing dates, not period ends. Open: value-based
       TPI in the benchmark with the poisoned-corpus track (7.15; needs cases with vintages and model runs);
       a run with no citations reports TPI 1.0; real vintages (SEC amendments, ALFRED).
-- [ ] 3. Backtest timing: purged K-fold and CPCV checked against López de Prado's code (today against an
-      independent implementation of the definitions only); walk-forward (expanding and rolling) splits;
-      a signal-lag check that fails when a signal uses data from its own bar.
+- [~] 3. Backtest timing. Done 2026-12-25: `core/backtest_timing.py`, walk-forward splits (expanding or
+      rolling, gap, purged labels; equal to scikit-learn's TimeSeriesSplit on 135 settings), a causality check
+      (recompute on data cut at bar t; centred means, full-sample z-scores and backward shifts caught) and
+      returns lagged one bar (same-bar fills refused unless asked); Tutorial 09 Step 10. Open: purged K-fold and
+      CPCV against López de Prado's code or skfolio (licence and a test-only dependency to ask about).
 - [ ] 4. Latency: `scripts/benchmark_latency.py` measured in CI or recorded in the results manifest, with a
-      regression guard; numbers quoted only from a stored run.
+      regression guard; numbers quoted only from a stored run. *Blocked: changes CI or the results evidence; needs the maintainer's
+      decision (a CI job, or a stored run in `results/` with its manifest entry).*
 - [ ] 5. Event studies: abnormal and cumulative abnormal returns around an event date (market model,
-      estimation and event windows), with the test statistics of a cited source (read it first).
+      estimation and event windows), with the test statistics of a cited source (read it first). *Blocked: needs a source we may read: MacKinlay (1997, JEL) is AEA
+      members-only and SSRN (Kothari and Warner, abstract 608601) refuses automated access; a copy the maintainer
+      downloads by hand into `data/raw/` would do.*
 
 ## Phase 9 (months 1–3): contracts and evidence
 

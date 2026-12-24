@@ -113,7 +113,7 @@ against, how to use it with Claude Code, and exercises.
 | [06 Analysing, publishing & citing results](docs/tutorials/06_analysing_and_publishing_results.md) | compute CIs, pair comparisons, publish evidence |
 | [07 Tools versus mental math](docs/tutorials/07_tools_versus_mental_math.md) | measure what tools change, on the same questions |
 | [08 A real 10-K, three ways](docs/tutorials/08_real_10k_llm_vs_lilavati.md) | get figures from SEC filings reliably across companies, and compare an LLM alone, an LLM with Līlāvatī, and Līlāvatī alone |
-| [09 Is this backtest real?](docs/tutorials/09_is_this_backtest_real.md) | deflate the best of many backtests (DSR), estimate the probability of backtest overfitting, build purged cross-validation splits, test whether a fund manager timed the market, and check that a backtest used only figures public on its date |
+| [09 Is this backtest real?](docs/tutorials/09_is_this_backtest_real.md) | deflate the best of many backtests (DSR), estimate the probability of backtest overfitting, build purged cross-validation splits, test whether a fund manager timed the market, check that a backtest used only figures public on its date, and catch signals that peek and same-bar fills |
 | [10 An Indian company from its exchange filing](docs/tutorials/10_indian_company_from_exchange_filing.md) | read NSE's Integrated Filing into the Ind AS crosswalk, check it against the printed statements, and cite every figure |
 | [11 What if demand falls? A scenario agent](docs/tutorials/11_scenario_agent_on_three_statements.md) | run a scenario agent on a 10-K, hand it a model's scenarios, and check its branches with a balance check that can fail |
 | [12 Reviewing a model's answer like a practitioner](docs/tutorials/12_reviewing_model_answers.md) | review stored model replies: recompute, name each fault (wrong value, misread input, answer changed after the tool) and write the corrected analysis with the working; review a model's journal entries and trial balance; check a model's variance commentary against exact sales variances |
@@ -203,6 +203,7 @@ Status legend: ✅ implemented and tested · 🟡 partial · 🗺️ planned (se
 | | Triple-barrier labeling | ✅ | `core/financial_ml.py` |
 | | Deflated Sharpe ratio, Probabilistic Sharpe ratio, probability of backtest overfitting (CSCV) | ✅ | `core/backtest_overfitting.py` |
 | | Purged and embargoed K-fold, combinatorial purged CV with backtest paths (tested against the definitions; not yet checked against a reference) | ✅ | `core/backtest_overfitting.py` |
+| | Walk-forward splits (expanding or rolling) with purged labels; a check that a signal does not change when later bars are removed; strategy returns lagged one bar (walk-forward equals scikit-learn's TimeSeriesSplit for one-bar labels; purging and the check tested against definitions, not yet checked against a reference) | ✅ | `core/backtest_timing.py` |
 | | Meta-labeling, information-driven bars | 🗺️ | n/a |
 | **Derivatives** | Black-Scholes price and Greeks, CRR American options, implied vol | ✅ | `core/derivatives.py` |
 | | SABR smile calibration, butterfly arbitrage check (Z3) | ✅ | `core/derivatives.py` |

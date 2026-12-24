@@ -2,7 +2,7 @@
 
 **Who this is for:** anyone who selects trading rules or models by backtest, and anyone reviewing a
 backtest someone else selected; a session in a course on AI in finance.
-**Time:** about 70 minutes. **Cost:** free (no API calls).
+**Time:** about 80 minutes. **Cost:** free (no API calls).
 
 ## Learning objectives
 
@@ -14,7 +14,8 @@ backtest someone else selected; a session in a course on AI in finance.
 4. Build purged and embargoed cross-validation splits for labels that span several bars.
 5. Test whether a fund manager timed the market (Treynor-Mazuy, Henriksson-Merton), from returns alone
    and from observed forecasts.
-6. Check that a backtest used only figures public on its date, restatements included.
+6. Check that a backtest used only figures public on its date, restatements included, and that its
+   signals and fills do not use later bars.
 7. State what these statistics do and do not show.
 
 ## Where this fits
@@ -392,7 +393,60 @@ that equals no vintage is "unmatched" (a misread or an estimate, not counted as 
 replaced before the day is "superseded" (stale, not from the future)
 ([validation](../validation/temporal.md)).
 
-## 10. From an agent
+## 10. Signals that peek, and same-bar fills
+
+Two more timing faults hide inside the backtest code itself. A signal can use later bars without anyone noticing
+(a centred moving average, a z-score over the whole sample, a `shift(-1)`), and a backtest can multiply a
+position by the return of the bar it was decided on. `lilavati.core.backtest_timing` checks the first by
+recomputing the signal on data cut off at bar t and comparing its value at t; it avoids the second by applying
+each position to the next bar's return. Walk-forward splits train only on the past, with labels that reach
+into the test block purged:
+
+```python
+import numpy as np
+import pandas as pd
+
+from lilavati.core.backtest_timing import check_signal_causality, lagged_strategy_returns, walk_forward_splits
+from overfit_lab import market
+
+returns = pd.Series(market(seed=7))  # 1,120 daily returns of a random walk
+prices = 100 * np.exp(returns.cumsum())
+
+trailing = lambda p: np.sign(p - p.rolling(20).mean())  # noqa: E731  above its past 20-day average
+centred = lambda p: np.sign(p - p.rolling(21, center=True).mean())  # noqa: E731  ... of the 10 days either side
+for name, fn in (("trailing", trailing), ("centred", centred)):
+    report = check_signal_causality(fn, prices, min_history=30)
+    position = fn(prices).fillna(0).to_numpy()
+    honest = lagged_strategy_returns(position, returns)  # trade at the next bar
+    same_bar = lagged_strategy_returns(position, returns, lag=0, allow_same_bar=True)
+    sharpe = lambda r: np.nanmean(r) / np.nanstd(r) * np.sqrt(252)  # noqa: E731
+    print(f"{name:8s} causal {report.causal!s:5s} ({len(report.leaking_bars)} of {len(report.checked_bars)} bars "
+          f"changed); Sharpe next bar {sharpe(honest):5.2f}, same bar {sharpe(same_bar):5.2f}")
+
+splits = walk_forward_splits(np.arange(len(prices)), np.arange(len(prices)) + 10, n_splits=4, test_size=200,
+                             max_train_size=500)
+for s in splits:
+    print(f"train {s.train[0]}-{s.train[-1]}, purged {len(s.purged)}, test {s.test[0]}-{s.test[-1]}")
+```
+
+```text
+trailing causal True  (0 of 25 bars changed); Sharpe next bar  0.80, same bar  5.07
+centred  causal False (24 of 25 bars changed); Sharpe next bar -4.24, same bar  4.19
+train 0-309, purged 10, test 320-519
+train 20-509, purged 10, test 520-719
+train 220-709, purged 10, test 720-919
+train 420-909, purged 10, test 920-1119
+```
+
+The honest trailing rule's 0.80 is noise: this is the random walk on which section 3's best rule reached 1.43.
+Filling on the same bar turns it into 5.07. The centred rule fails the causality check at 24 of the 25
+bars checked; its −4.24 is as meaningless as a +4.24 would be, and flipping its sign would make it look like a
+discovery. The check samples bars, so it can miss a leak confined to bars it did not check: pass `bars=` for
+the ones that matter. The walk-forward splits equal scikit-learn's `TimeSeriesSplit` when labels last one bar
+([validation](../validation/financial_ml.md#backtest-timing-corebacktest_timingpy)); with ten-bar labels the ten
+training labels before each test block are purged.
+
+## 11. From an agent
 
 The DSR and PBO are MCP tools on `lilavati-mcp-financial-ml` ([MCP setup](../mcp-setup.md)). The
 call below reproduces the published worked example (López de Prado 2015, slides 13 and 14, from
@@ -448,6 +502,8 @@ DSR 0.9004, SR0 0.1132 (daily), status: reference-checked
   every earlier date; keep each vintage with its filing date, and check values, not the dates an agent cites
   (section 9). While building this, the benchmark's TPI was found checking every fact against the latest cutoff
   of all cases, so a fact filed after its own case's cutoff passed; it now uses each case's cutoff.
+- **Same-bar fills.** A position decided at a bar's close cannot earn that bar's return; `lagged_strategy_returns`
+  refuses lag 0 unless asked, because on a random walk it turned a Sharpe ratio of 0.80 into 5.07 (section 10).
 - **Labels that span a fold.** With long triple-barrier horizons, purging can leave a fold with no
   training data; the code raises instead of training on nothing.
 
