@@ -162,6 +162,11 @@ ENGINES: tuple[Engine, ...] = (
             "evaluate_sustainability_linked_bond_covenant"),
            open_items="no published worked example: checked against the definitions in exact arithmetic",
            readme_row="WACI, carbon-tax stress test"),
+    Engine("temporal", "Bi-temporal store (as-of queries, vintages) and value-based look-ahead detection",
+           "Filings & agents", "core/temporal.py", "not reference-checked", "validation/temporal.md",
+           open_items="tested on a synthetic corpus and the definitions; no external reference applies; the "
+                      "benchmark's TPI still reads reported filing dates (value-based TPI waits for 7.15)",
+           readme_row="Bi-temporal DuckDB store"),
     Engine("forensics", "Beneish M-score, Altman Z-score", "Filings & agents", "agents/forensics.py",
            "reference-checked", "validation/forensics.md", ("compute_forensic_beneish_m_score",),
            open_items="Beneish flags fast growers; four Beneish indices fall back to 1.0 silently"),

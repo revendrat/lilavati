@@ -60,3 +60,15 @@ def test_bitemporal_lookahead_isolation() -> None:
     assert res_after_restatement.citation.doc_hash == "b" * 64
 
     warehouse.close()
+
+
+def test_query_keeps_scale_and_filing_type() -> None:
+    """A stored value comes back with its scale and filing type (once returned as scale 1 and 'PIT-Filing')."""
+    warehouse = BiTemporalWarehouse()
+    cit = CitationRef(doc_hash="c" * 64, filing_type="10-K", filing_date=date(2025, 2, 1),
+                      period_end=date(2024, 12, 31), page=40, xbrl_tag="us-gaap:Revenues", raw_snippet="$120M")
+    warehouse.store_fact("ACME", "revenue", SourcedValue(value=120.0, unit="USD", scale=1_000_000, citation=cit))
+    got = warehouse.query_as_of("ACME", "revenue", valid_date=date(2024, 12, 31), as_of_date=date(2025, 2, 1))
+    assert got is not None
+    assert (got.value, got.scale, got.citation.filing_type) == (120.0, 1_000_000, "10-K")
+    warehouse.close()
