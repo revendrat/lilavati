@@ -10,7 +10,7 @@ in `tests/reference/`.
 | :--- | :--- | :---: | :--- |
 | Fixed income (bonds, day counts and compounding, Nelson-Siegel, Merton) | [fixed_income](fixed_income.md) | 1 (Merton solver returned non-solutions in distress) | fractional coupon periods silently rounded; NS start-guess bounds |
 | Derivatives (BSM, Greeks, CRR, IV, SABR, butterfly) | [derivatives](derivatives.md) | 7 (incl. SABR near-ATM, `is_arbitrage_free`, butterfly ordering, invalid CRR probability) | American Greeks are European BSM Greeks; calendar arbitrage not checked |
-| Invariants (Z3 identities, covenants) | [invariants](invariants.md) | 2 (covenant at-limit false breach; non-finite inputs) | `net_income` unused (no retained-earnings roll-forward) |
+| Invariants (Z3 identities, covenants) | [invariants](invariants.md) | 2 (covenant at-limit false breach; non-finite inputs) | None listed |
 | Corporate finance (XNPV, XIRR, loan payments, DSCR, LLCR) | [corporate_finance](corporate_finance.md) | n/a (new, 2026-12-19; debt service 2026-12-22) | no periodic NPV/IRR or modified IRR; several IRRs raise unless a bracket picks one; no interest-only, balloon or sculpted repayment; LLCR discount rate is the caller's |
 | Sales variances (price, volume, mix, quantity, market share and size) | [variances](variances.md) | n/a (new, 2026-12-22) | sales variances only (no cost, mix-and-yield or planning variances) |
 | Journal entries and trial balance | [journal](journal.md) | n/a (new, 2026-12-18) | no published worked example used: a hand-calculated example and exact arithmetic; does not judge whether an entry records the right transaction |

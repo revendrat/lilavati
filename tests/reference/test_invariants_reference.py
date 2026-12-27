@@ -36,6 +36,37 @@ def test_three_statement_reports_each_violation() -> None:
     assert len(r.violations) == 2  # BS off by 1, cash off by 1
 
 
+@pytest.mark.parametrize("closing", [0.29, 0.31])
+def test_retained_earnings_at_tolerance(closing: float) -> None:
+    # Opening + income - dividends = 0.2 + 0.2 - 0.1 = 0.3, with both endpoints included.
+    result = SuvarnaEngine.verify_three_statement_invariants(
+        100, 60, 40, 0.2, 10, 11, 5, -2, -2, 0.01,
+        opening_retained_earnings=0.2, closing_retained_earnings=closing, dividends=0.1,
+    )
+    assert result.is_valid
+
+
+def test_retained_earnings_uses_net_income_and_reports_each_mismatch() -> None:
+    # A loss of 2 and dividends of 1 take retained earnings from 12 to 9.
+    roll = {"opening_retained_earnings": 12.0, "closing_retained_earnings": 9.0, "dividends": 1.0}
+    check = SuvarnaEngine.verify_three_statement_invariants
+    assert check(100, 60, 40, -2, 10, 11, 5, -2, -2, **roll).is_valid
+    result = check(100, 60, 40, -2.0002, 10, 11, 5, -2, -2, **roll)
+    assert result.status == "UNSAT"
+    assert len(result.violations) == 1
+    assert "Retained earnings" in result.violations[0]
+    assert len(check(100, 60, 39, -3, 10, 12, 5, -2, -2, **roll).violations) == 3
+
+
+def test_retained_earnings_requires_complete_finite_inputs() -> None:
+    check = SuvarnaEngine.verify_three_statement_invariants
+    with pytest.raises(ValueError, match="together"):
+        check(100, 60, 40, 5, 10, 11, 5, -2, -2, dividends=0)
+    with pytest.raises(ValueError, match="finite"):
+        check(100, 60, 40, 5, 10, 11, 5, -2, -2,
+              opening_retained_earnings=0, closing_retained_earnings=5, dividends=float("nan"))
+
+
 @pytest.mark.parametrize("bad", [float("nan"), float("inf"), float("-inf")])
 def test_non_finite_inputs_raise_clear_error(bad: float) -> None:
     with pytest.raises(ValueError, match="finite"):
