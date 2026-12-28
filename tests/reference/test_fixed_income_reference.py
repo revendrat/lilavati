@@ -284,8 +284,27 @@ def test_nelson_siegel_noisy_fit_and_order_invariance() -> None:
 
 def test_nelson_siegel_rejects_percent_inputs() -> None:
     # Yields must be decimals (0.045 = 4.5%); percent inputs fall outside the parameter bounds.
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="percent.*decimals"):
         FixedIncomeEngine.fit_nelson_siegel(NS_MATURITIES, [4.5] * len(NS_MATURITIES))
+
+
+@pytest.mark.parametrize(
+    ("first", "last", "message"),
+    [
+        (0.45, 0.51, "long rate"),
+        (-0.05, -0.11, "long rate"),
+        (0.26, 0.05, "slope"),
+        (0.01, 0.22, "slope"),
+    ],
+)
+def test_nelson_siegel_invalid_start(first: float, last: float, message: str) -> None:
+    with pytest.raises(ValueError, match=message):
+        FixedIncomeEngine.fit_nelson_siegel([1, 2, 3, 5, 10], [first, 0.04, 0.05, 0.06, last])
+
+
+@pytest.mark.parametrize(("first", "last"), [(0.5, 0.5), (-0.1, -0.1), (0.2, 0.0), (-0.2, 0.0)])
+def test_nelson_siegel_accepts_start_on_bounds(first: float, last: float) -> None:
+    FixedIncomeEngine.fit_nelson_siegel([1, 2, 3, 5, 10], [first, 0.04, 0.05, 0.06, last])
 
 
 # --------------------------------------------------------------------------------------------
