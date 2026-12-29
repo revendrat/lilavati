@@ -112,15 +112,22 @@ class SuvarnaEngine:
         cfi: float,
         cff: float,
         tolerance: float = 1e-4,
+        *,
+        opening_retained_earnings: float | None = None,
+        closing_retained_earnings: float | None = None,
+        dividends: float | None = None,
     ) -> InvariantCheckResult:
         """
         Checks balance sheet equilibrium and cash flow reconciliation on the given numbers:
         1. Balance Sheet: Assets == Liabilities + Equity
         2. Cash Flow: CashEnd == CashStart + CFO + CFI + CFF
+        3. Retained earnings (optional): Closing == Opening + net_income - dividends
 
-        Tolerance is absolute, in input units. `net_income` is accepted for API stability but
-        not yet checked: a retained-earnings roll-forward (RE_end = RE_start + NI - dividends)
-        needs inputs this function does not take.
+        Supply opening and closing retained earnings and dividends together to check the third
+        identity; omit all three to skip it. `dividends` is a positive amount (a cash flow statement
+        shows dividends paid as a negative number). Other movements in retained earnings, such as
+        share repurchases charged to it, are not modelled.
+        Tolerance is absolute, in input units, and includes both endpoints.
         """
         _require_finite(
             total_assets=total_assets,
@@ -160,6 +167,29 @@ class SuvarnaEngine:
         solver.add(cf_diff >= neg_tol)
         solver.add(cf_diff <= tol)
 
+        earnings_ok = None
+        inputs = (opening_retained_earnings, closing_retained_earnings, dividends)
+        if any(value is not None for value in inputs):
+            if (
+                opening_retained_earnings is None
+                or closing_retained_earnings is None
+                or dividends is None
+            ):
+                raise ValueError("Supply opening and closing retained earnings and dividends together")
+            _require_finite(
+                opening_retained_earnings=opening_retained_earnings,
+                closing_retained_earnings=closing_retained_earnings,
+                dividends=dividends,
+            )
+            delta = (
+                z3.RealVal(str(closing_retained_earnings))
+                - z3.RealVal(str(opening_retained_earnings))
+                - z3.RealVal(str(net_income))
+                + z3.RealVal(str(dividends))
+            )
+            earnings_ok = z3.simplify(z3.And(delta >= neg_tol, delta <= tol))
+            solver.add(earnings_ok)
+
         # Ground actual proposed numbers
         solver.add(a == z3.RealVal(str(total_assets)))
         solver.add(liab == z3.RealVal(str(total_liabilities)))
@@ -198,6 +228,13 @@ class SuvarnaEngine:
             violations.append(
                 f"Cash flow mismatch: Ending Cash ({cash_end}) != Starting Cash ({cash_start}) "
                 f"+ CFO ({cfo}) + CFI ({cfi}) + CFF ({cff}). Delta = {cf_error:.4f}"
+            )
+
+        if earnings_ok is not None and z3.is_false(earnings_ok):
+            violations.append(
+                f"Retained earnings mismatch: Closing ({closing_retained_earnings}) != "
+                f"Opening ({opening_retained_earnings}) + Net income ({net_income}) "
+                f"- Dividends ({dividends})"
             )
 
         return InvariantCheckResult(
