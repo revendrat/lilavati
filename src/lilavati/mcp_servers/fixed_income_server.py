@@ -43,7 +43,8 @@ def analyze_bond(
     Computes clean price, Macaulay duration, modified duration, convexity, and DV01 for a bond.
 
     Rates are annual decimals (0.05 = 5%); ytm is compounded `frequency` times per year.
-    Valuation is on a coupon date (no accrued interest; maturity rounded to whole periods).
+    Valuation is on a coupon date: years_to_maturity must be a whole number of coupon periods (stubs and
+    accrued interest are not modelled) and frequency a positive integer; anything else raises ValueError.
     Price and DV01 are in face_value units; durations in years; convexity annualised (years^2).
     """
     result = FixedIncomeEngine.analyze_bond(
