@@ -252,9 +252,15 @@ Do not tag, publish or announce until every item below is true; then ask the mai
           agent question citing a widget) and record the version. *Blocked: needs Docker, which the maintainer's machine does not have.*
     - [ ] Custom agent for Workspace (`agents.json`, streamed answers) over `NeuroSymbolicAgent`, with checks as
           status steps and sources as citations. *Blocked: after the run inside a deployment.*
-- [ ] `FixedIncomeEngine.solve_merton_model` does not check that its inputs are finite (found 2026-12-30): an
-      infinite `risk_free_rate` returns a default probability of 0 as if computed, an infinite `debt_face_value`
-      raises ZeroDivisionError, and NaN raises SciPy's message instead of naming the input. Correctness fix.
+- [x] `FixedIncomeEngine.solve_merton_model` refuses non-finite inputs, naming them, and a discounted debt that
+      overflows or underflows (2026-12-30).
+- [ ] `solve_merton_model` returns a credit spread of 0 when V − E rounds to zero or below, although default is
+      almost certain (found 2026-12-30; example in `docs/validation/fixed_income.md`). Compute the debt value as
+      V·N(−d1) + D·e^{−rT}·N(d2), which has no cancellation, and check it against 60-digit arithmetic.
+      Correctness fix.
+- [ ] `FixedIncomeEngine.analyze_bond` does not check that its inputs are finite (found 2026-12-30): NaN in the face
+      value, coupon rate or yield returns NaN as a price, an infinite yield raises ZeroDivisionError and an infinite
+      maturity OverflowError. Correctness fix.
 - [ ] Tutorials use familiar packages for extracted data (maintainer direction, 2026-11-30; developer skill
       section 4): pandas, statsmodels and scikit-learn are installed and usable now. Plotting (matplotlib)
       and deep learning (PyTorch, CPU-only, skipped in CI) need a `tutorials` extra in `pyproject.toml`.

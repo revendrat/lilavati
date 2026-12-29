@@ -304,8 +304,9 @@ class FixedIncomeEngine:
         The system is reduced to one equation in sigma_V and solved by bracketed root finding:
         for each sigma_V the equity equation fixes V in (E, E + D e^{-rT}), and the volatility
         equation changes sign on [sigma_E E / (E + D e^{-rT}), sigma_E], so a root is always
-        bracketed. Raises ``ValueError`` for non-positive inputs or if the solution fails to
-        satisfy both equations to a relative 1e-8.
+        bracketed. Raises ``ValueError`` for a non-finite input (named), non-positive E, sigma_E,
+        D or T, a rate and maturity whose discounted debt D e^{-rT} is not a positive finite
+        number, or a solution that fails to satisfy both equations to a relative 1e-8.
         """
         e = equity_value
         sig_e = equity_volatility
@@ -313,6 +314,12 @@ class FixedIncomeEngine:
         r = risk_free_rate
         t = maturity_years
 
+        # Finite first: NaN and infinity pass the sign checks below (nan <= 0 is false).
+        inputs = {"equity_value": e, "equity_volatility": sig_e, "debt_face_value": d,
+                  "risk_free_rate": r, "maturity_years": t}
+        bad = [name for name, value in inputs.items() if not math.isfinite(value)]
+        if bad:
+            raise ValueError(f"Merton model inputs must be finite; got non-finite: {', '.join(bad)}")
         if e <= 0 or sig_e <= 0 or d <= 0 or t <= 0:
             raise ValueError(
                 "Merton model requires positive equity_value, equity_volatility, "
@@ -320,7 +327,15 @@ class FixedIncomeEngine:
             )
 
         sqrt_t = math.sqrt(t)
-        pv_debt = d * math.exp(-r * t)
+        try:
+            pv_debt = d * math.exp(-r * t)
+        except OverflowError:
+            pv_debt = math.inf
+        if not 0.0 < pv_debt < math.inf:
+            raise ValueError(
+                f"Merton model cannot discount the debt: risk_free_rate {r} over maturity_years {t} gives a "
+                "present value that is not a positive finite number. The rate is an annual decimal (0.04 = 4%)."
+            )
 
         def ncdf(x: float) -> float:
             return 0.5 * math.erfc(-x / math.sqrt(2.0))

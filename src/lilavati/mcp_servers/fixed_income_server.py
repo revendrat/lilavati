@@ -105,7 +105,8 @@ def evaluate_credit_risk_merton(
 
     Volatility is annualised decimal; risk_free_rate is continuously compounded; maturity in
     years. distance_to_default is risk-neutral d2 and default_probability = N(-d2). Raises
-    ValueError for non-positive inputs or if the solver does not converge.
+    ValueError for non-finite or non-positive inputs (the rate may be zero or negative) or if the
+    solver does not converge.
     """
     result = FixedIncomeEngine.solve_merton_model(
         equity_value=equity_value,

@@ -117,7 +117,8 @@ right and every claim being true. These rules come from real bugs found in this 
   float result crosses it (`tests/test_beneish.py`, `tests/reference/test_forensics_reference.py`).
 - **NaN passes every comparison check.** `nan > -1.78` is false, so a NaN Beneish input reported "LOW
   RISK"; `revenue <= 0` is false for NaN, so a NaN revenue returned a carbon-stress result. Check
-  `math.isfinite` on every input first, then signs, and name the input in the error. A tolerance can be NaN too: the causality check's rtol × max(|a|, |b|) was NaN when one side was
+  `math.isfinite` on every input first, then signs, and name the input in the error. Check derived quantities too: a finite rate can
+  still make exp(−rT) overflow, or underflow to 0 and price a firm as if it had no debt (Merton, PD 0). A tolerance can be NaN too: the causality check's rtol × max(|a|, |b|) was NaN when one side was
   NaN, so a value that appeared only with future data passed; use `np.fmax` (ignores NaN) and test it.
 - **An undefined ratio is `None`, not 0.0 or infinity.** The carbon stress reported a 0.0 EBIT decline for
   zero EBIT (while the cost took it below zero) and an infinite coverage for zero interest (JSON cannot
@@ -645,3 +646,4 @@ Keep rules short and concrete. Remove rules that no longer apply. Add an entry b
 - 2026-12-29: `core/regression.py` in the repo map; rules on stating a library's small-sample convention and on testing a singular case directly (HC3 at leverage 1). A fixed item's note can survive in `validation_status.py` (Beneish "silently"): grep it when closing an item, since every MCP result carries it.
 - 2026-12-30: FINOS Workspace example in the repo map; rules that a view and its tool share one function, and that
   contract-tested is not run; `check_tutorials.py` puts the repository root on the path.
+- 2026-12-30: finite-input rule extended to derived quantities (Merton's discounted debt).
