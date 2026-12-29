@@ -8,7 +8,7 @@ in `tests/reference/`.
 
 | Engine | Page | Bugs fixed in audit | Open items |
 | :--- | :--- | :---: | :--- |
-| Fixed income (bonds, day counts and compounding, Nelson-Siegel, Merton) | [fixed_income](fixed_income.md) | 1 (Merton solver returned non-solutions in distress) | no stubs or accrued interest (a maturity off the coupon grid raises); NS start-guess bounds |
+| Fixed income (bonds, day counts and compounding, Nelson-Siegel, Merton) | [fixed_income](fixed_income.md) | 1 (Merton solver returned non-solutions in distress) | no stubs or accrued interest (a maturity off the coupon grid raises) |
 | Derivatives (BSM, Greeks, CRR, IV, SABR, butterfly) | [derivatives](derivatives.md) | 7 (incl. SABR near-ATM, `is_arbitrage_free`, butterfly ordering, invalid CRR probability) | American Greeks are European BSM Greeks; calendar arbitrage not checked |
 | Invariants (Z3 identities, covenants) | [invariants](invariants.md) | 2 (covenant at-limit false breach; non-finite inputs) | `net_income` unused (no retained-earnings roll-forward) |
 | Corporate finance (XNPV, XIRR, loan payments, DSCR, LLCR) | [corporate_finance](corporate_finance.md) | n/a (new, 2026-12-19; debt service 2026-12-22) | no periodic NPV/IRR or modified IRR; several IRRs raise unless a bracket picks one; no interest-only, balloon or sculpted repayment; LLCR discount rate is the caller's |
