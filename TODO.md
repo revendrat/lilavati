@@ -245,6 +245,16 @@ Do not tag, publish or announce until every item below is true; then ask the mai
       vLLM's documented OpenAI-compatible format and an opt-in live test against a local Ollama; a tutorial
       step running an agent workflow (Tutorial 11's scenarios or the extraction agent) on a local model;
       README, `docs/integrations.md`, FAQ.
+- [~] FINOS Workspace (maintainer request, 2026-12-30): `examples/integrations/finos_workspace.py`, a credit app
+      with three widgets linked to MCP tools over streamable HTTP; checked against the v0.1.0 contract;
+      Tutorial 16. Open:
+    - [ ] Run it inside a Workspace deployment (Connect Backend with Validate widgets, the shared inputs, one
+          agent question citing a widget) and record the version. *Blocked: needs Docker, which the maintainer's machine does not have.*
+    - [ ] Custom agent for Workspace (`agents.json`, streamed answers) over `NeuroSymbolicAgent`, with checks as
+          status steps and sources as citations. *Blocked: after the run inside a deployment.*
+- [ ] `FixedIncomeEngine.solve_merton_model` does not check that its inputs are finite (found 2026-12-30): an
+      infinite `risk_free_rate` returns a default probability of 0 as if computed, an infinite `debt_face_value`
+      raises ZeroDivisionError, and NaN raises SciPy's message instead of naming the input. Correctness fix.
 - [ ] Tutorials use familiar packages for extracted data (maintainer direction, 2026-11-30; developer skill
       section 4): pandas, statsmodels and scikit-learn are installed and usable now. Plotting (matplotlib)
       and deep learning (PyTorch, CPU-only, skipped in CI) need a `tutorials` extra in `pyproject.toml`.

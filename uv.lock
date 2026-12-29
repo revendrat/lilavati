@@ -1936,6 +1936,7 @@ dependencies = [
     { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "statsmodels" },
+    { name = "uvicorn" },
     { name = "z3-solver" },
 ]
 
@@ -2002,6 +2003,7 @@ requires-dist = [
     { name = "scikit-learn", specifier = ">=1.5.0" },
     { name = "scipy", specifier = ">=1.12.0" },
     { name = "statsmodels", specifier = ">=0.14.0" },
+    { name = "uvicorn", specifier = ">=0.30.0" },
     { name = "z3-solver", specifier = ">=4.13.0" },
 ]
 provides-extras = ["quantlib", "adk", "dev", "docs", "all"]

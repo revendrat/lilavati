@@ -6,7 +6,7 @@ Conventions in `docs/tutorials/*.md`:
   are concatenated into that file in a scratch directory.
 - Untitled ```` ```python ```` blocks are run one by one from the repository root, with the scratch
   directory on `PYTHONPATH` so they can import the titled files.
-- Titled files named `tests/test_*.py` are run with pytest.
+- Titled files named `tests/test_*.py` are run with pytest; the repository root is on the path, as for a reader.
 - Blocks that need an API key or the SEC contact (they mention `*_API_KEY` or
   `LILAVATI_SEC_USER_AGENT`) are skipped and reported, never run.
 - Blocks that read a file the reader downloads by hand (they mention `data/raw/`, which is git-ignored)
@@ -54,7 +54,7 @@ def check(tutorial: Path) -> list[str]:
                     fh.write(code + "\n\n")
             else:
                 runs.append((i, code))
-        env = {**os.environ, "PYTHONPATH": os.pathsep.join([str(work), os.environ.get("PYTHONPATH", "")])}
+        env = {**os.environ, "PYTHONPATH": os.pathsep.join([str(work), str(ROOT), os.environ.get("PYTHONPATH", "")])}
         for i, code in runs:
             r = subprocess.run([sys.executable, "-c", code], cwd=ROOT, env=env,
                                capture_output=True, text=True, timeout=300)

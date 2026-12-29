@@ -485,6 +485,12 @@ paper covers cases, tracks, metrics, runs, results and error analysis.
   reach the network (the SEC tools). `tests/test_mcp_registry.py` enforces it.
 - **Integration examples must prove tool use**: assert the final answer quotes the tool-returned
   numbers (`examples/integrations/_task.py::check_answer`), and report flaky runs honestly.
+- **A view and a tool that show the same figure call the same function, by keyword, and a test compares them.** The
+  first FINOS Workspace widget passed covenant inputs by position in the wrong order: it said "complies" while the
+  linked MCP tool asked for a 45m repayment. Same-typed float arguments never raise when swapped.
+- **An integration tested only against a published contract says so everywhere it is listed** (README, docs, example
+  docstring): "contract-tested, not run in a deployment". Read the schema's allowed values, not only its examples:
+  `authType: "none"` looked right and is not in Workspace's contract.
 - Free-tier Gemini endpoints return 503 "high demand" often: use generous backoff
   (ADK: `GenerateContentConfig(http_options=HttpOptions(retry_options=HttpRetryOptions(...)))`).
 - Groq (OpenAI-compatible, `GROQ_BASE_URL`): it validates tool-call arguments server side and returns
@@ -518,7 +524,7 @@ paper covers cases, tracks, metrics, runs, results and error analysis.
 | MCP servers | `mcp_servers/*_server.py` | 8 servers, `lilavati-mcp-*` scripts, `docs/mcp-setup.md` |
 | Filing connectors | `connectors/sec_filing.py`, `connectors/edgar.py`, `connectors/pdf_10k.py`, `connectors/india_filings.py`, `connectors/nse_integrated_filing.py` | filing-anchored XBRL (`extract_filing`, `fetch_filing_extraction`, MCP `get_filing_figures`); `EdgarClient` (contact from `LILAVATI_SEC_USER_AGENT`, `resolve_cik(online=True)`); three-statement model `statement_model_from_filing` (reported / `derived` / `not_reported`, raises on missing required items); Ind AS crosswalk and NSE's Integrated Filing page reader (user-supplied page, pilot on one filing); validation `docs/validation/connectors.md` |
 | Workflow | `.claude/skills/lilavati-daily/`, `scripts/next_goal.py`, `scripts/check_all.py`, `scripts/check_papers_current.py` | one goal per day; `*Blocked: <reason>.*` and `*Due: YYYY-MM-DD*` markers in TODO.md (a test checks blocked items are marked) |
-| Integrations | `examples/integrations/` | LangGraph, ADK, A2A examples; `--check` verifies answers quote tool outputs; `adk` extra |
+| Integrations | `examples/integrations/` | LangGraph, ADK, A2A examples; `--check` verifies answers quote tool outputs; `adk` extra. `finos_workspace.py`: FINOS Workspace backend (widgets and MCP over HTTP), contract-tested only (`tests/test_finos_workspace.py`; Workspace's schema in `data/raw/finos/`, skipped in CI) |
 | Benchmark | `bench/` | golden cases, seeded generator (`case_content_hash`, `legacy_case_id`), runner, evaluators. `lilavati-bench run` only runs the reference solver (`--model` is a label). `bench/review.py`: reviews stored replies (faults with evidence, corrected working; T1 and T2 tracks), `scripts/review_replies.py`, Tutorial 12 |
 | LLM evaluation | `bench/llm_eval.py`, `bench/tool_eval.py`, `bench/analysis.py` | prompts (`PROMPT_VERSION`), parsing, outcome classes; tool arm with grounding; summaries, bootstrap CIs, paired differences. Scripts: `run_llm_baseline.py`, `run_tool_baseline.py`, `build_results_manifest.py`, `analyse_results.py` |
 | Tutorials and course | `docs/tutorials/`, `docs/course/index.md` | one tutorial per user-facing feature; user skill `.claude/skills/lilavati-bench/` |
@@ -637,3 +643,5 @@ Keep rules short and concrete. Remove rules that no longer apply. Add an entry b
 - 2026-12-25: `core/backtest_timing.py` in the repo map; a NaN tolerance hides a change (causality check).
 - 2026-12-25: hand-download list for sources we cannot read; `docs/timing.md` summarises the timing tests.
 - 2026-12-29: `core/regression.py` in the repo map; rules on stating a library's small-sample convention and on testing a singular case directly (HC3 at leverage 1). A fixed item's note can survive in `validation_status.py` (Beneish "silently"): grep it when closing an item, since every MCP result carries it.
+- 2026-12-30: FINOS Workspace example in the repo map; rules that a view and its tool share one function, and that
+  contract-tested is not run; `check_tutorials.py` puts the repository root on the path.
