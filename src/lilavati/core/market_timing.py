@@ -32,13 +32,14 @@ Conventions (read these before comparing with another system):
   heteroskedasticity-consistent "HC0" (White, 1980), "HC1" (HC0 x n / (n - 3), the default), "HC2" or "HC3"
   (as statsmodels defines them). The timing regressions are heteroskedastic by construction (the paper's
   footnote 10: the error's spread grows with |x|), so the default is robust. p-values use the t distribution
-  with n - 3 degrees of freedom for every covariance type. No autocorrelation-robust (HAC) option yet.
+  with n - 3 degrees of freedom for every covariance type. "HAC" (Newey-West, with ``hac_lags``) also allows
+  autocorrelated errors, as in overlapping or smoothed returns; its conventions are in ``core/regression.py``.
 - The one-sided p-value is for timing > 0, the alternative the papers argue for (a rational forecaster is
   not systematically wrong); the two-sided p-value is also reported.
 
 Not done: the unconditional hit-rate (binomial) test of equation (11), which Henriksson and Merton show also
 rejects a "stopped clock" that always forecasts up when up markets were frequent; multi-factor benchmarks;
-conditional (time-varying beta) versions; HAC standard errors.
+conditional (time-varying beta) versions.
 
 References: Henriksson, R. D. and Merton, R. C. (1981), "On market timing and investment performance part II:
 statistical procedures for evaluating forecasting skills", MIT Sloan School working paper 1202-81 (the version
@@ -56,12 +57,11 @@ from fractions import Fraction
 from typing import Literal
 
 import numpy as np
-import statsmodels.api as sm
 from pydantic import BaseModel, Field
 from scipy import stats
 
-CovType = Literal["nonrobust", "HC0", "HC1", "HC2", "HC3"]
-_COV_TYPES: tuple[str, ...] = ("nonrobust", "HC0", "HC1", "HC2", "HC3")
+from lilavati.core.regression import CovType, fit_ols
+
 _MIN_OBS = 6  # three coefficients and at least three residual degrees of freedom
 #: Largest design for which ``henriksson_merton_critical_values`` sums the exact tails.
 MAX_EXACT_OBS = 5000
@@ -81,6 +81,7 @@ class TimingRegression(BaseModel):
     timing_p_value_one_sided: float = Field(description="p-value for the alternative timing > 0")
     r_squared: float
     cov_type: str
+    hac_lags: int | None = Field(default=None, description="Newey-West lags; None unless cov_type is HAC")
 
 
 class TimingForecastTest(BaseModel):
@@ -153,22 +154,18 @@ def _exact_probability(value: float | Fraction, name: str) -> Fraction:
 
 
 def _fit(model: Literal["treynor_mazuy", "henriksson_merton"], rp: np.ndarray, x: np.ndarray,
-         timing_regressor: np.ndarray, cov_type: str) -> TimingRegression:
-    if cov_type not in _COV_TYPES:
-        raise ValueError(f"cov_type must be one of {_COV_TYPES}; got {cov_type!r}.")
+         timing_regressor: np.ndarray, cov_type: str, hac_lags: int | None) -> TimingRegression:
     design = np.column_stack([np.ones_like(x), x, timing_regressor])
     if np.linalg.matrix_rank(design) < 3:
         raise ValueError("the market terms are collinear (too few distinct market returns, or none on one side "
                          "of zero): the timing coefficient is not identified.")
-    fit = sm.OLS(rp, design).fit(cov_type=cov_type, use_t=True)
+    fit = fit_ols(rp, design, cov_type, hac_lags)
     names = ("alpha", "beta", "timing")
     params = [float(v) for v in fit.params]
     se = [float(v) for v in fit.bse]
     tvals = [float(v) for v in fit.tvalues]
     pvals = [float(v) for v in fit.pvalues]
-    df = int(round(fit.df_resid))
-    if df != rp.size - 3:  # statsmodels must not have dropped a column
-        raise RuntimeError(f"unexpected residual degrees of freedom {df} for {rp.size} observations.")
+    df = rp.size - 3
     return TimingRegression(
         model=model,
         n_obs=int(rp.size),
@@ -182,12 +179,13 @@ def _fit(model: Literal["treynor_mazuy", "henriksson_merton"], rp: np.ndarray, x
         timing_p_value_one_sided=float(stats.t.sf(tvals[2], df)),
         r_squared=float(fit.rsquared),
         cov_type=cov_type,
+        hac_lags=int(hac_lags) if hac_lags is not None else None,
     )
 
 
 def treynor_mazuy_regression(portfolio_excess: Sequence[float] | np.ndarray,
                              market_excess: Sequence[float] | np.ndarray,
-                             *, cov_type: CovType = "HC1") -> TimingRegression:
+                             *, cov_type: CovType = "HC1", hac_lags: int | None = None) -> TimingRegression:
     """Fit r_p = alpha + beta x + gamma x^2 + e by OLS; ``timing`` is gamma.
 
     Inputs are per-period excess returns (decimals) of the portfolio and the market, aligned. A manager whose
@@ -195,12 +193,12 @@ def treynor_mazuy_regression(portfolio_excess: Sequence[float] | np.ndarray,
     large samples. gamma has units of 1 / return: scale it by the variance of x to compare funds.
     """
     rp, x = _paired(portfolio_excess, market_excess)
-    return _fit("treynor_mazuy", rp, x, x * x, cov_type)
+    return _fit("treynor_mazuy", rp, x, x * x, cov_type, hac_lags)
 
 
 def henriksson_merton_regression(portfolio_excess: Sequence[float] | np.ndarray,
                                  market_excess: Sequence[float] | np.ndarray,
-                                 *, cov_type: CovType = "HC1") -> TimingRegression:
+                                 *, cov_type: CovType = "HC1", hac_lags: int | None = None) -> TimingRegression:
     """Fit r_p = alpha + beta_1 x + beta_2 max(0, -x) + e by OLS (Henriksson and Merton 1981, eq. 18).
 
     ``beta`` is the up-market beta beta_1, ``timing`` is beta_2 (the number of free puts on the market the
@@ -208,7 +206,7 @@ def henriksson_merton_regression(portfolio_excess: Sequence[float] | np.ndarray,
     per-period excess returns (decimals), aligned; both up (x > 0) and down (x <= 0) markets are required.
     """
     rp, x = _paired(portfolio_excess, market_excess)
-    return _fit("henriksson_merton", rp, x, np.maximum(0.0, -x), cov_type)
+    return _fit("henriksson_merton", rp, x, np.maximum(0.0, -x), cov_type, hac_lags)
 
 
 # --------------------------------------------------------------------------------------------- nonparametric

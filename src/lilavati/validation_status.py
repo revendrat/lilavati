@@ -113,8 +113,13 @@ ENGINES: tuple[Engine, ...] = (
     Engine("market_timing", "Market-timing tests: Treynor-Mazuy, Henriksson-Merton regression and nonparametric test",
            "III", "core/market_timing.py", "reference-checked", "validation/market_timing.md",
            open_items="Treynor and Mazuy (1966) not read (specification as Henriksson and Merton describe it); no "
-                      "HAC standard errors, multi-factor benchmark or conditional version",
+                      "multi-factor benchmark or conditional version",
            readme_row="Market-timing tests of a fund"),
+    Engine("regression", "OLS with robust (HC0-HC3) and Newey-West standard errors; regression diagnostics", "III",
+           "core/regression.py", "reference-checked", "validation/regression.md",
+           open_items="HAC lags are the caller's choice and HAC still over-rejects with persistent series; no "
+                      "clustered errors; Newey and West (1987) not read (formula as Stata documents it)",
+           readme_row="OLS with heteroskedasticity-robust"),
     Engine("financial_ml", "Fractional differencing, minimal-d search, triple barrier", "IV",
            "core/financial_ml.py", "reference-checked", "validation/financial_ml.md",
            ("find_optimal_fractional_diff", "apply_triple_barrier_labels"),
@@ -174,7 +179,8 @@ ENGINES: tuple[Engine, ...] = (
            readme_row="Bi-temporal DuckDB store"),
     Engine("forensics", "Beneish M-score, Altman Z-score", "Filings & agents", "agents/forensics.py",
            "reference-checked", "validation/forensics.md", ("compute_forensic_beneish_m_score",),
-           open_items="Beneish flags fast growers; four Beneish indices fall back to 1.0 silently"),
+           open_items="Beneish flags fast growers; four Beneish indices are set to 1.0 when undefined "
+                      "(each is named in neutralised_indices)"),
     Engine("committee", "Rule-based investment committee", "Filings & agents", "agents/committee.py",
            "rule-based", "validation/forensics.md", ("evaluate_investment_committee_memo",)),
     Engine("sec_xbrl", "SEC XBRL filing-anchored extraction and three-statement model", "Filings & agents",

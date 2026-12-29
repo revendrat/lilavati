@@ -329,6 +329,10 @@ The last line is the paper's "stopped clock": a forecaster who always says "up" 
 because the market rose in most months, yet p₁ + p₂ = 1 and the test finds nothing. A test of the hit rate
 against 50% would have credited it with skill.
 
+When a fund's returns are autocorrelated (overlapping periods, assets priced with a lag), pass
+`cov_type="HAC", hac_lags=...` to either regression; [Tutorial 15](15_is_this_coefficient_significant.md) shows
+how to choose the lags.
+
 ## 9. What did the backtest know on the day?
 
 A backtest that trades on 10 November 2024 may use only what was public that day. Restatements make this

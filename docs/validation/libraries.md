@@ -14,6 +14,7 @@ is checked, and how to cite the libraries if you use Līlāvatī in published wo
 | Nelson-Siegel curve (`core/fixed_income.py`) | bounded nonlinear least squares | SciPy `optimize.curve_fit` | SciPy raises if it does not converge; a clearer start-guess message is open (#8) |
 | SABR smile (`core/derivatives.py`) | bounded nonlinear least squares | SciPy `optimize.curve_fit` | fit error (`rmse`, vol units) and a butterfly check on the fitted smile are returned |
 | GARCH(p, q) (`core/econometrics.py`) | maximum likelihood | arch | the optimiser's convergence flag; raises if not converged ([econometrics](econometrics.md)) |
+| OLS, HC and Newey-West standard errors (`core/regression.py`, `core/market_timing.py`) | least squares; sandwich covariances | statsmodels `OLS` | columns scaled and rank checked first; exact fits and observations with leverage 1 refused; the n / (n − k) factor for HAC passed explicitly ([regression](regression.md)) |
 | ADF, Engle-Granger (`core/econometrics.py`) | unit-root and cointegration tests | statsmodels `adfuller`, `coint` | settings passed explicitly (trend, lag selection) |
 | Black-Litterman weights (`core/execution.py`) | convex quadratic program (long-only, weights sum to 1) | CVXPY with the Clarabel solver | solver status must be optimal, else `RuntimeError`; tests compare with the closed-form optimum when no bound binds and with PyPortfolioOpt's solution of the same problem; posterior checked against Idzorek (2004) ([execution](execution.md)) |
 | Hierarchical risk parity (`core/execution.py`) | single-linkage clustering, recursive bisection | SciPy `cluster.hierarchy`, `spatial.distance` | reproduces the paper's Exhibit 7 ([execution](execution.md)) |
@@ -40,7 +41,7 @@ Versions as locked in `uv.lock` on 2026-11-25; licences as declared on PyPI.
 | :--- | :--- | :--- | :--- | :--- |
 | NumPy | arrays, linear algebra | 2.4.6 | BSD-3-Clause (with bundled MIT, Zlib and other notices) | Harris et al. (2020) |
 | SciPy | root-finding, least squares, clustering, distributions | 1.17.1 | BSD-3-Clause | Virtanen et al. (2020) |
-| statsmodels | ADF and Engle-Granger tests | 0.15.0 | BSD-3-Clause | Seabold and Perktold (2010) |
+| statsmodels | ADF and Engle-Granger tests, OLS and robust covariances | 0.15.0 | BSD-3-Clause | Seabold and Perktold (2010) |
 | arch | GARCH estimation | 9.0.0 | NCSA | Sheppard et al., software |
 | CVXPY | convex optimisation (Black-Litterman weights) | 1.9.3 | Apache-2.0 | Diamond and Boyd (2016) |
 | Clarabel | interior-point solver used through CVXPY | 0.11.1 | Apache-2.0 | Goulart and Chen (2024) |

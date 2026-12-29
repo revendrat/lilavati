@@ -25,8 +25,16 @@ Eight deliberate mutations (the put term on max(0, x); down markets x < 0; the u
 strict inequality in the critical value; x·|x| for x² in Treynor-Mazuy; the one-sided p-value from the normal
 distribution; the down-market beta as β₁ + β₂; the variance without the factor N − n) each make a test fail.
 
+**Fixed (2026-12-29).** With a single down month the put term fits that month exactly, so its residual is zero and
+the default HC1 standard error of β₂ was far too small: on 500 samples of 36 months with β₂ = 0 the two-sided test
+rejected at 5 per cent in 42.8 per cent. Every robust type now raises `ValueError` naming the observation.
+
+HAC (Newey-West) standard errors were added on 2026-12-29 (`cov_type="HAC"`, `hac_lags`), with the conventions of
+[the regression engine](regression.md); both regressions agree with the formula in exact arithmetic
+(`tests/reference/test_regression_reference.py`).
+
 Not covered: the unconditional hit-rate (binomial) test of eq. (11), which the paper shows rejects a stopped
-clock when up markets were frequent; HAC (autocorrelation-robust) standard errors; multi-factor benchmarks
+clock when up markets were frequent; multi-factor benchmarks
 and conditional (time-varying) versions; fees (returns should be gross of fees, or alpha is lowered by the
 fee rate, footnote 9). Exact critical values are limited to 5,000 periods (about a second at the limit); the
 p-values have no such limit.
