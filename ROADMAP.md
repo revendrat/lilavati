@@ -253,6 +253,7 @@ Every roadmap task must pass a strict 5-stage quality gate before being marked a
 - [x] 7.20 LangGraph example (`examples/integrations/langgraph_agent.py`), run end to end on Gemma 4 31B; runs in its own env because `langchain-mcp-adapters` needs `mcp<2`.
 - [x] 7.21 Google ADK example (`examples/integrations/adk_agent.py`), run end to end on Gemma 4 31B.
 - [x] 7.21a A2A: ADK agent served over Agent2Agent (`adk_a2a_server.py`) with a protocol-only client (`a2a_client.py`), run end to end.
+- [~] 7.21c FINOS Workspace credit app (`examples/integrations/finos_workspace.py`, Tutorial 16), 2026-12-30: contract-tested; a run inside a Workspace deployment is open.
 - [ ] 7.21b CI job running the integration examples against a cheap model on a schedule (needs a CI secret).
 - [ ] 7.22 Live Anthropic tool-calling run (needs an API key); live Gemini 4 Neon run (free-tier quota exhausted on 2026-11-19).
 - [x] 7.22a Live Groq tool-calling runs: gpt-oss-120b, gpt-oss-20b, qwen3.6-27b passed 3/3; qwen3.8-27b passed 1/3 (malformed tool calls rejected by Groq, HTTP 400 `tool_use_failed`).

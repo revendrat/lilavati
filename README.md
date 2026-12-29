@@ -74,10 +74,10 @@ whether a balance sheet still balances, or whether a backtest used data publishe
 
 | You are | What Līlāvatī gives you today | Start here | Status |
 | :--- | :--- | :--- | :--- |
-| **Finance student or educator** | Runnable tutorials with exercises and instructor notes; a draft 12-week course; everything runs on free tiers or local models | [Tutorial 01](docs/tutorials/01_build_your_first_financial_agent.md), [course](docs/course/index.md) | ✅ all fifteen tutorials at the tutorial standard, their code executed in CI (except steps that read a file the reader downloads by hand, in Tutorial 10) |
+| **Finance student or educator** | Runnable tutorials with exercises and instructor notes; a draft 12-week course; everything runs on free tiers or local models | [Tutorial 01](docs/tutorials/01_build_your_first_financial_agent.md), [course](docs/course/index.md) | ✅ all sixteen tutorials at the tutorial standard, their code executed in CI (except steps that read a file the reader downloads by hand, in Tutorial 10) |
 | **Quantitative researcher or academic** | Līlāvatī-Bench with no-tool and tool arms; every model reply published with a manifest, bootstrap CIs and paired comparisons; reference-tested engines; the Deflated Sharpe Ratio, the probability of backtest overfitting and purged cross-validation for judging backtests; Treynor-Mazuy and Henriksson-Merton tests of a fund's market timing; OLS with robust and Newey-West standard errors and its diagnostics; a reviewer that names the faults in stored model answers | [Tutorial 06](docs/tutorials/06_analysing_and_publishing_results.md), [Tutorial 09](docs/tutorials/09_is_this_backtest_real.md), [timing tests](docs/timing.md), [Tutorial 15](docs/tutorials/15_is_this_coefficient_significant.md), [Tutorial 12](docs/tutorials/12_reviewing_model_answers.md), [results](results/ANALYSIS.md), [paper drafts](docs/papers/02_benchmark_paper.md) | 🟡 pilot-scale evidence (20 generated cases per model, one pass) |
 | **Credit, equity or risk analyst** | Bond analytics, Merton PD, covenant checks, XNPV and XIRR of dated cash flows, loan payments with DSCR, LLCR and debt yield, value at risk and expected shortfall with a Basel backtest, Beneish and Altman scores, WACI and sustainability-linked bond checks; SEC EDGAR, 10-K and Ind AS connectors, and a reader for NSE's Integrated Filing (Indian listed companies); one-year three-statement scenarios from a filing's balance sheet | Tutorials [01](docs/tutorials/01_build_your_first_financial_agent.md), [03](docs/tutorials/03_forensic_accounting_and_adversarial_committee.md), [04](docs/tutorials/04_climate_risk_and_sustainable_portfolio.md), [08](docs/tutorials/08_real_10k_llm_vs_lilavati.md), [10](docs/tutorials/10_indian_company_from_exchange_filing.md), [11](docs/tutorials/11_scenario_agent_on_three_statements.md), [13](docs/tutorials/13_checking_value_at_risk.md), [14](docs/tutorials/14_returns_on_dated_cash_flows.md) | 🟡 engines validated; statement graph hand-checked, not yet checked against a reference; SEC XBRL extraction piloted on five companies' latest 10-Ks; 10-K PDF parser checked on one filing (Apple FY2026), Ind AS crosswalk on one company's annual results (Maruti Suzuki FY2026) |
-| **AI or agent engineer** | Eight MCP servers; LangGraph, Google ADK and A2A examples; one client for OpenAI-compatible (incl. Groq, Ollama, vLLM), Gemini and Anthropic APIs; a tool-use evaluation harness | [Integrations](docs/integrations.md), [MCP setup](docs/mcp-setup.md), [Tutorial 07](docs/tutorials/07_tools_versus_mental_math.md), [Tutorial 11](docs/tutorials/11_scenario_agent_on_three_statements.md) (model proposes scenarios, code computes and checks) | ✅ live-tested on Gemini and Groq; Anthropic format-tested only |
+| **AI or agent engineer** | Eight MCP servers; LangGraph, Google ADK and A2A examples; a FINOS Workspace backend (contract-tested); one client for OpenAI-compatible (incl. Groq, Ollama, vLLM), Gemini and Anthropic APIs; a tool-use evaluation harness | [Integrations](docs/integrations.md), [MCP setup](docs/mcp-setup.md), [Tutorial 07](docs/tutorials/07_tools_versus_mental_math.md), [Tutorial 11](docs/tutorials/11_scenario_agent_on_three_statements.md) (model proposes scenarios, code computes and checks), [Tutorial 16](docs/tutorials/16_credit_dashboard_in_finos_workspace.md) (dashboard widgets with linked tools) | ✅ live-tested on Gemini and Groq; Anthropic format-tested only |
 | **Model validation, audit or compliance** | Per-engine validation pages (reference, measured tolerance, bugs fixed); provenance on extracted values; Z3 accounting-identity checks; a reproducible evidence trail; review of model answers (wrong values, misread inputs, answers changed after the tool) with the corrected working; journal entries and trial balances checked in exact decimals; sales variances (price, mix, quantity, market share and size) to check a variance commentary | [Numerical validation](docs/validation/index.md), [Tutorial 12](docs/tutorials/12_reviewing_model_answers.md) | 🟡 statement graph checked against an independent ledger but no published example; connectors piloted ([connectors page](docs/validation/connectors.md)) |
 | **Open-source contributor** | Clear rules (developer skill, CONTRIBUTING), a roadmap with open items, small checkable tasks (one function plus a cited reference test) | [CONTRIBUTING](CONTRIBUTING.md), [roadmap](ROADMAP.md), [to-do](TODO.md) | ✅ |
 | **Enterprise platform team** | Typed Python APIs, local REST serving, Apache-2.0 | [SECURITY.md](SECURITY.md) | 🗺️ not yet enterprise-ready (see below) |
@@ -100,7 +100,7 @@ commercial software. Where it stands:
 
 ## 🎓 Learn: tutorials and a course
 
-Every feature comes with a tutorial (fifteen so far): what it is for, runnable steps, the real mistakes it guards
+Every feature comes with a tutorial (sixteen so far): what it is for, runnable steps, the real mistakes it guards
 against, how to use it with Claude Code, and exercises.
 
 | Tutorial | You will learn to |
@@ -120,6 +120,7 @@ against, how to use it with Claude Code, and exercises.
 | [13 Checking a model's value at risk](docs/tutorials/13_checking_value_at_risk.md) | catch a VaR scaling error, compare historical and normal VaR and ES, backtest against the Basel traffic light, and price an option by Monte Carlo with a standard error |
 | [14 Returns and debt service](docs/tutorials/14_returns_on_dated_cash_flows.md) | compute XNPV and XIRR with a stated day count, catch a model that ignores the dates, handle cash flows with more than one IRR, and recompute and stress a loan's DSCR and LLCR |
 | [15 Is this coefficient significant?](docs/tutorials/15_is_this_coefficient_significant.md) | recompute a claimed t statistic, read the regression diagnostics, use Newey-West standard errors with the lags the design implies, and see how far to trust them |
+| [16 A credit dashboard an agent can question](docs/tutorials/16_credit_dashboard_in_finos_workspace.md) | serve covenant and default-risk results as FINOS Workspace widgets with the MCP tools behind them, and test that the two agree |
 
 **For universities:** a draft one-semester course, [*AI in Finance: Harnessing LLMs, Correcting
 Their Mistakes*](docs/course/index.md), maps these tutorials to a 12-week schedule with labs,
@@ -162,9 +163,10 @@ graphs, checkpointing, streaming and human-in-the-loop; Līlāvatī provides the
 | LangGraph | `langchain-mcp-adapters` → `create_react_agent` | [`examples/integrations/langgraph_agent.py`](examples/integrations/langgraph_agent.py) |
 | Google ADK | `McpToolset` in an `LlmAgent` | [`examples/integrations/adk_agent.py`](examples/integrations/adk_agent.py) |
 | A2A (Agent2Agent) | ADK agent served with `to_a2a` | [`examples/integrations/adk_a2a_server.py`](examples/integrations/adk_a2a_server.py) |
+| FINOS Workspace (dashboard and agent) | widgets and MCP tools over streamable HTTP from one backend; contract-tested, not run in a deployment | [`examples/integrations/finos_workspace.py`](examples/integrations/finos_workspace.py) |
 | Claude Code / Desktop, any MCP client | `lilavati-mcp-*` stdio servers | [`docs/mcp-setup.md`](docs/mcp-setup.md) |
 
-All three framework examples ran end to end on a real model (Gemma 4 31B via the Gemini API),
+The LangGraph, ADK and A2A examples ran end to end on a real model (Gemma 4 31B via the Gemini API),
 with answers matching the tool outputs; see [`examples/integrations/README.md`](examples/integrations/README.md).
 
 ---
@@ -230,6 +232,7 @@ Status legend: ✅ implemented and tested · 🟡 partial · 🗺️ planned (se
 | | LLM tool calling: OpenAI-compatible (incl. Groq presets), Gemini, Anthropic, with retries on 429/5xx | ✅ live-tested on Gemini API (Gemma 4 31B, Gemini 4 Hydrogen) and Groq (gpt-oss-120b, gpt-oss-20b, qwen3.6-27b: 3/3 runs; qwen3.8-27b: 1/3, malformed tool calls); Anthropic format-tested only | `llm/client.py`, `llm/providers.py` |
 | | Checkpointing, streaming, async, human-in-the-loop | not in core by design: use LangGraph / Google ADK with Līlāvatī's MCP servers | n/a |
 | **Integrations** | LangGraph, Google ADK and A2A examples, run end to end on a real model | ✅ | `examples/integrations/` |
+| | FINOS Workspace credit app: three widgets linked to MCP tools | 🟡 checked against the published v0.1.0 contract; not yet run in a Workspace deployment | `examples/integrations/finos_workspace.py` |
 | | Eight FastMCP tool servers | ✅ | `mcp_servers/` |
 
 ---

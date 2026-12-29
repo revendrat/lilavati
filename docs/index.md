@@ -138,3 +138,6 @@ it guards against, exercises and instructor notes.
 15. [Tutorial 15: Is This Coefficient Significant?](tutorials/15_is_this_coefficient_significant.md): a
    regression on overlapping returns that looks significant and is not, the diagnostics that show why,
    Newey-West standard errors, and how often each test finds an effect that does not exist.
+16. [Tutorial 16: A Credit Dashboard an Agent Can Question](tutorials/16_credit_dashboard_in_finos_workspace.md): covenant and default-risk
+   widgets for FINOS Workspace served with the MCP tools behind them, and a test that the two agree (not yet
+   run inside a Workspace deployment).

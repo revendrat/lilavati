@@ -52,7 +52,7 @@ learning background is required.
 | 7 | Benchmarking LLMs fairly | [Tutorial 05](../tutorials/05_benchmarking_llms_with_open_models.md) | Baselines for two models |
 | 8 | Evidence: statistics, error analysis, publishing; reviewing a model's answer | [Tutorial 06](../tutorials/06_analysing_and_publishing_results.md); [Tutorial 12](../tutorials/12_reviewing_model_answers.md) | Failure taxonomy for one model; three stored replies reviewed by hand, then compared with the code's review |
 | 9 | Tools versus mental math; real filings (US and India) | Tutorials [07](../tutorials/07_tools_versus_mental_math.md), [08](../tutorials/08_real_10k_llm_vs_lilavati.md) and [10](../tutorials/10_indian_company_from_exchange_filing.md) | Paired experiment; one real 10-K three ways; one Indian filing reconciled with its printed statements |
-| 10 | Agents in existing frameworks (MCP, LangGraph, ADK, A2A) | [Integrations](../integrations.md); [MCP setup](../mcp-setup.md) | Agent that answers with tool outputs |
+| 10 | Agents in existing frameworks (MCP, LangGraph, ADK, A2A) and dashboards | [Integrations](../integrations.md); [MCP setup](../mcp-setup.md); [Tutorial 16](../tutorials/16_credit_dashboard_in_finos_workspace.md) | Agent that answers with tool outputs |
 | 11 | AI-assisted engineering on a shared codebase | developer skill; [contributing](../contributing.md) | A reviewed pull request |
 | 12 | Capstone presentations | | Capstone report |
 
