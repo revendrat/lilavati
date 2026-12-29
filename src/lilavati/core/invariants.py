@@ -121,9 +121,12 @@ class SuvarnaEngine:
         Checks balance sheet equilibrium and cash flow reconciliation on the given numbers:
         1. Balance Sheet: Assets == Liabilities + Equity
         2. Cash Flow: CashEnd == CashStart + CFO + CFI + CFF
+        3. Retained earnings (optional): Closing == Opening + net_income - dividends
 
-        Supply opening and closing retained earnings and dividends together to check
-        closing = opening + net_income - dividends. Omit all three to skip this identity.
+        Supply opening and closing retained earnings and dividends together to check the third
+        identity; omit all three to skip it. `dividends` is a positive amount (a cash flow statement
+        shows dividends paid as a negative number). Other movements in retained earnings, such as
+        share repurchases charged to it, are not modelled.
         Tolerance is absolute, in input units, and includes both endpoints.
         """
         _require_finite(
