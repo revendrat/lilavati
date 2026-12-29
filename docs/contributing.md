@@ -38,7 +38,6 @@ maintainer, reviewers, budget or a download, ranked; comment on the issue (or op
 
 | Task | Where | What "done" means |
 | :--- | :--- | :--- |
-| Clear error when the Nelson-Siegel start guess is out of bounds (opaque scipy error) | `core/fixed_income.py` | `ValueError` naming the bad input, and a test |
 | Audit the order-book metrics (spread, microprice, order-flow imbalance) | `core/execution.py` | reference tests citing the definitions, a validation page |
 | Audit Black-Litterman against a published worked example | `core/execution.py` | reference test with the source cited, validation page |
 | Audit HRP against López de Prado (2016) | `core/execution.py` | reference test, validation page |
