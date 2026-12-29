@@ -71,8 +71,8 @@ Conventions: maturities in years; zero-coupon yields as decimals; `lambda_decay`
 | Limits y(0+) = β0 + β1, y(∞) = β0 | Nelson & Siegel (1987) | 1.5e-8 abs at m = 1e-9 (engine floors m/τ at 1e-6); 2.0e-7 abs at m = 1e5 | pass |
 | Curvature loading peak with Diebold-Li λ = 0.0609/month | Diebold & Li (2006), §2.1: peak at ~30 months | peak measured at 29.45 months | pass |
 | Fit with 2bp Gaussian noise (seed 7); same data in reverse order | property | R² = 0.99943; β0 error 9.8e-5; order changes β by ≤ 4.8e-7 | pass |
-| Percent inputs (4.5 for 4.5%) | n/a | raises `ValueError` ("initial guess outside bounds") | pass (documented) |
-| β1 start value y[0] − y[−1] outside ±0.2, or long rate above 0.5 | n/a | n/a | **open**: scipy raises an opaque `ValueError` |
+| Percent inputs (4.5 for 4.5%) | n/a | `ValueError` explains how to pass decimal yields | pass |
+| Starting long rate y[−1] outside [−0.1, 0.5] or slope y[0] − y[−1] outside [−0.2, 0.2] | fit bounds | `ValueError` names the input, value and allowed range. Endpoints are accepted. | pass |
 
 ## `solve_merton_model`
 

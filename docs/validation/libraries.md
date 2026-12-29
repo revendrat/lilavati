@@ -11,7 +11,7 @@ is checked, and how to cite the libraries if you use Līlāvatī in published wo
 | :--- | :--- | :--- | :--- |
 | Merton credit model (`core/fixed_income.py`) | two Brent root-finds (asset value, asset volatility) | SciPy `optimize.brentq` | relative residuals of both Merton equations; raises if they are not met ([fixed income](fixed_income.md)) |
 | Implied volatility (`core/derivatives.py`) | Brent root-find on volatility in [0.01%, 500%] | SciPy `optimize.root_scalar` | the bracket must contain a solution, else `ValueError` naming the price bounds |
-| Nelson-Siegel curve (`core/fixed_income.py`) | bounded nonlinear least squares | SciPy `optimize.curve_fit` | SciPy raises if it does not converge; a clearer start-guess message is open (#8) |
+| Nelson-Siegel curve (`core/fixed_income.py`) | bounded nonlinear least squares | SciPy `optimize.curve_fit` | starting values checked against the fit bounds, `ValueError` naming the long rate or slope; SciPy raises if it does not converge |
 | SABR smile (`core/derivatives.py`) | bounded nonlinear least squares | SciPy `optimize.curve_fit` | fit error (`rmse`, vol units) and a butterfly check on the fitted smile are returned |
 | GARCH(p, q) (`core/econometrics.py`) | maximum likelihood | arch | the optimiser's convergence flag; raises if not converged ([econometrics](econometrics.md)) |
 | OLS, HC and Newey-West standard errors (`core/regression.py`, `core/market_timing.py`) | least squares; sandwich covariances | statsmodels `OLS` | columns scaled and rank checked first; exact fits and observations with leverage 1 refused; the n / (n − k) factor for HAC passed explicitly ([regression](regression.md)) |

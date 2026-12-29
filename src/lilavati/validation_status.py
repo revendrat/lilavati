@@ -98,7 +98,7 @@ ENGINES: tuple[Engine, ...] = (
            readme_row="Net present value and internal rate of return of dated cash flows"),
     Engine("nelson_siegel", "Nelson-Siegel curve fit", "II", "core/fixed_income.py",
            "reference-checked", "validation/fixed_income.md", ("fit_yield_curve",),
-           open_items="clearer error for an out-of-bounds start guess (#8)", readme_row="Nelson-Siegel curve fit"),
+           readme_row="Nelson-Siegel curve fit"),
     Engine("merton", "Merton structural default model", "II", "core/fixed_income.py",
            "reference-checked", "validation/fixed_income.md", ("evaluate_credit_risk_merton",),
            readme_row="Merton structural default model"),

@@ -232,12 +232,25 @@ class FixedIncomeEngine:
         b2_init = 0.0
         lam_init = 2.0
 
+        lower = [-0.1, -0.2, -0.2, 0.1]
+        upper = [0.5, 0.2, 0.2, 10.0]
+        if not lower[0] <= b0_init <= upper[0]:
+            raise ValueError(
+                f"Nelson-Siegel long rate yields[-1] = {b0_init} must be in "
+                f"[{lower[0]}, {upper[0]}]. If yields are in percent, pass decimals (4.5% = 0.045)."
+            )
+        if not lower[1] <= b1_init <= upper[1]:
+            raise ValueError(
+                f"Nelson-Siegel starting slope yields[0] - yields[-1] = {b1_init} must be in "
+                f"[{lower[1]}, {upper[1]}]. Check maturity order and pass yields as decimals."
+            )
+
         popt, _ = curve_fit(
             FixedIncomeEngine._nelson_siegel_func,
             t,
             y,
             p0=[b0_init, b1_init, b2_init, lam_init],
-            bounds=([-0.1, -0.2, -0.2, 0.1], [0.5, 0.2, 0.2, 10.0]),
+            bounds=(lower, upper),
             maxfev=5000,
         )
 
