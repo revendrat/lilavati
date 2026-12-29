@@ -136,6 +136,12 @@ right and every claim being true. These rules come from real bugs found in this 
   uses p for the ARCH order, the opposite of Bollerslev's GARCH(p, q); passing them through and
   reading results with `.get(name, 0.0)` made GARCH(1,2) silently return α₂ = 0. Read results by
   key without defaults so a mismatch raises.
+- **Pass a library's small-sample convention explicitly and say which one it is.** statsmodels' HAC standard errors
+  leave out the n / (n − k) factor by default and Stata's `newey` includes it (0.0667 against 0.0691 on Stata's
+  30-observation example); neither is a bug, but an unstated one looks like an error.
+- **Test for a singular case directly, not by its symptoms.** A leverage of 1 is computed as 1 − 1e-16, so HC3's
+  0/0 came out as a finite number and an `isfinite` check passed it. Check 1 − h against a tolerance. The same
+  zero residual made HC1 reject "no timing" in 43% of samples with a single down month (Henriksson-Merton).
 - **Use the exact formula, not a shortcut**, and test derived quantities on a simulated process
   where they differ: OU half-life is −ln2/ln φ, not ln2/(1−φ) (27% high at φ = e^−0.5).
 - **Use published coefficients exactly** and cite them (the Beneish TATA/LVGI coefficients were
@@ -500,6 +506,7 @@ paper covers cases, tracks, metrics, runs, results and error analysis.
 | Derivatives | `core/derivatives.py` | BSM + Greeks, CRR, implied vol, SABR (Hagan 2002), butterfly check |
 | Econometrics | `core/econometrics.py` | ADF, Engle-Granger + OU half-life, GARCH(p,q) (audited) |
 | Market timing | `core/market_timing.py` | Treynor-Mazuy and Henriksson-Merton regressions (statsmodels OLS, HC1 default) and the nonparametric test (hypergeometric, SciPy; exact critical values up to 5,000 periods); all 27 critical values of Henriksson-Merton (1981) Tables II.1-II.3; Treynor-Mazuy (1966) not read |
+| Regression | `core/regression.py` | OLS with HC0-HC3 and Newey-West errors (`fit_ols`, shared with market timing) and diagnostics; Stata's stored results (macro data) and manual examples (`data/raw/stata/`, by hash, skipped without) |
 | Financial ML | `core/financial_ml.py`, `core/backtest_overfitting.py`, `core/backtest_timing.py` | fractional differencing, d* search, triple barrier (audited); DSR, PSR, PBO (reference-checked); purged K-fold and CPCV (tested against definitions only); walk-forward splits (equal to scikit-learn's TimeSeriesSplit for one-bar labels), signal causality check, lagged returns |
 | Execution / portfolio | `core/execution.py` | LOB snapshot (Cont-Kukanov-Stoikov OFI, weighted mid), Almgren-Chriss, Black-Litterman (Idzorek 2004), HRP (López de Prado 2016 Exhibit 7): all reference-checked; reference tests in `tests/reference/test_portfolio_reference.py`, `test_order_book_reference.py`; PyPortfolioOpt test-only |
 | Market risk | `core/risk.py` | historical, normal, lognormal and Monte Carlo VaR and ES; Monte Carlo options (antithetic, control variate) against Black-Scholes; Basel 1996 traffic light against its Tables 1 and 2 |
@@ -629,3 +636,4 @@ Keep rules short and concrete. Remove rules that no longer apply. Add an entry b
 - 2026-12-25: a cutoff belongs to its case (benchmark TPI used the latest cutoff of all cases); `detect_look_ahead` and the store's scale fix in the repo map; the copy-whole-state rule applies to stores too.
 - 2026-12-25: `core/backtest_timing.py` in the repo map; a NaN tolerance hides a change (causality check).
 - 2026-12-25: hand-download list for sources we cannot read; `docs/timing.md` summarises the timing tests.
+- 2026-12-29: `core/regression.py` in the repo map; rules on stating a library's small-sample convention and on testing a singular case directly (HC3 at leverage 1). A fixed item's note can survive in `validation_status.py` (Beneish "silently"): grep it when closing an item, since every MCP result carries it.

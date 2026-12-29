@@ -54,7 +54,7 @@ Every roadmap task must pass a strict 5-stage quality gate before being marked a
 - [x] **0.3 AI Coding Agent Skill:** `.claude/skills/lilavati-dev/SKILL.md`: coding, testing and documentation rules for AI agents, updated as bugs reveal new patterns.
 - [x] **0.4 Cryptographic Provenance Engine:** `CitationRef` and `SourcedValue` with SHA-256 document hashing.
 - [x] **0.5 Suvarṇa Z3 Formal Invariant Engine:** First-order logic verification for 3-statement balance and debt covenants.
-- [x] **0.6 Financial Econometrics Suite:** ADF unit root test, Engle-Granger cointegration, OU half-life, and GARCH(p,q). Added 2026-12-25: Treynor-Mazuy and Henriksson-Merton market-timing tests (`core/market_timing.py`).
+- [x] **0.6 Financial Econometrics Suite:** ADF unit root test, Engle-Granger cointegration, OU half-life, and GARCH(p,q). Added 2026-12-25: Treynor-Mazuy and Henriksson-Merton market-timing tests (`core/market_timing.py`). Added 2026-12-29: OLS with robust and Newey-West standard errors and diagnostics (`core/regression.py`).
 - [x] **0.7 FastMCP Econometrics Server:** Exposes stationarity, cointegration, and GARCH tools over FastMCP.
 - [x] **0.8 Financial Machine Learning Suite:** Fractional differentiation ($d^*$) and Triple-Barrier path-dependent labeling.
 - [x] **0.9 FastMCP Financial ML Server:** Exposes fractional differentiation and triple-barrier tools over FastMCP.

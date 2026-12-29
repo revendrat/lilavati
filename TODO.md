@@ -334,8 +334,12 @@ lack. Our tutorials and cases use our own wording, not the job pages'.
 - [ ] Chain-ladder reserving (actuary roles): development factors and Mack's standard error on the
       Taylor-Ashe triangle (verify Mack 1993 before citing; the `chainladder` package as a test-only
       cross-check needs a dependency decision).
-- [ ] Regression diagnostics for the economist roles: OLS with heteroskedasticity- and autocorrelation-
-      robust standard errors via statsmodels, reported with the assumptions they need.
+- [x] Regression diagnostics for the economist roles (2026-12-29): `core/regression.py`, OLS with HC0-HC3 and
+      Newey-West standard errors (statsmodels) reported with their assumptions, Durbin-Watson, Breusch-Godfrey,
+      Breusch-Pagan and VIF; Stata's printed results and exact arithmetic; Tutorial 15;
+      `docs/validation/regression.md`. The market-timing regressions take `cov_type="HAC"`. Open: lag-selection
+      rules and fixed-b critical values (read the papers first), clustered errors, an MCP tool (changes the tool
+      count). Local projections (below) can now use the HAC errors.
 - Not adopted: tax treatment. The roles' main failure is citing outdated code sections; checking it needs
   versioned statute text per jurisdiction, which we cannot test against a reference.
 
@@ -348,8 +352,7 @@ each, with a primary source read before any formula is coded.
       Henriksson-Merton regressions (HC1 default) and the Henriksson-Merton nonparametric test with exact
       critical values; all 27 critical values of Henriksson and Merton's (1981) Tables II.1-II.3, exact OLS
       and HC0-HC3, simulated timers (eqs. 22-24); Tutorial 09 Step 8; `docs/validation/market_timing.md`.
-      Open: Treynor and Mazuy (1966) not read (HBR archive closed); HAC standard errors (with the regression
-      diagnostics item above); an MCP tool; multi-factor and conditional versions.
+      Open: Treynor and Mazuy (1966) not read (HBR archive closed); an MCP tool; multi-factor and conditional versions.
 - [~] 2. Point-in-time and look-ahead. Done 2026-12-25: `BiTemporalWarehouse.vintages` and
       `detect_look_ahead` (values used checked against stored vintages: known, superseded, later vintage, not
       yet filed, unmatched), the store now keeps scale and filing type (it dropped them), and the benchmark TPI
@@ -547,6 +550,7 @@ never committed) and say which item it is for.
 | Beneish, M. D. (1999), "The detection of earnings manipulation", *Financial Analysts Journal* 55(5), doi:10.2469/faj.v55.n5.2296 | CFA Institute (members) | Beneish slice 2 (neutralise or exclude undefined indices) | members only; the author's page returns 404 |
 | Treynor, J. and Mazuy, F. (1966), "Can mutual funds outguess the market?", *Harvard Business Review* 44 (July-August), 131-136 | HBR archive | timing item 1, to confirm the quadratic specification at its source (today taken from Henriksson and Merton) | HBR archive closed |
 | Nigrini's Benford tables and the AICPA audit sampling guide | publisher or AICPA | audit roles: Benford tests and monetary-unit sample sizes | not yet looked for an open copy |
+| Newey, W. K. and West, K. D. (1987), *Econometrica* 55, 703-708, doi:10.2307/1913610 (NBER technical working paper 55) | JSTOR or NBER | confirms the HAC formula at its source (today taken from Stata's manual) | NBER refused the automated download (403) |
 | Mack, T. (1993), the chain-ladder standard error (title and venue to verify) | to find | chain-ladder reserving | not yet looked for |
 
 ### Pending decisions (added 2026-12-25)

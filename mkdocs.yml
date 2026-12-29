@@ -86,6 +86,7 @@ nav:
       - "12. Reviewing a Model's Answer Like a Practitioner": tutorials/12_reviewing_model_answers.md
       - "13. Checking a Model's Value at Risk": tutorials/13_checking_value_at_risk.md
       - "14. Returns and Debt Service (XNPV, XIRR, DSCR)": tutorials/14_returns_on_dated_cash_flows.md
+      - "15. Is This Coefficient Significant? Robust Errors": tutorials/15_is_this_coefficient_significant.md
   - "Course: AI in Finance": course/index.md
   - Using the MCP Servers: mcp-setup.md
   - Integrations (LangGraph, ADK, A2A): integrations.md
@@ -102,6 +103,7 @@ nav:
       - Forensics: validation/forensics.md
       - Econometrics: validation/econometrics.md
       - Market timing: validation/market_timing.md
+      - Regression and robust errors: validation/regression.md
       - Point-in-time data: validation/temporal.md
       - Financial ML: validation/financial_ml.md
       - Execution & portfolio: validation/execution.md
