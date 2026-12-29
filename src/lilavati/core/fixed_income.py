@@ -124,10 +124,11 @@ class FixedIncomeEngine:
         * ``coupon_rate`` and ``ytm`` are annual decimals (0.05 = 5%). ``ytm`` is a nominal
           annual yield compounded ``frequency`` times per year (bond-equivalent yield for
           ``frequency=2``). Coupon per period = ``face_value * coupon_rate / frequency``.
-        * Valuation is on a coupon date: the bond has ``round(years_to_maturity * frequency)``
-          whole periods left and no accrued interest, so clean = dirty price. A maturity that is
-          not a whole number of periods is rounded; stubs and accrued interest are not modelled.
-          A maturity that rounds to zero periods raises ``ValueError``.
+        * ``frequency`` must be a positive integer (coupon payments per year).
+        * Valuation is on a coupon date: the bond has ``years_to_maturity * frequency`` whole
+          periods left and no accrued interest, so clean = dirty price. A maturity that is not a
+          whole number of periods (within 1e-9 periods) raises ``ValueError`` because stubs and
+          accrued interest are not modelled.
         * Price and DV01 are in the units of ``face_value`` (per 100 par only when
           ``face_value=100``).
         * Macaulay and modified duration are in years; modified = Macaulay / (1 + ytm/frequency).
@@ -137,12 +138,19 @@ class FixedIncomeEngine:
           1bp move in ``ytm``. QuantLib's ``basisPointValue`` instead returns the signed
           second-order estimate of P(y+1bp) - P(y), which differs by 0.5 * C * P * 1e-8.
         """
-        n_periods = int(round(years_to_maturity * frequency))
+        if not isinstance(frequency, int) or isinstance(frequency, bool) or frequency < 1:
+            raise ValueError(f"frequency must be a positive integer, got {frequency!r}.")
+        periods = years_to_maturity * frequency
+        n_periods = int(round(periods))
         if n_periods < 1:
             raise ValueError(
                 f"years_to_maturity={years_to_maturity} with frequency={frequency} leaves no whole "
-                "coupon period (the maturity is rounded to whole periods); use a maturity of more than half a "
-                "coupon period, or a larger frequency."
+                "coupon period; use a maturity of at least one coupon period."
+            )
+        if abs(periods - n_periods) > 1e-9:
+            raise ValueError(
+                f"years_to_maturity={years_to_maturity} with frequency={frequency} is not a whole "
+                "number of coupon periods; stubs and accrued interest are not modelled."
             )
         coupon = (face_value * coupon_rate) / frequency
         period_yield = ytm / frequency

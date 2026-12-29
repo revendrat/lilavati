@@ -87,7 +87,8 @@ ENGINES: tuple[Engine, ...] = (
     Engine("bonds", "Bond price, durations, convexity, DV01; day counts and compounding", "II",
            "core/fixed_income.py, core/daycount.py",
            "reference-checked", "validation/fixed_income.md", ("analyze_bond",),
-           open_items="maturities off the coupon grid are rounded (#27)",
+           open_items="valuation on a coupon date only: a maturity that is not a whole number of coupon periods "
+                      "raises (no stubs or accrued interest)",
            readme_row="Bond price, Macaulay/modified duration"),
     Engine("corporate_finance", "XNPV and XIRR of dated cash flows; loan payments, DSCR, debt yield and LLCR",
            "II", "core/corporate_finance.py", "reference-checked", "validation/corporate_finance.md",

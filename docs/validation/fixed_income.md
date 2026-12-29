@@ -8,9 +8,9 @@ bounds derived for all inputs. QuantLib 1.44 is a test-only dependency.
 ## `analyze_bond`
 
 Conventions: annual decimal rates; `ytm` compounded `frequency` times a year; valuation on a
-coupon date (no accrued interest, so clean = dirty; maturity rounded to whole periods); price and
-DV01 in `face_value` units; durations in years; convexity annualised (years²); DV01 =
-D_mod · P · 1e-4, positive.
+coupon date (no accrued interest, so clean = dirty; maturity must be a whole number of coupon
+periods, stubs/accrued not modelled); `frequency` a positive integer; price and DV01 in `face_value`
+units; durations in years; convexity annualised (years²); DV01 = D_mod · P · 1e-4, positive.
 
 | Check | Reference | Tolerance achieved | Status |
 | :--- | :--- | :--- | :--- |
@@ -25,8 +25,9 @@ D_mod · P · 1e-4, positive.
 | Second-order Taylor (duration + convexity) for a 50bp shock | property | 8.8e-5 of price | pass |
 | 0 < D_mod < D_mac < maturity; price and DV01 scale linearly with `face_value` | property | 1.5e-16 rel | pass |
 | Field descriptions said "per 100 par" for price and DV01 | n/a | n/a | **fixed** (docs): values are in `face_value` units |
-| Off-cycle maturity (e.g. 5.2y semiannual is priced as 5.0y) | n/a | n/a | **open**: rounded silently; no stub/accrued model |
+| Off-cycle maturity (e.g. 5.2y semiannual is priced as 5.0y) | n/a | n/a | **fixed**: a maturity not a whole number of coupon periods (within 1e-9 periods) now raises `ValueError` (stubs/accrued interest not modelled); `tests/test_fixed_income.py` |
 | Maturity of half a period or less (`n_periods = 0`) | n/a | n/a | **fixed**: previously raised `ZeroDivisionError`; now a `ValueError` saying no whole coupon period is left (`tests/test_fixed_income.py`) |
+| Invalid frequency (0, negative, non-integer, bool) | n/a | n/a | **fixed**: `frequency` must be a positive integer, else `ValueError` naming it (`tests/test_fixed_income.py`) |
 
 ## Day counts and compounding (`core/daycount.py`)
 
