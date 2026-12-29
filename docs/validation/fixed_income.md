@@ -91,6 +91,8 @@ at 0.
 | Negligible debt: V → E + D·e^{−rT}, σV → σE·E/V, PD → 0, spread → 0 | limiting case | exact (0 rel); PD 1.6e-264 | pass |
 | PD rises with leverage and with equity volatility | property | strict | pass |
 | Non-positive E, σE, D or T | n/a | `ValueError` | **fixed**: previously D=0 or T=0 raised `ZeroDivisionError`, and E=0 or σE=0 returned output that looked valid (e.g. E=0 gave PD=1.0, σV=1.8e-12) |
+| NaN or infinite input (each of the five) | n/a | `ValueError` naming the input | **fixed** 2026-12-30: r=∞ returned PD=0 as if computed; D=∞ or r=−∞ raised `ZeroDivisionError`; the others raised SciPy's message without naming the input (`tests/test_fixed_income.py`) |
+| D·e^{−rT} not a positive finite number (e.g. r=±200, T=5) | n/a | `ValueError` naming the rate and maturity | **fixed** 2026-12-30: overflow raised `OverflowError`; underflow to 0 returned PD=0, as if there were no debt |
 
 **Bug fixed: Merton solver returned non-solutions without warning.** The 2-D `scipy.optimize.root`
 (`hybr`) call ignored `sol.success`. For distressed or long-horizon inputs it stopped at points that
@@ -111,5 +113,7 @@ checks both residuals (relative 1e-8) and raises `ValueError` if either fails. I
 before and after, so no quoted numbers changed.
 
 **Open.** The spread uses the model's debt value V − E, which is consistent with the model but is not
-a market spread. Multiple roots were not found on the 1,728-case grid (200-point σV scan); this is
+a market spread. When V − E rounds to zero or below, the spread is returned as 0 although default is almost
+certain: 30 of 20,000 random inputs (E and D 0.1 to 10,000, σE 5% to 300%, r −1% to 12%, T 0.2 to 32y), for
+example E=263.63, σE=298%, D=2.36, r=7.07%, T=29.75y, where the model's spread is 10,763 bps. Multiple roots were not found on the 1,728-case grid (200-point σV scan); this is
 not a proof of uniqueness.

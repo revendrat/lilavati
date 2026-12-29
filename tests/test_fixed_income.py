@@ -1,3 +1,5 @@
+import math
+
 import pytest
 
 from lilavati.core.fixed_income import FixedIncomeEngine
@@ -116,3 +118,33 @@ def test_merton_structural_model() -> None:
     assert result.distance_to_default > 1.5
     assert 0.0 <= result.default_probability < 0.10
     assert result.theoretical_credit_spread_bps > 0.0
+
+
+MERTON = {"equity_value": 300.0, "equity_volatility": 0.45, "debt_face_value": 420.0, "risk_free_rate": 0.04,
+          "maturity_years": 5.0}
+
+
+@pytest.mark.parametrize("name", list(MERTON))
+@pytest.mark.parametrize("bad", [math.nan, math.inf, -math.inf])
+def test_merton_names_a_non_finite_input(name: str, bad: float) -> None:
+    """An infinite rate gave a default probability of 0 and infinite debt a ZeroDivisionError (fixed 2026-12-30)."""
+    with pytest.raises(ValueError, match=f"non-finite: {name}$"):
+        FixedIncomeEngine.solve_merton_model(**{**MERTON, name: bad})
+
+
+def test_merton_names_every_non_finite_input() -> None:
+    with pytest.raises(ValueError, match="non-finite: equity_value, risk_free_rate$"):
+        FixedIncomeEngine.solve_merton_model(**{**MERTON, "equity_value": math.nan, "risk_free_rate": math.inf})
+
+
+@pytest.mark.parametrize("rate", [-200.0, 200.0])
+def test_merton_refuses_a_discount_factor_out_of_range(rate: float) -> None:
+    """exp(-r T) overflows (once an OverflowError) or underflows to 0 (once PD 0, as if there were no debt)."""
+    with pytest.raises(ValueError, match="risk_free_rate"):
+        FixedIncomeEngine.solve_merton_model(**{**MERTON, "risk_free_rate": rate})
+
+
+@pytest.mark.parametrize("rate", [-0.01, 0.0, 0.25])
+def test_merton_still_accepts_negative_zero_and_high_rates(rate: float) -> None:
+    result = FixedIncomeEngine.solve_merton_model(**{**MERTON, "risk_free_rate": rate})
+    assert 0.0 < result.default_probability < 1.0

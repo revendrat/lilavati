@@ -1,3 +1,5 @@
+import pytest
+
 from lilavati.mcp_servers.fixed_income_server import (
     analyze_bond,
     evaluate_credit_risk_merton,
@@ -34,3 +36,9 @@ def test_mcp_merton_tool() -> None:
     assert "distance_to_default" in res
     assert "default_probability" in res
     assert res["distance_to_default"] > 0.0
+
+
+def test_mcp_merton_tool_refuses_an_infinite_rate() -> None:
+    with pytest.raises(ValueError, match="risk_free_rate"):
+        evaluate_credit_risk_merton(equity_value=150.0, equity_volatility=0.35, debt_face_value=100.0,
+                                    risk_free_rate=float("inf"), maturity_years=1.0)
