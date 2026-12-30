@@ -15,10 +15,18 @@ from collections.abc import Sequence
 import numpy as np
 from pydantic import BaseModel, ConfigDict, Field
 from scipy.optimize import brentq, curve_fit
+from scipy.special import log_ndtr
 from scipy.stats import norm
 
 # Smallest relative tolerance scipy.optimize.brentq accepts (4 * machine epsilon).
 _RTOL = 4.0 * float(np.finfo(np.float64).eps)
+
+
+def _require_finite(what: str, **inputs: float) -> None:
+    """Raise, naming the inputs that are NaN or infinite (both pass sign checks: nan <= 0 is false)."""
+    bad = [name for name, value in inputs.items() if not math.isfinite(value)]
+    if bad:
+        raise ValueError(f"{what} inputs must be finite; got non-finite: {', '.join(bad)}")
 
 
 class BondAnalyticsResult(BaseModel):
@@ -137,7 +145,12 @@ class FixedIncomeEngine:
         * DV01 = modified duration * price * 1e-4: the first-order, positive price change for a
           1bp move in ``ytm``. QuantLib's ``basisPointValue`` instead returns the signed
           second-order estimate of P(y+1bp) - P(y), which differs by 0.5 * C * P * 1e-8.
+
+        Raises ``ValueError`` for a non-finite input (named), 1 + ytm/frequency <= 0, a price of zero
+        (durations are undefined) or a result too large for a float.
         """
+        _require_finite("Bond", face_value=face_value, coupon_rate=coupon_rate, ytm=ytm,
+                        years_to_maturity=years_to_maturity)
         if not isinstance(frequency, int) or isinstance(frequency, bool) or frequency < 1:
             raise ValueError(f"frequency must be a positive integer, got {frequency!r}.")
         periods = years_to_maturity * frequency
@@ -154,20 +167,30 @@ class FixedIncomeEngine:
             )
         coupon = (face_value * coupon_rate) / frequency
         period_yield = ytm / frequency
+        if 1.0 + period_yield <= 0.0:
+            raise ValueError(f"ytm={ytm} with frequency={frequency} gives 1 + ytm/frequency <= 0; no discount factor "
+                             "exists. The yield is an annual decimal (0.05 = 5%).")
 
         price = 0.0
         weighted_time = 0.0
         convexity_acc = 0.0
 
-        for t in range(1, n_periods + 1):
-            cf = coupon + (face_value if t == n_periods else 0.0)
-            df = (1.0 + period_yield) ** (-t)
-            pv_cf = cf * df
+        try:
+            for t in range(1, n_periods + 1):
+                cf = coupon + (face_value if t == n_periods else 0.0)
+                df = (1.0 + period_yield) ** (-t)
+                pv_cf = cf * df
 
-            price += pv_cf
-            time_years = t / frequency
-            weighted_time += time_years * pv_cf
-            convexity_acc += (t * (t + 1) * cf) / ((1.0 + period_yield) ** (t + 2))
+                price += pv_cf
+                time_years = t / frequency
+                weighted_time += time_years * pv_cf
+                convexity_acc += (t * (t + 1) * cf) / ((1.0 + period_yield) ** (t + 2))
+        except OverflowError:
+            price = math.inf
+        if not all(math.isfinite(x) for x in (price, weighted_time, convexity_acc)):
+            raise ValueError("Bond price, duration or convexity is not finite for these inputs; check their units.")
+        if price == 0.0:
+            raise ValueError("Bond price is zero for these inputs; duration and convexity are undefined.")
 
         mac_dur = weighted_time / price
         mod_dur = mac_dur / (1.0 + period_yield)
@@ -299,7 +322,7 @@ class FixedIncomeEngine:
           physical asset drift), and ``default_probability`` = N(-d2) = Q(V_T < D). These are
           not KMV/Moody's EDF-style real-world probabilities.
         * ``theoretical_credit_spread_bps`` = (-ln((V - E)/D)/T - r) * 1e4, continuously
-          compounded, floored at 0.
+          compounded, floored at 0. V - E is evaluated as V N(-d1) + D e^{-rT} N(d2).
 
         The system is reduced to one equation in sigma_V and solved by bracketed root finding:
         for each sigma_V the equity equation fixes V in (E, E + D e^{-rT}), and the volatility
@@ -314,12 +337,8 @@ class FixedIncomeEngine:
         r = risk_free_rate
         t = maturity_years
 
-        # Finite first: NaN and infinity pass the sign checks below (nan <= 0 is false).
-        inputs = {"equity_value": e, "equity_volatility": sig_e, "debt_face_value": d,
-                  "risk_free_rate": r, "maturity_years": t}
-        bad = [name for name, value in inputs.items() if not math.isfinite(value)]
-        if bad:
-            raise ValueError(f"Merton model inputs must be finite; got non-finite: {', '.join(bad)}")
+        _require_finite("Merton model", equity_value=e, equity_volatility=sig_e, debt_face_value=d,
+                        risk_free_rate=r, maturity_years=t)
         if e <= 0 or sig_e <= 0 or d <= 0 or t <= 0:
             raise ValueError(
                 "Merton model requires positive equity_value, equity_volatility, "
@@ -393,11 +412,11 @@ class FixedIncomeEngine:
         dd = float(d2)
         pd = float(norm.cdf(-dd))
 
-        # Theoretical credit spread: y_D - r = -(1/T) * ln( (V_A/D)*norm.cdf(-d1) + e^(-rT)*norm.cdf(d2) ) - r
-        # Debt value = V_A - Equity
-        debt_val = va_sol - e
-        implied_yield = -(1.0 / t) * math.log(debt_val / d) if debt_val > 0 else 0.0
-        spread_bps = max(0.0, (implied_yield - r) * 10000.0)
+        # Credit spread from the debt value V N(-d1) + D e^{-rT} N(d2), which equals V - E without
+        # subtracting two nearly equal numbers. With B = debt value / (D e^{-rT}), the spread is -ln(B) / T;
+        # in logs, because in deep distress B can be too small for a float.
+        log_b = float(np.logaddexp(math.log(va_sol) - math.log(pv_debt) + log_ndtr(-d1), log_ndtr(d2)))
+        spread_bps = max(0.0, -log_b / t * 10000.0)
 
         return MertonCreditResult(
             asset_value=va_sol,
