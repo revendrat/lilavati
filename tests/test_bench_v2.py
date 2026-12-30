@@ -130,6 +130,7 @@ def test_the_sandbox_computes_and_hides_the_environment(monkeypatch: pytest.Monk
     assert out["stdout"].strip() == "0.5 False", out["stderr"]
 
 
+@needs_sandbox
 def test_packages_outside_the_sandbox_look_absent() -> None:
     # z3 is always installed; NumPy skips an optional package only if its import says "not found"
     out = run_python("import numpy.f2py\ntry:\n    import z3\nexcept ModuleNotFoundError as e:\n    print(e)")
