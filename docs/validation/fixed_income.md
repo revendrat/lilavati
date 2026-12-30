@@ -27,6 +27,9 @@ units; durations in years; convexity annualised (years²); DV01 = D_mod · P · 
 | Field descriptions said "per 100 par" for price and DV01 | n/a | n/a | **fixed** (docs): values are in `face_value` units |
 | Off-cycle maturity (e.g. 5.2y semiannual is priced as 5.0y) | n/a | n/a | **fixed**: a maturity not a whole number of coupon periods (within 1e-9 periods) now raises `ValueError` (stubs/accrued interest not modelled); `tests/test_fixed_income.py` |
 | Maturity of half a period or less (`n_periods = 0`) | n/a | n/a | **fixed**: previously raised `ZeroDivisionError`; now a `ValueError` saying no whole coupon period is left (`tests/test_fixed_income.py`) |
+| NaN or infinite face value, coupon rate, yield or maturity | n/a | `ValueError` naming the input | **fixed** 2026-12-30: NaN returned a NaN price; an infinite yield raised `ZeroDivisionError` and an infinite maturity `OverflowError` (`tests/test_fixed_income.py`) |
+| 1 + y/f ≤ 0 | n/a | `ValueError` naming the yield | **fixed** 2026-12-30: a yield of −500% on a 5-year 5% semiannual bond returned a price of 0.75 and a negative DV01 |
+| Price of zero (e.g. zero face value), or a result too large for a float | n/a | `ValueError` | **fixed** 2026-12-30: raised `ZeroDivisionError` or `OverflowError` |
 | Invalid frequency (0, negative, non-integer, bool) | n/a | n/a | **fixed**: `frequency` must be a positive integer, else `ValueError` naming it (`tests/test_fixed_income.py`) |
 
 ## Day counts and compounding (`core/daycount.py`)
@@ -93,6 +96,7 @@ at 0.
 | Non-positive E, σE, D or T | n/a | `ValueError` | **fixed**: previously D=0 or T=0 raised `ZeroDivisionError`, and E=0 or σE=0 returned output that looked valid (e.g. E=0 gave PD=1.0, σV=1.8e-12) |
 | NaN or infinite input (each of the five) | n/a | `ValueError` naming the input | **fixed** 2026-12-30: r=∞ returned PD=0 as if computed; D=∞ or r=−∞ raised `ZeroDivisionError`; the others raised SciPy's message without naming the input (`tests/test_fixed_income.py`) |
 | D·e^{−rT} not a positive finite number (e.g. r=±200, T=5) | n/a | `ValueError` naming the rate and maturity | **fixed** 2026-12-30: overflow raised `OverflowError`; underflow to 0 returned PD=0, as if there were no debt |
+| Credit spread, 1,003 firms (E and D 0.1 to 10,000, σE 5% to 300%, r −1% to 12%, T 0.2 to 32y) | the Merton equations solved in 100-digit `decimal` arithmetic (`tests/reference/test_merton_spread_reference.py`) | 5.1e-9 bps absolute; 5.5e-10 relative (spreads above 1e-6 bps) | **fixed** 2026-12-30 (see below) |
 
 **Bug fixed: Merton solver returned non-solutions without warning.** The 2-D `scipy.optimize.root`
 (`hybr`) call ignored `sol.success`. For distressed or long-horizon inputs it stopped at points that
@@ -112,8 +116,13 @@ checks both residuals (relative 1e-8) and raises `ValueError` if either fails. I
 (examples, benchmark case, tests) give the same V, σV, d2, PD and spread to 6 decimal places
 before and after, so no quoted numbers changed.
 
+**Bug fixed (2026-12-30): the credit spread when default is almost certain.** The debt value was computed as
+V − E, two nearly equal numbers when equity is worth almost as much as the assets. On 20,000 random firms from the
+ranges above the spread was off by more than 1 bp on 81, and returned as 0 on 30 of them; every one had a default
+probability above 0.99999999. Example: E=263.63, σE=298%, D=2.36, r=7.07%, T=29.75y gave 0 where the model's spread
+is 10,763 bps. The engine now uses V·N(−d1) + D·e^{−rT}·N(d2), the same quantity without the subtraction, in
+logarithms. V, σV, d2 and PD are unchanged, and for σE up to 100% spreads moved by less than 1e-7 bps.
+
 **Open.** The spread uses the model's debt value V − E, which is consistent with the model but is not
-a market spread. When V − E rounds to zero or below, the spread is returned as 0 although default is almost
-certain: 30 of 20,000 random inputs (E and D 0.1 to 10,000, σE 5% to 300%, r −1% to 12%, T 0.2 to 32y), for
-example E=263.63, σE=298%, D=2.36, r=7.07%, T=29.75y, where the model's spread is 10,763 bps. Multiple roots were not found on the 1,728-case grid (200-point σV scan); this is
+a market spread. Multiple roots were not found on the 1,728-case grid (200-point σV scan); this is
 not a proof of uniqueness.

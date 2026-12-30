@@ -107,6 +107,10 @@ right and every claim being true. These rules come from real bugs found in this 
   a revenue of $478.8 billion.
 - **No silent clipping or fallbacks** that change the answer (e.g. clipping both numerator and
   denominator of a sinh ratio). Use numerically stable forms (`expm1`, `log1p`, exp-ratio forms).
+- **Do not subtract nearly equal numbers when an identity avoids it.** Merton's debt value as V − E rounded to 0 for
+  firms almost sure to default, and a guard turned that into a spread of 0 instead of 10,763 bps. V·N(−d1) +
+  D·e^{−rT}·N(d2) is the same quantity with no subtraction. A fallback for "should not happen" (`if x > 0 else
+  0.0`) hides such cases: fuzz until it is reached.
 - **Thresholds and ratios: compare with a tolerance.** A value exactly at a limit must pass:
   `2.1 / 0.7` is `3.0000000000000004`; `(3 - 2.7) / 3` is `0.09999999999999994`. Compare on the
   level (e.g. emissions ≤ baseline·(1 − target)) or with a small relative tolerance, and test the
@@ -647,3 +651,4 @@ Keep rules short and concrete. Remove rules that no longer apply. Add an entry b
 - 2026-12-30: FINOS Workspace example in the repo map; rules that a view and its tool share one function, and that
   contract-tested is not run; `check_tutorials.py` puts the repository root on the path.
 - 2026-12-30: finite-input rule extended to derived quantities (Merton's discounted debt).
+- 2026-12-30: cancellation rule (Merton credit spread, checked in 100-digit `decimal`).

@@ -148,3 +148,33 @@ def test_merton_refuses_a_discount_factor_out_of_range(rate: float) -> None:
 def test_merton_still_accepts_negative_zero_and_high_rates(rate: float) -> None:
     result = FixedIncomeEngine.solve_merton_model(**{**MERTON, "risk_free_rate": rate})
     assert 0.0 < result.default_probability < 1.0
+
+
+BOND = {"face_value": 100.0, "coupon_rate": 0.05, "ytm": 0.04, "years_to_maturity": 5.0}
+
+
+@pytest.mark.parametrize("name", list(BOND))
+@pytest.mark.parametrize("bad", [math.nan, math.inf, -math.inf])
+def test_bond_names_a_non_finite_input(name: str, bad: float) -> None:
+    """NaN in the face value, coupon or yield came back as a NaN price (fixed 2026-12-30)."""
+    with pytest.raises(ValueError, match=f"non-finite: {name}$"):
+        FixedIncomeEngine.analyze_bond(**{**BOND, name: bad})
+
+
+@pytest.mark.parametrize(("changes", "message"), [
+    ({"ytm": -2.0}, "ytm"),  # 1 + y/f = 0: a ZeroDivisionError
+    ({"ytm": -5.0}, "ytm"),  # 1 + y/f < 0: discount factors of alternating sign, a price that looks computed
+    ({"ytm": 1e200}, "finite"),  # an OverflowError
+    ({"face_value": 0.0}, "price is zero"),  # a ZeroDivisionError
+])
+def test_bond_refuses_inputs_without_a_price(changes: dict[str, float], message: str) -> None:
+    with pytest.raises(ValueError, match=message):
+        FixedIncomeEngine.analyze_bond(**{**BOND, **changes})
+
+
+def test_bond_still_accepts_negative_yields_and_short_positions() -> None:
+    long = FixedIncomeEngine.analyze_bond(**{**BOND, "ytm": -0.01})
+    short = FixedIncomeEngine.analyze_bond(**{**BOND, "ytm": -0.01, "face_value": -100.0})
+    by_hand = sum(2.5 * 0.995**-t for t in range(1, 11)) + 100.0 * 0.995**-10
+    assert long.clean_price == pytest.approx(by_hand, rel=1e-13)
+    assert short.clean_price == -long.clean_price and short.macaulay_duration == long.macaulay_duration
