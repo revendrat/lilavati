@@ -1,7 +1,7 @@
 # QRD 2027 full paper
 
 LaTeX source of the full paper submitted to QRD 2027 (Conference on Quant, Risk & Data, IIT Bombay,
-4–6 March 2027; full papers due 20 December 2026). It merges the two working papers in
+4–6 March 2027; full papers due 31 December 2026). It merges the two working papers in
 `docs/papers/` (the framework and the benchmark) into one paper.
 
 Build (needs TeX Live with XeLaTeX, fontspec, biblatex-apa and biber, and the Times New Roman font

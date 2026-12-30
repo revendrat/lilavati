@@ -394,6 +394,19 @@
       "detected": false
     }
   },
+  "wrong_scale_detected": {
+    "AAPL": false,
+    "JNJ": false,
+    "JPM": false,
+    "MSFT": false,
+    "WMT": false
+  },
+  "two_errors": {
+    "pairs": 8300,
+    "detected": 8215,
+    "missed_both_never_checked": 75,
+    "missed_errors_cancel": 10
+  },
   "overall": {
     "n": 300,
     "detected": 280,

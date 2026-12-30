@@ -13,13 +13,23 @@ Fixed before any v2 model run (2026-12-30):
   right): Haiku answers all 150 questions first. Larger models follow only if Haiku without tools leaves room to
   improve. Haiku's results are reported either way.
 
+Added after seeing the results (2026-12-31), and labelled so in the paper:
+
+- ``tracing``: is every number a tool arm submitted among the numbers its tools returned (within 1e-6
+  relative)? A question is flagged if a numeric field is missing, is not a number or matches none of them.
+  The tools' validation notes are left out. A match shows where a number came from, not that it is right.
+- ``list_price_usd``: the cost Claude Code reports per reply, at list price and with its prompt caching, so it
+  depends on the order of the runs.
+
     uv run python scripts/benchmark_v2_statistics.py [--check]
 """
 
 from __future__ import annotations
 
 import json
+import math
 import random
+import re
 import statistics
 import sys
 from collections import Counter, defaultdict
@@ -27,11 +37,15 @@ from pathlib import Path
 from typing import Any
 
 from lilavati.bench.llm_eval import classify_outcome
+from lilavati.bench.v2 import generate_cases_v2
 
 SRC = Path("results/v2")
 OUT = SRC / "statistics.json"
 PAIRS = (("mcp", "python"), ("mcp", "none"), ("python", "none"))
 N_BOOT, SEED = 5000, 0
+CASES_SEED, PER_TRACK = 2027, 30
+TRACE_TOL = 1e-6
+NUMBER = re.compile(r"-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?")
 Row = dict[str, Any]
 
 
@@ -69,6 +83,40 @@ def paired(rows: list[Row], a: str, b: str, metric: str = "score", drop_truncate
             "questions_better": sum(m > 1e-12 for m in means), "questions_worse": sum(m < -1e-12 for m in means)}
 
 
+def returned_numbers(output: Any) -> list[float]:
+    """Every number in a tool's output, printed text included."""
+    if isinstance(output, bool) or output is None:
+        return []
+    if isinstance(output, (int, float)):
+        return [float(output)]
+    if isinstance(output, str):
+        return [float(x) for x in NUMBER.findall(re.sub(r"(?<=\d),(?=\d{3})", "", output))]
+    if isinstance(output, dict):
+        return [n for k, v in output.items() if k != "validation" for n in returned_numbers(v)]
+    return [n for v in output for n in returned_numbers(v)]
+
+
+def untraced(row: Row, fields: list[str]) -> list[str]:
+    """The numeric fields whose submitted value no tool returned."""
+    pool = [n for call in row["tool_calls"] for n in returned_numbers(call.get("output"))]
+
+    def traced(value: Any) -> bool:
+        return isinstance(value, (int, float)) and not isinstance(value, bool) and any(
+            math.isclose(value, n, rel_tol=TRACE_TOL, abs_tol=1e-9) for n in pool)
+
+    return [f for f in fields if not traced((row["parsed"] or {}).get(f))]
+
+
+def tracing(rows: list[Row], fields: dict[str, list[str]]) -> Row:
+    ok = [r for r in rows if r["outcome"] != "error"]
+    bad = [(untraced(r, fields[r["case"]]), r["score"] < 1.0) for r in ok]
+    return {"questions": len(ok), "numeric_fields": sum(len(fields[r["case"]]) for r in ok),
+            "fields_not_traced": sum(len(u) for u, _ in bad),
+            "flagged_and_wrong": sum(bool(u) and w for u, w in bad),
+            "flagged_but_right": sum(bool(u) and not w for u, w in bad),
+            "wrong_but_not_flagged": sum(not u and w for u, w in bad)}
+
+
 def cell(rows: list[Row]) -> Row:
     ok = [r for r in rows if r["outcome"] != "error"]
     usage = [sum((t["usage"] or {}).get("total_tokens", 0) for t in r["turns"]) for r in ok]
@@ -77,6 +125,7 @@ def cell(rows: list[Row]) -> Row:
             "all_fields_right": round(statistics.mean(r["all_right"] for r in ok), 4) if ok else None,
             "outcomes": dict(sorted(Counter(r["outcome"] for r in ok).items())),
             "median_tokens": statistics.median(usage) if usage else None,
+            "list_price_usd": round(sum((t["usage"] or {}).get("list_price_usd") or 0 for r in ok for t in r["turns"]), 4),
             "items_with_reasoning": sum(any(t["reasoning"] or (t["usage"] or {}).get("thinking_tokens") for t in r["turns"]) for r in ok)}
 
 
@@ -104,7 +153,10 @@ def main() -> None:
     rows = load()
     if not rows:
         raise SystemExit("no v2 results yet: run scripts/run_benchmark_v2.py")
-    text = json.dumps(analyse(rows), indent=2) + "\n"
+    fields = {c.case_id: [k for k, v in c.expected_values.items() if not isinstance(v, bool)]
+              for c in generate_cases_v2(CASES_SEED, PER_TRACK)}
+    traced = {a: tracing([r for r in rows if r["arm"] == a], fields) for a in ("python", "mcp")}
+    text = json.dumps({**analyse(rows), "tracing": traced}, indent=2) + "\n"
     if "--check" in sys.argv[1:]:
         if not OUT.exists() or OUT.read_text() != text:
             raise SystemExit(f"stale: {OUT}")

@@ -206,6 +206,25 @@ def test_statistics_recover_a_planted_difference() -> None:
     assert stats.analyse(rows)["comparisons"]["mcp - python"]["pooled"]["pairs"] == 299
 
 
+def test_tracing_flags_what_no_tool_returned() -> None:
+    stats = _script("benchmark_v2_statistics")
+    out = {"stdout": "price=np.float64(1,234.5678) z = -1.5e-3", "stderr": "", "exit_code": 0}
+    row = {"case": "q", "outcome": "answered", "tool_calls": [{"output": out}]}
+    fields = {"q": ["a", "b"]}
+
+    def result(a: Any, b: Any, score: float) -> dict[str, int]:
+        found = stats.tracing([{**row, "parsed": {"a": a, "b": b}, "score": score}], fields)
+        return {k: v for k, v in found.items() if v and k not in ("questions", "numeric_fields")}
+
+    assert result(1234.5678, -0.0015, 1.0) == {}
+    assert result("PLACEHOLDER", -0.0015, 0.5) == {"fields_not_traced": 1, "flagged_and_wrong": 1}
+    assert result(1243.5678, -0.0015, 0.5) == {"fields_not_traced": 1, "flagged_and_wrong": 1}  # digits swapped
+    assert result(1234.5678, None, 0.5) == {"fields_not_traced": 1, "flagged_and_wrong": 1}
+    assert result(1234.5678, 0.0015, 1.0) == {"fields_not_traced": 1, "flagged_but_right": 1}  # sign lost
+    assert result(-0.0015, 1234.5678, 0.0) == {"wrong_but_not_flagged": 1}  # swapped fields pass: origin, not truth
+    assert stats.returned_numbers({"price": 2.0, "validation": {"open_items": "five of 7"}}) == [2.0]
+
+
 CLAUDE_SPEC = ModelSpec(provider=ModelProvider.ANTHROPIC, model_name="claude-opus-5-6", temperature=None,
                         max_retries=0, extra_body={"output_config": {"effort": "medium"}})
 

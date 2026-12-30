@@ -21,6 +21,10 @@ unequal digits swapped), ``digit`` (one digit changed), ``sign`` (sign flipped),
 read as millions, x1000). Two further checks bound the method: clean figures (false alarms), and every
 figure taken from the prior-year column at once (a consistent misreading).
 
+``two_errors`` takes every pair of the single errors above that sit in different figures of one filing. An
+undetected pair is either in two figures no identity uses, or its two errors cancel exactly. ``wrong_scale_detected``
+multiplies every figure of a filing by 1,000: the identities have no constant term, so they still hold.
+
     uv run python scripts/run_fault_injection.py            # writes results/fault_injection/
     uv run python scripts/run_fault_injection.py --check    # fails if the stored summary is stale
 """
@@ -28,6 +32,7 @@ figure taken from the prior-year column at once (a consistent misreading).
 from __future__ import annotations
 
 import argparse
+import itertools
 import json
 import random
 import re
@@ -108,6 +113,29 @@ def coverage_map(figures: Iterable[str], identities: dict[str, dict[str, float]]
     return {f: sorted(g for g, d in used.items() if proportional(used[f], d)) if f in used else [] for f in col}
 
 
+def breaks(identities: dict[str, dict[str, float]], figures: dict[str, float]) -> bool:
+    """Does any identity fail by more than half a unit (the figures are whole millions)?"""
+    return any(abs(sum(Fraction(str(c)) * Fraction(str(figures.get(f, 0))) for f, c in row.items())) > Fraction(1, 2)
+               for row in identities.values())
+
+
+def two_errors(rows: list[dict[str, Any]], truths: dict[str, dict[str, float]]) -> dict[str, int]:
+    out = {"pairs": 0, "detected": 0, "missed_both_never_checked": 0, "missed_errors_cancel": 0}
+    for ticker, truth in truths.items():
+        ids = applicable_identities(truth)
+        for a, b in itertools.combinations([r for r in rows if r["ticker"] == ticker], 2):
+            if a["figure"] == b["figure"]:
+                continue
+            out["pairs"] += 1
+            if breaks(ids, {**truth, a["figure"]: a["injected"], b["figure"]: b["injected"]}):
+                out["detected"] += 1
+            elif a["constrained"] or b["constrained"]:
+                out["missed_errors_cancel"] += 1
+            else:
+                out["missed_both_never_checked"] += 1
+    return out
+
+
 def run() -> tuple[list[dict[str, Any]], dict[str, Any]]:
     rng = random.Random(SEED)
     rows: list[dict[str, Any]] = []
@@ -133,11 +161,14 @@ def run() -> tuple[list[dict[str, Any]], dict[str, Any]]:
                              "named": [fig] in cands, "map_agrees": sorted(cands) == [[g] for g in blamed[fig]], "n_candidates": len(cands),
                              "pinpointed": cands == [[fig]] and implied is not None
                              and abs(implied[fig] - value) <= 0.5})
+    truths = {t: d["truth"] for t, d in load().items()}
+    scaled = {t: not diagnose_identities({k: v * 1000 for k, v in x.items()}).consistent for t, x in truths.items()}
     sizes = [len(b) for m in maps.values() for b in m.values()]
     predicted = {"figures": len(sizes), "never_checked": sizes.count(0), "located": sizes.count(1),
                  "checked_not_located": sum(n > 1 for n in sizes),
                  "cases_agreeing": sum(r["map_agrees"] for r in rows), "cases": len(rows), "blamed": maps}
     return rows, {"seed": SEED, "coverage_map": predicted, "clean_filings_passed": clean, "whole_prior_year_column": column,
+                  "wrong_scale_detected": scaled, "two_errors": two_errors(rows, truths),
                   "overall": tally(rows), "constrained_only": tally([r for r in rows if r["constrained"]]),
                   "by_type": group(rows, "type"), "by_figure": group(rows, "figure"),
                   "by_ticker": group(rows, "ticker")}

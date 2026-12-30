@@ -10,6 +10,7 @@
           "answered": 150
         },
         "median_tokens": 17160.5,
+        "list_price_usd": 0.1416,
         "items_with_reasoning": 119
       },
       "none": {
@@ -21,6 +22,7 @@
           "answered": 150
         },
         "median_tokens": 2226.0,
+        "list_price_usd": 0.1697,
         "items_with_reasoning": 150
       },
       "python": {
@@ -32,6 +34,7 @@
           "answered": 150
         },
         "median_tokens": 7350.5,
+        "list_price_usd": 0.1148,
         "items_with_reasoning": 70
       }
     }
@@ -47,6 +50,7 @@
           "answered": 30
         },
         "median_tokens": 17031.0,
+        "list_price_usd": 0.0285,
         "items_with_reasoning": 29
       },
       "none": {
@@ -58,6 +62,7 @@
           "answered": 30
         },
         "median_tokens": 1246.5,
+        "list_price_usd": 0.0091,
         "items_with_reasoning": 30
       },
       "python": {
@@ -69,6 +74,7 @@
           "answered": 30
         },
         "median_tokens": 7281.0,
+        "list_price_usd": 0.0211,
         "items_with_reasoning": 16
       }
     },
@@ -82,6 +88,7 @@
           "answered": 30
         },
         "median_tokens": 15056.5,
+        "list_price_usd": 0.0175,
         "items_with_reasoning": 0
       },
       "none": {
@@ -93,6 +100,7 @@
           "answered": 30
         },
         "median_tokens": 4075.5,
+        "list_price_usd": 0.059,
         "items_with_reasoning": 30
       },
       "python": {
@@ -104,6 +112,7 @@
           "answered": 30
         },
         "median_tokens": 6334.5,
+        "list_price_usd": 0.019,
         "items_with_reasoning": 3
       }
     },
@@ -117,6 +126,7 @@
           "answered": 30
         },
         "median_tokens": 16968.5,
+        "list_price_usd": 0.0299,
         "items_with_reasoning": 30
       },
       "none": {
@@ -128,6 +138,7 @@
           "answered": 30
         },
         "median_tokens": 4494.0,
+        "list_price_usd": 0.0609,
         "items_with_reasoning": 30
       },
       "python": {
@@ -139,6 +150,7 @@
           "answered": 30
         },
         "median_tokens": 7243.5,
+        "list_price_usd": 0.0237,
         "items_with_reasoning": 5
       }
     },
@@ -152,6 +164,7 @@
           "answered": 30
         },
         "median_tokens": 17413.5,
+        "list_price_usd": 0.0316,
         "items_with_reasoning": 30
       },
       "none": {
@@ -163,6 +176,7 @@
           "answered": 30
         },
         "median_tokens": 1794.5,
+        "list_price_usd": 0.0173,
         "items_with_reasoning": 30
       },
       "python": {
@@ -174,6 +188,7 @@
           "answered": 30
         },
         "median_tokens": 7585.5,
+        "list_price_usd": 0.0209,
         "items_with_reasoning": 16
       }
     },
@@ -187,6 +202,7 @@
           "answered": 30
         },
         "median_tokens": 18063.5,
+        "list_price_usd": 0.0341,
         "items_with_reasoning": 30
       },
       "none": {
@@ -198,6 +214,7 @@
           "answered": 30
         },
         "median_tokens": 2216.0,
+        "list_price_usd": 0.0234,
         "items_with_reasoning": 30
       },
       "python": {
@@ -209,6 +226,7 @@
           "answered": 30
         },
         "median_tokens": 8714.5,
+        "list_price_usd": 0.0301,
         "items_with_reasoning": 30
       }
     }
@@ -537,6 +555,24 @@
       "leaving_out": {
         "claude-haiku-5-5": null
       }
+    }
+  },
+  "tracing": {
+    "python": {
+      "questions": 150,
+      "numeric_fields": 410,
+      "fields_not_traced": 3,
+      "flagged_and_wrong": 3,
+      "flagged_but_right": 0,
+      "wrong_but_not_flagged": 0
+    },
+    "mcp": {
+      "questions": 150,
+      "numeric_fields": 410,
+      "fields_not_traced": 0,
+      "flagged_and_wrong": 0,
+      "flagged_but_right": 0,
+      "wrong_but_not_flagged": 0
     }
   }
 }

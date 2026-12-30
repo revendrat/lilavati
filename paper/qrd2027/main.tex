@@ -572,14 +572,15 @@ identity uses the figure.
 $\delta b_i + c\,b_j = 0$, that is, if $b_j$ is proportional to $b_i$. The figures with columns proportional to $b_i$ are therefore the
 suspects that the diagnosis must name, and the error is located only if there are no others.
 \item \emph{Blind spot.} A set of errors $d$ is undetected if and only if $Bd = 0$. If $x'$ holds last year's figures, which
-satisfy the same identities, then $B(x'-x) = 0$: reading the wrong column throughout is never detected.
+satisfy the same identities, then $B(x'-x) = 0$: reading the wrong column throughout is never detected. Nor is
+reading every figure in the wrong units, because $B(cx) = c\,Bx = 0$ for any factor $c$.
 \end{enumerate}
 We call the resulting division of the figures (never checked; checked but not located; located) the
 \emph{coverage map} of the checks. It needs no model, no data and no experiment, so it can be stated before an
 agent is deployed. It also says how to improve a set of checks. A new identity helps to locate errors only if it breaks a
 proportionality, as the printed line ``total liabilities and equity'' does by separating total assets from
-liabilities and equity. No number of further identities within the same year removes the blind spot; that takes
-a check against something outside the statements, such as the period in a citation.
+liabilities and equity. No number of further identities of this kind within the same year removes the blind spot; that takes
+a check against something outside the statements, such as the period or the unit in a citation.
 
 \subsection{Covenant questions over sets of inputs}
 
@@ -738,8 +739,10 @@ whether it is the only one, with the true value implied (singled out). Before lo
 coverage map of \cref{sec:coverage} from the coefficients of the identities that apply to the filing, and we compare the figures it predicts
 with those the diagnosis names. The map is a mathematical consequence of the identities, so this is a test of the solver's implementation and of the
 conditions the map assumes, not of a statistical hypothesis; what the filings add is how the figures divide. We derived the
-map after first running the injections. Two further cases per filing bound the
-method: the unchanged figures, which should pass, and every figure read from the prior-year column at once.
+map after first running the injections. Three further cases per filing bound the
+method: the unchanged figures, which should pass; every figure read from the prior-year column at once; and every figure
+multiplied by 1,000. We also combine the single errors into every pair that changes two different figures of the same
+filing, 8,300 pairs in all, and record only whether an identity fails.
 
 \subsection{Real-filing studies}
 
@@ -770,8 +773,17 @@ three are the most instructive replies in the run. In each, the Python code prin
 carbon intensity, but the model had already submitted the word ``PLACEHOLDER'' in its place and, having been told to submit once, did not
 correct it. Our answer form accepted text where a number was required, so the fault is partly ours. The arithmetic was right and the hand-off
 failed. Validated finance tools thus add no measurable accuracy here over code the model writes itself, and they used more than twice as many
-tokens. The case for them must rest on what a score does not show: a result that states how its engine was validated,
+tokens. The difference in cost is smaller: at list price, with the program's own caching of repeated input, the 150 questions cost
+US\$0.142 with the finance tools, US\$0.115 with Python and US\$0.170 without tools. The case for them must rest on what a score does not show: a result that states how its engine was validated,
 and checks whose coverage is known.
+
+A simple check finds the three failures. For every numeric answer we ask whether a tool returned that number in the same
+conversation, to within a relative $10^{-6}$; this is tool grounding (\cref{sec:design}) used as a gate. With the finance tools all 410
+numeric answers can be traced to a tool, and with Python 407 of 410. The three that cannot are the three placeholders, so
+the check flags every wrong reply and no right one among the 300 replies of the two tool arms. We chose this test after seeing the results,
+and three failures of one kind are thin evidence: a rule that rejects text in a numeric field would have caught them too.
+Tracing also flags a number that was miscopied. It does not flag a wrong number that a tool did return, because it shows where a
+number came from and not that it is right.
 
 \begin{table}[t]
 \centering
@@ -1131,10 +1143,16 @@ the figures that a second identity separates from the rest. On average the diagn
 5.8 for a cash-flow figure. A re-read guided by the diagnosis therefore narrows about 12 figures to
 four; it rarely names one.
 
+Two errors at once are nearly always detected as well. Of the 8,300 pairs, an identity fails in 8,215, or 99 per cent. In 75 of
+the 85 pairs that are missed, neither figure is covered by any identity, as the map says. In the other 10 the two errors
+cancel exactly ($Bd = 0$), which depends on the sizes of the errors and not only on which figures are wrong. The pairs reuse the 300 single errors, so
+they are not independent cases, and we did not measure whether the diagnosis names both figures.
+
 The blind spot is there too. When every figure comes from the prior-year column, the identities
-hold, because last year's statements also balance. The checks detect none of the five cases. An exact
+hold, because last year's statements also balance. They also hold when every figure is multiplied by 1,000, as when thousands are taken for
+millions throughout, although the same mistake in a single covered figure is always detected. The checks detect none of these ten cases. An exact
 identity tests whether figures agree with each other, not whether they answer the question asked; the
-period must be checked against the source, which is the role of the citation.
+period and the unit must be checked against the source, which is the role of the citation.
 
 \begin{table}[t]
 \centering
@@ -1155,12 +1173,14 @@ All single errors & 300 & 280 & 280 & 40 & 4.0 \\
 \addlinespace
 No error (five filings) & 5 & 0 & & & \\
 All figures from the prior-year column & 5 & 0 & & & \\
+All figures multiplied by 1,000 & 5 & 0 & & & \\
+Two errors in different figures & 8,300 & 8,215 & & & \\
 \bottomrule
 \end{tabular}
 \begin{tablenotes}\footnotesize
 \item \textit{Notes:} Each figure is changed in five ways (\cref{sec:injectiondesign}); each way gives the same
 counts (56 of 60 detected, 8 singled out). ``Named'': the changed figure is among the smallest
-explanations. The coverage map predicts every count in the table. ``Singled out'': it is the only one and the implied value is the true value. ``Mean candidates''
+explanations. The coverage map predicts every count in the table except the last row, where 10 pairs of errors cancel. ``Singled out'': it is the only one and the implied value is the true value. ``Mean candidates''
 is over detected cases. The filings are the latest 10-Ks of Apple, Microsoft, Walmart, Johnson \& Johnson and
 JPMorgan Chase. Source: \code{results/fault\_injection/summary.json}.
 \end{tablenotes}
@@ -1216,13 +1236,14 @@ on a gross margin whose inputs had been read correctly, so the principle of keep
 sound code satisfies it. In the pilot, part of what looked like poor arithmetic was an output limit that the evaluator set.
 
 Second, tools do not remove risk; they relocate it to the interface. In the pilot two models lost a whole track to
-the protocol, and in the main benchmark every point lost with Python was a right number wrongly submitted. A tool layer must therefore be
+the protocol, and in the main benchmark every point lost with Python was a right number wrongly submitted, which tracing each
+answer to a tool's output would have flagged. A tool layer must therefore be
 judged on its interface as well as its engines: whether it states units and conventions, whether it
 rejects malformed calls with useful messages, and whether it bounds and reports loops. Grounding, which
 costs nothing to compute, located the one interface error that produced a wrong number.
 
 Third, and most important, what remains can be mapped. Once arithmetic is delegated, the errors left are a label that admits
-two readings, a figure that no identity constrains and a consistent reading of the wrong year. Exact checks cannot
+two readings, a figure that no identity constrains and a consistent reading of the wrong year or in the wrong units. Exact checks cannot
 catch these, however many times they are run. But which errors they cannot catch follows from the checks themselves and is known in advance.
 This is the practical meaning of checkability: not that every figure is right, but that every figure is declared located,
 checked or unchecked before anyone relies on it.
@@ -1287,7 +1308,7 @@ This paper asked what exact checks can and cannot catch in the work of a financi
 known before the agent runs. The coefficients of the accounting identities determine which figures are never checked, which
 are checked but cannot be told apart, and which can be located. On five real 10-Ks the numbers are 4, 48 and 8 of 60, and
 the map predicted the outcome of all 300 errors we injected. It also shows that identities within one year never detect
-a consistent reading of the wrong year.
+a consistent reading of the wrong year or in the wrong units.
 
 The question matters most once code does the arithmetic. On 150 questions, a small current model was
 fully right on 92 per cent without tools, 98 per cent with a Python interpreter and 100 per cent with our finance tools; the Python interpreter served about as well as the validated tools. In a smaller pilot with four other models tools
@@ -1311,7 +1332,7 @@ listed in \cref{app:repro}.
 Generative AI was used in both the research and the writing. The software, its tests and the analysis
 scripts were written with an AI coding assistant (Claude Code, Anthropic) under the authors' direction,
 and the same assistant drafted and revised this text. It also reviewed the draft critically, and it proposed and
-programmed the sensitivity checks, the injected-error experiment, the coverage map and the main benchmark that followed from that review. The model
+programmed the sensitivity checks, the injected-error experiment, the coverage map, the tracing check and the main benchmark that followed from that review. The model
 tested in the main benchmark, Claude Haiku 5.5, comes from the same company as the assistant. No number in the paper was produced by an AI model
 in text: each is computed by a script in the repository from stored model replies or from the engines.
 References were checked against primary sources, with exceptions: \textcite{beneish1999} was not available to us,
@@ -1390,7 +1411,7 @@ Every results table is regenerated from stored replies without network access. T
 every result file; \code{analyse\_results.py} gives the per-model figures of \cref{tab:notools,tab:paired};
 \code{paper\_statistics.py} gives the pooled, per-track, loss and filing statistics
 (\cref{tab:losses,tab:tracks-results,tab:filings}); \code{paper\_sensitivity.py} gives \cref{tab:sensitivity}; \code{run\_fault\_injection.py} gives
-\cref{tab:injection} and the coverage map; \code{benchmark\_v2\_statistics.py} gives \cref{tab:v2}; \code{trivial\_baseline.py} scores the content-free
+\cref{tab:injection} and the coverage map; \code{benchmark\_v2\_statistics.py} gives \cref{tab:v2}, the tracing check and the costs; \code{trivial\_baseline.py} scores the content-free
 answerer; the extraction reports give the first run's faults (\code{x1}) and Panels B and C of
 \cref{tab:filings} (\code{x2}); \code{review\_replies.py} reviews every stored reply on the accounting and
 bond tracks (\cref{sec:errors}); and the reference tests check
