@@ -1,0 +1,578 @@
+{
+  "seed": 2027,
+  "coverage_map": {
+    "figures": 60,
+    "never_checked": 4,
+    "located": 8,
+    "checked_not_located": 48,
+    "cases_agreeing": 300,
+    "cases": 300,
+    "blamed": {
+      "AAPL": {
+        "revenue": [
+          "cost_of_revenue",
+          "gross_profit",
+          "revenue"
+        ],
+        "cost_of_revenue": [
+          "cost_of_revenue",
+          "gross_profit",
+          "revenue"
+        ],
+        "gross_profit": [
+          "cost_of_revenue",
+          "gross_profit",
+          "revenue"
+        ],
+        "total_assets": [
+          "total_assets"
+        ],
+        "total_liabilities": [
+          "total_equity",
+          "total_liabilities"
+        ],
+        "liabilities_and_equity": [
+          "liabilities_and_equity"
+        ],
+        "operating_cash_flow": [
+          "cash_closing",
+          "cash_opening",
+          "financing_cash_flow",
+          "investing_cash_flow",
+          "operating_cash_flow"
+        ],
+        "investing_cash_flow": [
+          "cash_closing",
+          "cash_opening",
+          "financing_cash_flow",
+          "investing_cash_flow",
+          "operating_cash_flow"
+        ],
+        "financing_cash_flow": [
+          "cash_closing",
+          "cash_opening",
+          "financing_cash_flow",
+          "investing_cash_flow",
+          "operating_cash_flow"
+        ],
+        "total_equity": [
+          "total_equity",
+          "total_liabilities"
+        ],
+        "cash_closing": [
+          "cash_closing",
+          "cash_opening",
+          "financing_cash_flow",
+          "investing_cash_flow",
+          "operating_cash_flow"
+        ],
+        "cash_opening": [
+          "cash_closing",
+          "cash_opening",
+          "financing_cash_flow",
+          "investing_cash_flow",
+          "operating_cash_flow"
+        ]
+      },
+      "JNJ": {
+        "revenue": [
+          "cost_of_revenue",
+          "gross_profit",
+          "revenue"
+        ],
+        "cost_of_revenue": [
+          "cost_of_revenue",
+          "gross_profit",
+          "revenue"
+        ],
+        "gross_profit": [
+          "cost_of_revenue",
+          "gross_profit",
+          "revenue"
+        ],
+        "total_assets": [
+          "total_assets"
+        ],
+        "total_liabilities": [
+          "total_equity",
+          "total_liabilities"
+        ],
+        "liabilities_and_equity": [
+          "liabilities_and_equity"
+        ],
+        "operating_cash_flow": [
+          "cash_closing",
+          "cash_opening",
+          "financing_cash_flow",
+          "fx_effect_on_cash",
+          "investing_cash_flow",
+          "operating_cash_flow"
+        ],
+        "investing_cash_flow": [
+          "cash_closing",
+          "cash_opening",
+          "financing_cash_flow",
+          "fx_effect_on_cash",
+          "investing_cash_flow",
+          "operating_cash_flow"
+        ],
+        "financing_cash_flow": [
+          "cash_closing",
+          "cash_opening",
+          "financing_cash_flow",
+          "fx_effect_on_cash",
+          "investing_cash_flow",
+          "operating_cash_flow"
+        ],
+        "fx_effect_on_cash": [
+          "cash_closing",
+          "cash_opening",
+          "financing_cash_flow",
+          "fx_effect_on_cash",
+          "investing_cash_flow",
+          "operating_cash_flow"
+        ],
+        "total_equity": [
+          "total_equity",
+          "total_liabilities"
+        ],
+        "cash_closing": [
+          "cash_closing",
+          "cash_opening",
+          "financing_cash_flow",
+          "fx_effect_on_cash",
+          "investing_cash_flow",
+          "operating_cash_flow"
+        ],
+        "cash_opening": [
+          "cash_closing",
+          "cash_opening",
+          "financing_cash_flow",
+          "fx_effect_on_cash",
+          "investing_cash_flow",
+          "operating_cash_flow"
+        ]
+      },
+      "JPM": {
+        "revenue": [],
+        "total_assets": [
+          "total_assets"
+        ],
+        "total_liabilities": [
+          "total_equity",
+          "total_liabilities"
+        ],
+        "liabilities_and_equity": [
+          "liabilities_and_equity"
+        ],
+        "operating_cash_flow": [
+          "cash_closing",
+          "cash_opening",
+          "financing_cash_flow",
+          "fx_effect_on_cash",
+          "investing_cash_flow",
+          "operating_cash_flow"
+        ],
+        "investing_cash_flow": [
+          "cash_closing",
+          "cash_opening",
+          "financing_cash_flow",
+          "fx_effect_on_cash",
+          "investing_cash_flow",
+          "operating_cash_flow"
+        ],
+        "financing_cash_flow": [
+          "cash_closing",
+          "cash_opening",
+          "financing_cash_flow",
+          "fx_effect_on_cash",
+          "investing_cash_flow",
+          "operating_cash_flow"
+        ],
+        "fx_effect_on_cash": [
+          "cash_closing",
+          "cash_opening",
+          "financing_cash_flow",
+          "fx_effect_on_cash",
+          "investing_cash_flow",
+          "operating_cash_flow"
+        ],
+        "total_equity": [
+          "total_equity",
+          "total_liabilities"
+        ],
+        "cash_closing": [
+          "cash_closing",
+          "cash_opening",
+          "financing_cash_flow",
+          "fx_effect_on_cash",
+          "investing_cash_flow",
+          "operating_cash_flow"
+        ],
+        "cash_opening": [
+          "cash_closing",
+          "cash_opening",
+          "financing_cash_flow",
+          "fx_effect_on_cash",
+          "investing_cash_flow",
+          "operating_cash_flow"
+        ]
+      },
+      "MSFT": {
+        "revenue": [
+          "cost_of_revenue",
+          "gross_profit",
+          "revenue"
+        ],
+        "cost_of_revenue": [
+          "cost_of_revenue",
+          "gross_profit",
+          "revenue"
+        ],
+        "gross_profit": [
+          "cost_of_revenue",
+          "gross_profit",
+          "revenue"
+        ],
+        "total_assets": [
+          "total_assets"
+        ],
+        "total_liabilities": [
+          "total_equity",
+          "total_liabilities"
+        ],
+        "liabilities_and_equity": [
+          "liabilities_and_equity"
+        ],
+        "operating_cash_flow": [
+          "cash_closing",
+          "cash_opening",
+          "financing_cash_flow",
+          "fx_effect_on_cash",
+          "investing_cash_flow",
+          "operating_cash_flow"
+        ],
+        "investing_cash_flow": [
+          "cash_closing",
+          "cash_opening",
+          "financing_cash_flow",
+          "fx_effect_on_cash",
+          "investing_cash_flow",
+          "operating_cash_flow"
+        ],
+        "financing_cash_flow": [
+          "cash_closing",
+          "cash_opening",
+          "financing_cash_flow",
+          "fx_effect_on_cash",
+          "investing_cash_flow",
+          "operating_cash_flow"
+        ],
+        "fx_effect_on_cash": [
+          "cash_closing",
+          "cash_opening",
+          "financing_cash_flow",
+          "fx_effect_on_cash",
+          "investing_cash_flow",
+          "operating_cash_flow"
+        ],
+        "total_equity": [
+          "total_equity",
+          "total_liabilities"
+        ],
+        "cash_closing": [
+          "cash_closing",
+          "cash_opening",
+          "financing_cash_flow",
+          "fx_effect_on_cash",
+          "investing_cash_flow",
+          "operating_cash_flow"
+        ],
+        "cash_opening": [
+          "cash_closing",
+          "cash_opening",
+          "financing_cash_flow",
+          "fx_effect_on_cash",
+          "investing_cash_flow",
+          "operating_cash_flow"
+        ]
+      },
+      "WMT": {
+        "revenue": [],
+        "cost_of_revenue": [],
+        "total_assets": [
+          "liabilities_and_equity",
+          "total_assets"
+        ],
+        "liabilities_and_equity": [
+          "liabilities_and_equity",
+          "total_assets"
+        ],
+        "operating_cash_flow": [
+          "cash_closing",
+          "cash_opening",
+          "financing_cash_flow",
+          "fx_effect_on_cash",
+          "investing_cash_flow",
+          "operating_cash_flow"
+        ],
+        "investing_cash_flow": [
+          "cash_closing",
+          "cash_opening",
+          "financing_cash_flow",
+          "fx_effect_on_cash",
+          "investing_cash_flow",
+          "operating_cash_flow"
+        ],
+        "financing_cash_flow": [
+          "cash_closing",
+          "cash_opening",
+          "financing_cash_flow",
+          "fx_effect_on_cash",
+          "investing_cash_flow",
+          "operating_cash_flow"
+        ],
+        "fx_effect_on_cash": [
+          "cash_closing",
+          "cash_opening",
+          "financing_cash_flow",
+          "fx_effect_on_cash",
+          "investing_cash_flow",
+          "operating_cash_flow"
+        ],
+        "total_equity": [],
+        "cash_closing": [
+          "cash_closing",
+          "cash_opening",
+          "financing_cash_flow",
+          "fx_effect_on_cash",
+          "investing_cash_flow",
+          "operating_cash_flow"
+        ],
+        "cash_opening": [
+          "cash_closing",
+          "cash_opening",
+          "financing_cash_flow",
+          "fx_effect_on_cash",
+          "investing_cash_flow",
+          "operating_cash_flow"
+        ]
+      }
+    }
+  },
+  "clean_filings_passed": {
+    "AAPL": true,
+    "JNJ": true,
+    "JPM": true,
+    "MSFT": true,
+    "WMT": true
+  },
+  "whole_prior_year_column": {
+    "AAPL": {
+      "figures": 12,
+      "identities": 4,
+      "detected": false
+    },
+    "JNJ": {
+      "figures": 13,
+      "identities": 4,
+      "detected": false
+    },
+    "JPM": {
+      "figures": 11,
+      "identities": 3,
+      "detected": false
+    },
+    "MSFT": {
+      "figures": 13,
+      "identities": 4,
+      "detected": false
+    },
+    "WMT": {
+      "figures": 11,
+      "identities": 2,
+      "detected": false
+    }
+  },
+  "overall": {
+    "n": 300,
+    "detected": 280,
+    "named": 280,
+    "pinpointed": 40,
+    "mean_candidates_when_detected": 4.0
+  },
+  "constrained_only": {
+    "n": 280,
+    "detected": 280,
+    "named": 280,
+    "pinpointed": 40,
+    "mean_candidates_when_detected": 4.0
+  },
+  "by_type": {
+    "prior_year": {
+      "n": 60,
+      "detected": 56,
+      "named": 56,
+      "pinpointed": 8,
+      "mean_candidates_when_detected": 4.0
+    },
+    "transpose": {
+      "n": 60,
+      "detected": 56,
+      "named": 56,
+      "pinpointed": 8,
+      "mean_candidates_when_detected": 4.0
+    },
+    "digit": {
+      "n": 60,
+      "detected": 56,
+      "named": 56,
+      "pinpointed": 8,
+      "mean_candidates_when_detected": 4.0
+    },
+    "sign": {
+      "n": 60,
+      "detected": 56,
+      "named": 56,
+      "pinpointed": 8,
+      "mean_candidates_when_detected": 4.0
+    },
+    "scale": {
+      "n": 60,
+      "detected": 56,
+      "named": 56,
+      "pinpointed": 8,
+      "mean_candidates_when_detected": 4.0
+    }
+  },
+  "by_figure": {
+    "revenue": {
+      "n": 25,
+      "detected": 15,
+      "named": 15,
+      "pinpointed": 0,
+      "mean_candidates_when_detected": 3.0
+    },
+    "cost_of_revenue": {
+      "n": 20,
+      "detected": 15,
+      "named": 15,
+      "pinpointed": 0,
+      "mean_candidates_when_detected": 3.0
+    },
+    "gross_profit": {
+      "n": 15,
+      "detected": 15,
+      "named": 15,
+      "pinpointed": 0,
+      "mean_candidates_when_detected": 3.0
+    },
+    "total_assets": {
+      "n": 25,
+      "detected": 25,
+      "named": 25,
+      "pinpointed": 20,
+      "mean_candidates_when_detected": 1.2
+    },
+    "total_liabilities": {
+      "n": 20,
+      "detected": 20,
+      "named": 20,
+      "pinpointed": 0,
+      "mean_candidates_when_detected": 2.0
+    },
+    "liabilities_and_equity": {
+      "n": 25,
+      "detected": 25,
+      "named": 25,
+      "pinpointed": 20,
+      "mean_candidates_when_detected": 1.2
+    },
+    "operating_cash_flow": {
+      "n": 25,
+      "detected": 25,
+      "named": 25,
+      "pinpointed": 0,
+      "mean_candidates_when_detected": 5.8
+    },
+    "investing_cash_flow": {
+      "n": 25,
+      "detected": 25,
+      "named": 25,
+      "pinpointed": 0,
+      "mean_candidates_when_detected": 5.8
+    },
+    "financing_cash_flow": {
+      "n": 25,
+      "detected": 25,
+      "named": 25,
+      "pinpointed": 0,
+      "mean_candidates_when_detected": 5.8
+    },
+    "total_equity": {
+      "n": 25,
+      "detected": 20,
+      "named": 20,
+      "pinpointed": 0,
+      "mean_candidates_when_detected": 2.0
+    },
+    "cash_closing": {
+      "n": 25,
+      "detected": 25,
+      "named": 25,
+      "pinpointed": 0,
+      "mean_candidates_when_detected": 5.8
+    },
+    "cash_opening": {
+      "n": 25,
+      "detected": 25,
+      "named": 25,
+      "pinpointed": 0,
+      "mean_candidates_when_detected": 5.8
+    },
+    "fx_effect_on_cash": {
+      "n": 20,
+      "detected": 20,
+      "named": 20,
+      "pinpointed": 0,
+      "mean_candidates_when_detected": 6.0
+    }
+  },
+  "by_ticker": {
+    "AAPL": {
+      "n": 60,
+      "detected": 60,
+      "named": 60,
+      "pinpointed": 10,
+      "mean_candidates_when_detected": 3.33
+    },
+    "JNJ": {
+      "n": 65,
+      "detected": 65,
+      "named": 65,
+      "pinpointed": 10,
+      "mean_candidates_when_detected": 3.92
+    },
+    "JPM": {
+      "n": 55,
+      "detected": 50,
+      "named": 50,
+      "pinpointed": 10,
+      "mean_candidates_when_detected": 4.2
+    },
+    "MSFT": {
+      "n": 65,
+      "detected": 65,
+      "named": 65,
+      "pinpointed": 10,
+      "mean_candidates_when_detected": 3.92
+    },
+    "WMT": {
+      "n": 55,
+      "detected": 40,
+      "named": 40,
+      "pinpointed": 0,
+      "mean_candidates_when_detected": 5.0
+    }
+  }
+}

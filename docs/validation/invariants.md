@@ -36,6 +36,7 @@ Tests: `tests/reference/test_invariants_reference.py`, `tests/test_framework.py`
 | `diagnose_identities` | total assets mistyped breaks two identities; the single candidate is total assets, implied 404,548 | minimal hitting set of the conflicts (Reiter 1987) | exact | pass |
 | `diagnose_identities` | closing cash mistyped breaks one identity; all five cash figures listed, each with its implied value | same | exact | pass |
 | `diagnose_identities` | equity mistyped; total assets excluded because changing it would break the second assets identity | same | exact | pass |
+| `diagnose_identities` | 300 single errors injected into five 10-Ks (`scripts/run_fault_injection.py`): the figures named are those the identities' coefficients predict, in every case | proportional columns of the constraint matrix (Iordache, Mah and Tamhane 1985) | 0.5 (input units) | pass |
 | `diagnose_identities` | two independent errors need two figures; custom identities; missing figures raise | same | exact | pass |
 | `minimum_debt_repayment` | 40 random cases | closed form r* = max(0, D − cash − L·EBITDA, D·(1 − EBITDA / (C·interest))) | exact rationals, 1e-9 rel | pass |
 | `minimum_debt_repayment` | hand case: D 500, cash 50, EBITDA 100, interest 40, 3.5x, 3.0x gives 100, leverage binding, coverage 3.125x | hand calculation | exact | pass |

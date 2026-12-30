@@ -1,0 +1,118 @@
+"""Statistics of the benchmark v2 runs (``results/v2/*.jsonl``); no model calls.
+
+Fixed before any v2 model run (2026-12-30):
+
+- Primary: the mean paired difference in item score between arms mcp and python, pooled over models, with a
+  95% bootstrap interval that resamples questions within each track (a question's models and samples stay
+  together). Secondary: mcp - none and python - none; the same per model; the share of items with every field
+  right; the pooled difference leaving out one model at a time.
+- A question enters a comparison only if every compared arm has a non-provider-error record for it.
+- Truncated, unparsable and rejected replies score 0, as in v1; a sensitivity line drops pairs in which either
+  reply was cut off by the token limit.
+- Order of runs (2026-12-30, after a 15-answer connection test of Claude Haiku 5.5 in which every answer was
+  right): Haiku answers all 150 questions first. Larger models follow only if Haiku without tools leaves room to
+  improve. Haiku's results are reported either way.
+
+    uv run python scripts/benchmark_v2_statistics.py [--check]
+"""
+
+from __future__ import annotations
+
+import json
+import random
+import statistics
+import sys
+from collections import Counter, defaultdict
+from pathlib import Path
+from typing import Any
+
+from lilavati.bench.llm_eval import classify_outcome
+
+SRC = Path("results/v2")
+OUT = SRC / "statistics.json"
+PAIRS = (("mcp", "python"), ("mcp", "none"), ("python", "none"))
+N_BOOT, SEED = 5000, 0
+Row = dict[str, Any]
+
+
+def load() -> list[Row]:
+    last: dict[tuple[Any, ...], Row] = {}
+    for p in sorted(SRC.glob("*.jsonl")):
+        for line in p.read_text().splitlines():
+            r = json.loads(line)
+            last[(r["model"], r["sample"], r["case"], r["arm"])] = r
+    return [{**r, "outcome": classify_outcome(r), "all_right": float(r["score"] == 1.0)} for r in last.values()]
+
+
+def paired(rows: list[Row], a: str, b: str, metric: str = "score", drop_truncated: bool = False) -> Row | None:
+    by: dict[tuple[Any, ...], dict[str, Row]] = defaultdict(dict)
+    for r in rows:
+        if r["outcome"] != "error":
+            by[(r["track"], r["case"], r["model"], r["sample"])][r["arm"]] = r
+    diffs: dict[str, dict[str, list[float]]] = defaultdict(lambda: defaultdict(list))
+    for (track, case, _, _), arms in by.items():
+        if a in arms and b in arms and not (drop_truncated and "truncated" in (arms[a]["outcome"], arms[b]["outcome"])):
+            diffs[track][case].append(arms[a][metric] - arms[b][metric])
+    flat = [d for t in diffs.values() for q in t.values() for d in q]
+    if not flat:
+        return None
+    rng = random.Random(SEED)
+    clusters = {t: [(sum(q), len(q)) for q in diffs[t].values()] for t in sorted(diffs)}
+    boots = []
+    for _ in range(N_BOOT):
+        draw = [x for qs in clusters.values() for x in rng.choices(qs, k=len(qs))]
+        boots.append(sum(s for s, _ in draw) / sum(n for _, n in draw))
+    boots.sort()
+    means = [statistics.mean(q) for t in diffs.values() for q in t.values()]
+    return {"pairs": len(flat), "questions": len(means), "mean_diff": round(statistics.mean(flat), 4),
+            "ci95": [round(boots[int(0.025 * N_BOOT)], 4), round(boots[int(0.975 * N_BOOT) - 1], 4)],
+            "questions_better": sum(m > 1e-12 for m in means), "questions_worse": sum(m < -1e-12 for m in means)}
+
+
+def cell(rows: list[Row]) -> Row:
+    ok = [r for r in rows if r["outcome"] != "error"]
+    usage = [sum((t["usage"] or {}).get("total_tokens", 0) for t in r["turns"]) for r in ok]
+    return {"n": len(ok), "provider_errors": len(rows) - len(ok),
+            "mean_score": round(statistics.mean(r["score"] for r in ok), 4) if ok else None,
+            "all_fields_right": round(statistics.mean(r["all_right"] for r in ok), 4) if ok else None,
+            "outcomes": dict(sorted(Counter(r["outcome"] for r in ok).items())),
+            "median_tokens": statistics.median(usage) if usage else None,
+            "items_with_reasoning": sum(any(t["reasoning"] or (t["usage"] or {}).get("thinking_tokens") for t in r["turns"]) for r in ok)}
+
+
+def analyse(rows: list[Row]) -> Row:
+    models, tracks = sorted({r["model"] for r in rows}), sorted({r["track"] for r in rows})
+    arms = sorted({r["arm"] for r in rows})
+
+    def pick(**kw: str) -> list[Row]:
+        return [r for r in rows if all(r[k] == v for k, v in kw.items())]
+
+    comparisons = {}
+    for a, b in PAIRS:
+        comparisons[f"{a} - {b}"] = {
+            "pooled": paired(rows, a, b), "pooled_all_fields_right": paired(rows, a, b, "all_right"),
+            "pooled_without_truncated_pairs": paired(rows, a, b, drop_truncated=True),
+            "by_model": {m: paired(pick(model=m), a, b) for m in models},
+            "by_track": {t: paired(pick(track=t), a, b) for t in tracks},
+            "leaving_out": {m: paired([r for r in rows if r["model"] != m], a, b) for m in models}}
+    return {"cells": {m: {a: cell(pick(model=m, arm=a)) for a in arms} for m in models},
+            "by_track": {t: {a: cell(pick(track=t, arm=a)) for a in arms} for t in tracks},
+            "comparisons": comparisons}
+
+
+def main() -> None:
+    rows = load()
+    if not rows:
+        raise SystemExit("no v2 results yet: run scripts/run_benchmark_v2.py")
+    text = json.dumps(analyse(rows), indent=2) + "\n"
+    if "--check" in sys.argv[1:]:
+        if not OUT.exists() or OUT.read_text() != text:
+            raise SystemExit(f"stale: {OUT}")
+        print(f"{OUT} is up to date")
+        return
+    OUT.write_text(text)
+    print(text)
+
+
+if __name__ == "__main__":
+    main()

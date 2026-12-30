@@ -1,0 +1,542 @@
+{
+  "cells": {
+    "claude-haiku-5-5": {
+      "mcp": {
+        "n": 150,
+        "provider_errors": 0,
+        "mean_score": 1.0,
+        "all_fields_right": 1.0,
+        "outcomes": {
+          "answered": 150
+        },
+        "median_tokens": 17160.5,
+        "items_with_reasoning": 119
+      },
+      "none": {
+        "n": 150,
+        "provider_errors": 0,
+        "mean_score": 0.9594,
+        "all_fields_right": 0.92,
+        "outcomes": {
+          "answered": 150
+        },
+        "median_tokens": 2226.0,
+        "items_with_reasoning": 150
+      },
+      "python": {
+        "n": 150,
+        "provider_errors": 0,
+        "mean_score": 0.995,
+        "all_fields_right": 0.98,
+        "outcomes": {
+          "answered": 150
+        },
+        "median_tokens": 7350.5,
+        "items_with_reasoning": 70
+      }
+    }
+  },
+  "by_track": {
+    "track1_three_statement": {
+      "mcp": {
+        "n": 30,
+        "provider_errors": 0,
+        "mean_score": 1.0,
+        "all_fields_right": 1.0,
+        "outcomes": {
+          "answered": 30
+        },
+        "median_tokens": 17031.0,
+        "items_with_reasoning": 29
+      },
+      "none": {
+        "n": 30,
+        "provider_errors": 0,
+        "mean_score": 1.0,
+        "all_fields_right": 1.0,
+        "outcomes": {
+          "answered": 30
+        },
+        "median_tokens": 1246.5,
+        "items_with_reasoning": 30
+      },
+      "python": {
+        "n": 30,
+        "provider_errors": 0,
+        "mean_score": 1.0,
+        "all_fields_right": 1.0,
+        "outcomes": {
+          "answered": 30
+        },
+        "median_tokens": 7281.0,
+        "items_with_reasoning": 16
+      }
+    },
+    "track2_fixed_income": {
+      "mcp": {
+        "n": 30,
+        "provider_errors": 0,
+        "mean_score": 1.0,
+        "all_fields_right": 1.0,
+        "outcomes": {
+          "answered": 30
+        },
+        "median_tokens": 15056.5,
+        "items_with_reasoning": 0
+      },
+      "none": {
+        "n": 30,
+        "provider_errors": 0,
+        "mean_score": 0.8833,
+        "all_fields_right": 0.8,
+        "outcomes": {
+          "answered": 30
+        },
+        "median_tokens": 4075.5,
+        "items_with_reasoning": 30
+      },
+      "python": {
+        "n": 30,
+        "provider_errors": 0,
+        "mean_score": 1.0,
+        "all_fields_right": 1.0,
+        "outcomes": {
+          "answered": 30
+        },
+        "median_tokens": 6334.5,
+        "items_with_reasoning": 3
+      }
+    },
+    "track5_derivatives": {
+      "mcp": {
+        "n": 30,
+        "provider_errors": 0,
+        "mean_score": 1.0,
+        "all_fields_right": 1.0,
+        "outcomes": {
+          "answered": 30
+        },
+        "median_tokens": 16968.5,
+        "items_with_reasoning": 30
+      },
+      "none": {
+        "n": 30,
+        "provider_errors": 0,
+        "mean_score": 0.925,
+        "all_fields_right": 0.8333,
+        "outcomes": {
+          "answered": 30
+        },
+        "median_tokens": 4494.0,
+        "items_with_reasoning": 30
+      },
+      "python": {
+        "n": 30,
+        "provider_errors": 0,
+        "mean_score": 1.0,
+        "all_fields_right": 1.0,
+        "outcomes": {
+          "answered": 30
+        },
+        "median_tokens": 7243.5,
+        "items_with_reasoning": 5
+      }
+    },
+    "track6_microstructure": {
+      "mcp": {
+        "n": 30,
+        "provider_errors": 0,
+        "mean_score": 1.0,
+        "all_fields_right": 1.0,
+        "outcomes": {
+          "answered": 30
+        },
+        "median_tokens": 17413.5,
+        "items_with_reasoning": 30
+      },
+      "none": {
+        "n": 30,
+        "provider_errors": 0,
+        "mean_score": 0.9889,
+        "all_fields_right": 0.9667,
+        "outcomes": {
+          "answered": 30
+        },
+        "median_tokens": 1794.5,
+        "items_with_reasoning": 30
+      },
+      "python": {
+        "n": 30,
+        "provider_errors": 0,
+        "mean_score": 1.0,
+        "all_fields_right": 1.0,
+        "outcomes": {
+          "answered": 30
+        },
+        "median_tokens": 7585.5,
+        "items_with_reasoning": 16
+      }
+    },
+    "track7_sustainability": {
+      "mcp": {
+        "n": 30,
+        "provider_errors": 0,
+        "mean_score": 1.0,
+        "all_fields_right": 1.0,
+        "outcomes": {
+          "answered": 30
+        },
+        "median_tokens": 18063.5,
+        "items_with_reasoning": 30
+      },
+      "none": {
+        "n": 30,
+        "provider_errors": 0,
+        "mean_score": 1.0,
+        "all_fields_right": 1.0,
+        "outcomes": {
+          "answered": 30
+        },
+        "median_tokens": 2216.0,
+        "items_with_reasoning": 30
+      },
+      "python": {
+        "n": 30,
+        "provider_errors": 0,
+        "mean_score": 0.975,
+        "all_fields_right": 0.9,
+        "outcomes": {
+          "answered": 30
+        },
+        "median_tokens": 8714.5,
+        "items_with_reasoning": 30
+      }
+    }
+  },
+  "comparisons": {
+    "mcp - python": {
+      "pooled": {
+        "pairs": 150,
+        "questions": 150,
+        "mean_diff": 0.005,
+        "ci95": [
+          0.0,
+          0.0117
+        ],
+        "questions_better": 3,
+        "questions_worse": 0
+      },
+      "pooled_all_fields_right": {
+        "pairs": 150,
+        "questions": 150,
+        "mean_diff": 0.02,
+        "ci95": [
+          0.0,
+          0.0467
+        ],
+        "questions_better": 3,
+        "questions_worse": 0
+      },
+      "pooled_without_truncated_pairs": {
+        "pairs": 150,
+        "questions": 150,
+        "mean_diff": 0.005,
+        "ci95": [
+          0.0,
+          0.0117
+        ],
+        "questions_better": 3,
+        "questions_worse": 0
+      },
+      "by_model": {
+        "claude-haiku-5-5": {
+          "pairs": 150,
+          "questions": 150,
+          "mean_diff": 0.005,
+          "ci95": [
+            0.0,
+            0.0117
+          ],
+          "questions_better": 3,
+          "questions_worse": 0
+        }
+      },
+      "by_track": {
+        "track1_three_statement": {
+          "pairs": 30,
+          "questions": 30,
+          "mean_diff": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "questions_better": 0,
+          "questions_worse": 0
+        },
+        "track2_fixed_income": {
+          "pairs": 30,
+          "questions": 30,
+          "mean_diff": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "questions_better": 0,
+          "questions_worse": 0
+        },
+        "track5_derivatives": {
+          "pairs": 30,
+          "questions": 30,
+          "mean_diff": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "questions_better": 0,
+          "questions_worse": 0
+        },
+        "track6_microstructure": {
+          "pairs": 30,
+          "questions": 30,
+          "mean_diff": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "questions_better": 0,
+          "questions_worse": 0
+        },
+        "track7_sustainability": {
+          "pairs": 30,
+          "questions": 30,
+          "mean_diff": 0.025,
+          "ci95": [
+            0.0,
+            0.05
+          ],
+          "questions_better": 3,
+          "questions_worse": 0
+        }
+      },
+      "leaving_out": {
+        "claude-haiku-5-5": null
+      }
+    },
+    "mcp - none": {
+      "pooled": {
+        "pairs": 150,
+        "questions": 150,
+        "mean_diff": 0.0406,
+        "ci95": [
+          0.0189,
+          0.0656
+        ],
+        "questions_better": 12,
+        "questions_worse": 0
+      },
+      "pooled_all_fields_right": {
+        "pairs": 150,
+        "questions": 150,
+        "mean_diff": 0.08,
+        "ci95": [
+          0.04,
+          0.12
+        ],
+        "questions_better": 12,
+        "questions_worse": 0
+      },
+      "pooled_without_truncated_pairs": {
+        "pairs": 150,
+        "questions": 150,
+        "mean_diff": 0.0406,
+        "ci95": [
+          0.0189,
+          0.0656
+        ],
+        "questions_better": 12,
+        "questions_worse": 0
+      },
+      "by_model": {
+        "claude-haiku-5-5": {
+          "pairs": 150,
+          "questions": 150,
+          "mean_diff": 0.0406,
+          "ci95": [
+            0.0189,
+            0.0656
+          ],
+          "questions_better": 12,
+          "questions_worse": 0
+        }
+      },
+      "by_track": {
+        "track1_three_statement": {
+          "pairs": 30,
+          "questions": 30,
+          "mean_diff": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "questions_better": 0,
+          "questions_worse": 0
+        },
+        "track2_fixed_income": {
+          "pairs": 30,
+          "questions": 30,
+          "mean_diff": 0.1167,
+          "ci95": [
+            0.0333,
+            0.2167
+          ],
+          "questions_better": 6,
+          "questions_worse": 0
+        },
+        "track5_derivatives": {
+          "pairs": 30,
+          "questions": 30,
+          "mean_diff": 0.075,
+          "ci95": [
+            0.0167,
+            0.1583
+          ],
+          "questions_better": 5,
+          "questions_worse": 0
+        },
+        "track6_microstructure": {
+          "pairs": 30,
+          "questions": 30,
+          "mean_diff": 0.0111,
+          "ci95": [
+            0.0,
+            0.0333
+          ],
+          "questions_better": 1,
+          "questions_worse": 0
+        },
+        "track7_sustainability": {
+          "pairs": 30,
+          "questions": 30,
+          "mean_diff": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "questions_better": 0,
+          "questions_worse": 0
+        }
+      },
+      "leaving_out": {
+        "claude-haiku-5-5": null
+      }
+    },
+    "python - none": {
+      "pooled": {
+        "pairs": 150,
+        "questions": 150,
+        "mean_diff": 0.0356,
+        "ci95": [
+          0.0133,
+          0.0617
+        ],
+        "questions_better": 12,
+        "questions_worse": 3
+      },
+      "pooled_all_fields_right": {
+        "pairs": 150,
+        "questions": 150,
+        "mean_diff": 0.06,
+        "ci95": [
+          0.0133,
+          0.1067
+        ],
+        "questions_better": 12,
+        "questions_worse": 3
+      },
+      "pooled_without_truncated_pairs": {
+        "pairs": 150,
+        "questions": 150,
+        "mean_diff": 0.0356,
+        "ci95": [
+          0.0133,
+          0.0617
+        ],
+        "questions_better": 12,
+        "questions_worse": 3
+      },
+      "by_model": {
+        "claude-haiku-5-5": {
+          "pairs": 150,
+          "questions": 150,
+          "mean_diff": 0.0356,
+          "ci95": [
+            0.0133,
+            0.0617
+          ],
+          "questions_better": 12,
+          "questions_worse": 3
+        }
+      },
+      "by_track": {
+        "track1_three_statement": {
+          "pairs": 30,
+          "questions": 30,
+          "mean_diff": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "questions_better": 0,
+          "questions_worse": 0
+        },
+        "track2_fixed_income": {
+          "pairs": 30,
+          "questions": 30,
+          "mean_diff": 0.1167,
+          "ci95": [
+            0.0333,
+            0.2167
+          ],
+          "questions_better": 6,
+          "questions_worse": 0
+        },
+        "track5_derivatives": {
+          "pairs": 30,
+          "questions": 30,
+          "mean_diff": 0.075,
+          "ci95": [
+            0.0167,
+            0.1583
+          ],
+          "questions_better": 5,
+          "questions_worse": 0
+        },
+        "track6_microstructure": {
+          "pairs": 30,
+          "questions": 30,
+          "mean_diff": 0.0111,
+          "ci95": [
+            0.0,
+            0.0333
+          ],
+          "questions_better": 1,
+          "questions_worse": 0
+        },
+        "track7_sustainability": {
+          "pairs": 30,
+          "questions": 30,
+          "mean_diff": -0.025,
+          "ci95": [
+            -0.05,
+            0.0
+          ],
+          "questions_better": 0,
+          "questions_worse": 3
+        }
+      },
+      "leaving_out": {
+        "claude-haiku-5-5": null
+      }
+    }
+  }
+}

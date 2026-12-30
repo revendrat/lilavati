@@ -20,6 +20,10 @@ from lilavati.llm.providers import ModelProvider, ModelSpec
 T = TypeVar("T", bound=BaseModel)
 
 
+class MalformedToolCallError(ValueError):
+    """The model's tool call has arguments that are not a JSON object; the message holds its text."""
+
+
 class LLMToolCall(BaseModel):
     """Tool invocation request emitted by the language model."""
 
@@ -43,6 +47,9 @@ class LLMMessage(BaseModel):
     tool_call_id: str | None = None
     name: str | None = Field(default=None, description="Tool name, for role='tool' messages")
     is_error: bool = Field(default=False, description="True if a role='tool' message reports an error")
+    provider_content: list[dict[str, Any]] | None = Field(
+        default=None,
+        description="Assistant content blocks exactly as Anthropic returned them; its thinking blocks must be sent back")
 
 
 class LLMUsage(BaseModel):
@@ -59,6 +66,7 @@ class LLMResponse(BaseModel):
     content: str
     tool_calls: list[LLMToolCall] = Field(default_factory=list)
     usage: LLMUsage = Field(default_factory=LLMUsage)
+    provider_content: list[dict[str, Any]] | None = None
     raw_response: dict[str, Any] = Field(default_factory=dict)
 
 
@@ -177,6 +185,7 @@ class UniversalLLMClient(BaseLLMClient):
             "messages": openai_messages,
             "temperature": self.spec.temperature,
             "max_tokens": self.spec.max_tokens,
+            **self.spec.extra_body,
         }
         if tools:
             payload["tools"] = tools
@@ -190,11 +199,12 @@ class UniversalLLMClient(BaseLLMClient):
         if "tool_calls" in choice and choice["tool_calls"]:
             for tc in choice["tool_calls"]:
                 fn = tc["function"]
-                args = (
-                    json.loads(fn["arguments"])
-                    if isinstance(fn["arguments"], str)
-                    else fn["arguments"]
-                )
+                try:
+                    args = json.loads(fn["arguments"]) if isinstance(fn["arguments"], str) else fn["arguments"]
+                except json.JSONDecodeError:
+                    raise MalformedToolCallError(f"{fn['name']}: {fn['arguments']}") from None
+                if not isinstance(args, dict):
+                    raise MalformedToolCallError(f"{fn['name']}: {fn['arguments']}")
                 parsed_tools.append(LLMToolCall(id=tc["id"], name=fn["name"], arguments=args))
 
         usage_dict = data.get("usage", {})
@@ -397,6 +407,8 @@ class UniversalLLMClient(BaseLLMClient):
                 if m.is_error:
                     block["is_error"] = True
                 append("user", [block])
+            elif m.role == "assistant" and m.provider_content:
+                append("assistant", m.provider_content)
             elif m.role == "assistant":
                 blocks: list[dict[str, Any]] = []
                 if m.content:
@@ -413,8 +425,10 @@ class UniversalLLMClient(BaseLLMClient):
             "model": self.spec.model_name,
             "messages": chat,
             "max_tokens": self.spec.max_tokens,
-            "temperature": self.spec.temperature,
+            **self.spec.extra_body,
         }
+        if self.spec.temperature is not None:
+            payload["temperature"] = self.spec.temperature
         if system_prompts:
             payload["system"] = "\n\n".join(system_prompts)
         specs = self._function_specs(tools)
@@ -433,7 +447,8 @@ class UniversalLLMClient(BaseLLMClient):
         calls = [
             LLMToolCall(id=cp["id"], name=cp["name"], arguments=cp.get("input") or {})
             for cp in content_parts
-            if cp.get("type") == "tool_use"
+            # A call cut off by the token limit or a refusal may be incomplete: do not run it.
+            if cp.get("type") == "tool_use" and data.get("stop_reason") in (None, "tool_use")
         ]
         usage_data = data.get("usage", {})
         usage = LLMUsage(
@@ -441,7 +456,8 @@ class UniversalLLMClient(BaseLLMClient):
             completion_tokens=usage_data.get("output_tokens", 0),
             total_tokens=usage_data.get("input_tokens", 0) + usage_data.get("output_tokens", 0),
         )
-        return LLMResponse(content=text_content, tool_calls=calls, usage=usage, raw_response=data)
+        return LLMResponse(content=text_content, tool_calls=calls, usage=usage, provider_content=content_parts,
+                           raw_response=data)
 
 
 # JSON Schema keywords Gemini's OpenAPI-subset `Schema` accepts in function declarations.

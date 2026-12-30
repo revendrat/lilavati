@@ -168,6 +168,7 @@ class NeuroSymbolicAgent:
                         role="assistant",
                         content=response.content,
                         tool_calls=response.tool_calls,
+                        provider_content=response.provider_content,
                     )
                     messages.append(assistant_msg)
 
