@@ -54,7 +54,7 @@ two working papers distributed with the software (\texttt{docs/papers/} in the r
 \small Lead AI/ML Engineer, Syntasa Inc\\ \small\href{mailto:revendranath.t@syntasa.com}{\texttt{revendranath.t@syntasa.com}}
 \and Sarath Botlagunta\\[2pt]
 \small VP of Engineering, Syntasa Inc\\ \small\href{mailto:sarath.botlagunta@syntasa.com}{\texttt{sarath.botlagunta@syntasa.com}}}
-\date{Paper for QRD 2027, Conference on Quant, Risk \& Data, IIT Bombay\\ \small Version of 30 December 2026}
+\date{Paper for QRD 2027, Conference on Quant, Risk \& Data, IIT Bombay\\ \small Version of 31 December 2026}
 
 \begin{document}
 \maketitle
@@ -118,8 +118,8 @@ central question, asks which errors exact accounting checks detect, which they l
 and whether the answer follows from the checks alone.
 
 To answer them we use \lil{}, our open-source tool layer that separates three roles. The model reads
-text and chooses tools. Twenty-five deterministic engines compute, each tested against an independent
-reference where one exists and each reporting its validation status in every result. Checks decide what
+text and chooses tools. Thirty deterministic engines compute. Each has a recorded validation status: 21 are checked against an
+independent reference, and every tool result reports the status of its engine. Checks decide what
 may pass: accounting identities are evaluated in exact rational arithmetic with the Z3 solver
 \parencite{demoura2008}; when they fail, a MaxSMT diagnosis names the smallest sets of figures that could
 be wrong; covenant questions are answered over input ranges and multi-year paths rather than at points;
@@ -154,7 +154,7 @@ deployment, of which figures of an agent's output are checked, which can be loca
 together with a test of that statement against 300 injected errors. Second, it provides evidence that
 arithmetic is not where validated finance tools earn their place. On accuracy they tie with a Python interpreter; much of
 the gain in the pilot is relief from an output limit; and the errors that remain lie in the hand-off, in
-labels and in figures no check covers. Third, it releases the layer and the evaluation: engines that return their validation status with every
+labels and in figures no check covers. Third, it releases the layer and the evaluation: tools that return their engine's validation status with every
 result, exact and diagnostic checks, and a paired design that decomposes losses by cause. Validating the
 engines against independent references found defects that unit tests had missed (\cref{tab:bugs}). These
 contributions speak to the literature on language models in finance and economics
@@ -366,9 +366,9 @@ Protocol \parencite{mcp2025}, so that agents built with any MCP client can call 
 diagnosis-driven re-reading; research dossier; rule-based investment committee; scenario tree; review of stored answers.};
 \node[tier, below=3mm of t4] (t3) {\textbf{Tier 3. Gates.} Exact identities with MaxSMT diagnosis (Z3);
 covenants at points, over ranges and over multi-year paths; citation resolution; as-of dates.};
-\node[tier, below=3mm of t3] (t2) {\textbf{Tier 2. Engines.} 25 engines, 32 MCP tools on 8 servers: journal
-entries, fixed income and credit, corporate finance, econometrics, financial ML and backtest statistics,
-derivatives, market risk, execution and portfolio, sustainability, forensics. Validation status returned with every result.};
+\node[tier, below=3mm of t3] (t2) {\textbf{Tier 2. Engines.} 30 engines, 17 of them served as 32 MCP tools on 8 servers: journal
+entries, sales variances, fixed income and credit, corporate finance, econometrics, financial ML and backtest statistics,
+derivatives, market risk, execution and portfolio, sustainability, forensics. Validation status returned with every tool result.};
 \node[tier, below=3mm of t2] (t1) {\textbf{Tier 1. Connectors and provenance.} SEC XBRL (filing-anchored);
 10-K PDF; Ind AS crosswalk; NSE Integrated Filing reader; SHA-256 source store; bi-temporal store (DuckDB).};
 \draw[-{Latex}] ([xshift=6.6cm]t1.north) -- ([xshift=6.6cm]t2.south);
@@ -384,10 +384,11 @@ gates in tier 3. Counts are those of the repository at the date of this draft
 
 \subsection{Engines and validation status as data}
 
-Each engine carries one of four statuses, defined once in code and returned in every tool result: checked
+Each engine carries one of four statuses, defined once in code: checked
 against an independent reference within a stated tolerance; piloted on named real filings; a fixed
-decision rule over checked components; or not yet checked. Of the 25 engines, 18 are reference-checked,
-four are piloted on real data, one is rule-based and two are not yet checked (\cref{tab:engines}).
+decision rule over checked components; or not yet checked. Of the 30 engines, 21 are reference-checked,
+four are piloted on real data, one is rule-based and four are not yet checked (\cref{tab:engines}). The Model Context Protocol
+serves 17 of the engines, and every tool result carries the status of its engine; the other 13 are called from Python.
 Returning the status with the result lets an agent, or a reviewer, distinguish a Black--Scholes price
 that agrees with QuantLib from a statement projection that no published example has yet confirmed.
 
@@ -395,7 +396,7 @@ that agrees with QuantLib from a statement projection that no published example 
 \centering
 \begin{threeparttable}
 \caption{Engines, the references they are checked against, and their validation status}\label{tab:engines}
-\small
+\footnotesize
 \begin{tabularx}{\textwidth}{@{}lXXl@{}}
 \toprule
 Area & Engine & Reference & Status \\
@@ -403,15 +404,19 @@ Area & Engine & Reference & Status \\
 Accounting & Identities, diagnosis, covenant checks (Z3) & closed forms; exhaustive search & reference \\
 Accounting & Multi-year covenant paths (Z3) & exact simulation; exhaustive search & reference \\
 Accounting & Journal entries and trial balance & a hand-calculated month; double-entry definitions in exact arithmetic & reference \\
+Accounting & Sales variances: price, volume, mix, quantity, market share and size & \textcite{currie2024variances}; definitions in exact arithmetic & reference \\
 Accounting & Statement graph with driver shocks & hand calculations; an independent double-entry ledger & not checked \\
 Fixed income & Bond price, durations, convexity, DV01; day counts and compounding & QuantLib; exact decimal arithmetic & reference \\
 Fixed income & Nelson--Siegel curve & \textcite{nelson1987}; QuantLib & reference \\
-Credit & Merton structural model & \textcite{merton1974} & reference \\
-Corporate finance & XNPV and XIRR of dated cash flows & \textcite{microsoft_xnpv,microsoft_xirr}; exact decimal arithmetic; NumPy polynomial roots & reference \\
+Credit & Merton structural model & \textcite{merton1974}; 100-digit decimal arithmetic & reference \\
+Corporate finance & XNPV and XIRR of dated cash flows; loan payments, DSCR, debt yield, LLCR & \textcite{microsoft_xnpv,microsoft_xirr}; \textcite{ots2009handbook}; exact arithmetic; NumPy polynomial roots & reference \\
 Econometrics & ADF, Engle--Granger with half-life, GARCH($p$,$q$) & statsmodels; arch & reference \\
+Econometrics & Market-timing tests (Treynor--Mazuy, Henriksson--Merton) & \textcite{henriksson1981}, Tables II.1--II.3; exact arithmetic & reference \\
+Econometrics & OLS with robust (HC0--HC3) and Newey--West errors, diagnostics & Stata's published results \parencite{stata_newey}; exact arithmetic & reference \\
 Financial ML & Fractional differencing, $d^*$ search, triple barrier & \textcite{lopezdeprado2018} & reference \\
 Financial ML & PSR, DSR, probability of backtest overfitting & \textcite{bailey2014dsr}; \textcite{bailey2017pbo} & reference \\
 Financial ML & Purged $K$-fold, combinatorial purged CV & definitions only & not checked \\
+Financial ML & Walk-forward splits, signal causality check, lagged returns & scikit-learn for the unpurged splits; otherwise definitions only & not checked \\
 Derivatives & BSM, Greeks, CRR, implied volatility, SABR, butterfly & QuantLib; \textcite{hagan2002} & reference \\
 Market risk & VaR, ES, Monte Carlo option prices, backtesting traffic light & definitions in exact arithmetic; Black--Scholes; \textcite{bcbs1996backtesting} & reference \\
 Execution & Almgren--Chriss schedule & \textcite{almgren2001} & reference \\
@@ -425,6 +430,7 @@ Filings & SEC XBRL extraction, three-statement model & five 10-Ks & pilot \\
 Filings & 10-K PDF parser & one 10-K & pilot \\
 Filings & Ind AS crosswalk & one company & pilot \\
 Filings & NSE Integrated Filing reader & one filing & pilot \\
+Data & Bi-temporal store and look-ahead detection & definitions only, on a synthetic corpus & not checked \\
 \bottomrule
 \end{tabularx}
 \begin{tablenotes}\footnotesize
@@ -433,7 +439,7 @@ engine's validation page in the repository (\code{docs/validation/}) names the r
 the tolerance measured and the defects found and fixed. ``Definitions only'' means tests against an
 independent implementation of the method's definitions. The statement graph has been compared with our own
 hand calculations and ledger only; it stays ``not checked'' until a published example confirms it. ``Exact arithmetic'' means comparison with the
-same definitions evaluated in rational or 60-digit decimal arithmetic on seeded random cases, so that the
+same definitions evaluated in rational or high-precision (60 or 100-digit) decimal arithmetic on seeded random cases, so that the
 measured error is the engine's floating-point rounding alone. The order-book sources publish no numerical
 example, so that engine is checked against the papers' definitions and case rules.
 \end{tablenotes}
@@ -647,7 +653,8 @@ tools; one tool that runs Python with NumPy and SciPy in a sandbox; and seven fi
 the Model Context Protocol, whose results carry the engine's validation status. The answer keys come from our engines, and
 the repository's tests recompute each one from textbook formulas without them. The primary comparison, finance tools
 minus Python, and the analysis were fixed in the analysis script before the run
-(\code{scripts/benchmark\_v2\_statistics.py}). Intervals are percentile bootstrap over questions, resampled within tracks.
+(\code{scripts/benchmark\_v2\_statistics.py}). The script and the results entered the repository together, so its history does not show this
+order. Intervals are percentile bootstrap over questions, resampled within tracks.
 
 We ran one model, Claude Haiku 5.5, once per question on 30 December 2026, at medium reasoning effort. It was chosen first for its
 low cost, with larger models to follow only if it left room to improve without tools; it left little, and we ran no others. The calls
@@ -1253,7 +1260,7 @@ indications, not rankings. Second, the generated cases are single-step; multi-st
 statements, where reading, computing and checking interleave, is not yet tested. Third, the tool arm's
 answer key comes from the same engines that the tools call, so it measures tool selection, parameter
 extraction and copying, not engine correctness, which is established separately by the reference checks
-of \cref{tab:engines}; two engines are not yet reference-checked. The bond cases' tolerance of 0.5 per
+of \cref{tab:engines}; four engines are not yet reference-checked, and none of the four is used in the benchmarks or the filing studies. The bond cases' tolerance of 0.5 per
 cent is also wider than the price difference between annual and semiannual coupons on every generated bond
 case, so the score cannot detect that misreading; the tolerance is part of each case's content hash and
 can be changed only in a new version of the cases. Fourth, no identity failed in the
