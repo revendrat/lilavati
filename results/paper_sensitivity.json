@@ -1,0 +1,112 @@
+{
+  "as_published": {
+    "pairs": 80,
+    "clusters": 20,
+    "mean_diff": 0.2115,
+    "ci95": [
+      0.0646,
+      0.3625
+    ]
+  },
+  "leaving_out_one_model": {
+    "openai/gpt-oss-120b": {
+      "pairs": 60,
+      "clusters": 20,
+      "mean_diff": 0.2653,
+      "ci95": [
+        0.0681,
+        0.4694
+      ]
+    },
+    "openai/gpt-oss-20b": {
+      "pairs": 60,
+      "clusters": 20,
+      "mean_diff": 0.2528,
+      "ci95": [
+        0.1097,
+        0.3972
+      ]
+    },
+    "qwen/qwen3.6-27b": {
+      "pairs": 60,
+      "clusters": 20,
+      "mean_diff": 0.1819,
+      "ci95": [
+        0.0347,
+        0.3306
+      ]
+    },
+    "qwen/qwen3.8-27b": {
+      "pairs": 60,
+      "clusters": 20,
+      "mean_diff": 0.1458,
+      "ci95": [
+        0.0,
+        0.2917
+      ]
+    }
+  },
+  "resampling_tracks": {
+    "pairs": 80,
+    "clusters": 5,
+    "mean_diff": 0.2115,
+    "ci95": [
+      -0.0583,
+      0.4813
+    ]
+  },
+  "no_tool_reply_not_truncated": {
+    "pairs": 67,
+    "clusters": 20,
+    "mean_diff": 0.0622,
+    "ci95": [
+      -0.0285,
+      0.168
+    ]
+  },
+  "no_tool_reply_not_truncated_without_qwen3.8": {
+    "pairs": 47,
+    "clusters": 20,
+    "mean_diff": -0.0851,
+    "ci95": [
+      -0.1569,
+      -0.0213
+    ]
+  },
+  "no_tool_accuracy_when_not_truncated_without_qwen3.8": {
+    "mean": 0.9947,
+    "n": 47
+  },
+  "holm_adjusted_sign_tests": {
+    "qwen/qwen3.6-27b": 0.125,
+    "qwen/qwen3.8-27b": 0.125,
+    "openai/gpt-oss-20b": 1.0,
+    "openai/gpt-oss-120b": 1.0
+  },
+  "no_tool_replies_with_visible_reasoning": {
+    "openai/gpt-oss-120b": {
+      "with_think_tag": 0,
+      "mean_characters": 61
+    },
+    "openai/gpt-oss-20b": {
+      "with_think_tag": 0,
+      "mean_characters": 48
+    },
+    "qwen/qwen3.6-27b": {
+      "with_think_tag": 20,
+      "mean_characters": 5172
+    },
+    "qwen/qwen3.8-27b": {
+      "with_think_tag": 0,
+      "mean_characters": 73
+    }
+  },
+  "microprice_questions_where_bid_and_ask_both_score_right": {
+    "n": 4,
+    "of": 4
+  },
+  "stored_tool_calls": {
+    "n": 141,
+    "with_validation_status": 0
+  }
+}

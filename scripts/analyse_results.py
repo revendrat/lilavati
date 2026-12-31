@@ -40,7 +40,7 @@ def main() -> None:
     manifest = json.loads((RESULTS / "manifest.json").read_text())
     rows: list[dict[str, Any]] = []
     for entry in manifest["files"]:
-        if entry.get("case_set") in ("filings", "extraction"):
+        if entry.get("case_set") in ("filings", "extraction", "v2"):
             # real-filing runs: summarised in results/filings/ (Tutorial 08) and by
             # scripts/run_extraction_repair_eval.py --report (docs/agent-workflows.md)
             continue

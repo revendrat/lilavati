@@ -26,7 +26,7 @@ from lilavati.core.execution import ExecutionEngine
 from lilavati.core.fixed_income import FixedIncomeEngine
 from lilavati.core.invariants import SuvarnaEngine
 from lilavati.core.sustainability import SustainabilityEngine
-from lilavati.llm.client import LLMMessage, LLMResponse, UniversalLLMClient
+from lilavati.llm.client import LLMMessage, LLMResponse, MalformedToolCallError, UniversalLLMClient
 from lilavati.llm.providers import ModelSpec
 from lilavati.runtime.agent import AgentConfig, NeuroSymbolicAgent
 from lilavati.schemas.sustainability import SustainabilityLinkedBond
@@ -185,19 +185,38 @@ def tool_grounding(case: BenchmarkTestCase, parsed: dict[str, Any] | None,
 
 
 class _RecordingClient(UniversalLLMClient):
-    """Remembers the last stop reason so truncation can be reported."""
+    """Remembers the last stop reason (to report truncation), and each turn's token use and reasoning."""
 
     last_finish: str | None = None
+
+    def __init__(self, spec: ModelSpec, transport: httpx.BaseTransport | None = None) -> None:
+        super().__init__(spec, transport=transport)
+        self.turns: list[dict[str, Any]] = []
 
     def generate(self, messages: list[LLMMessage], tools: list[dict[str, Any]] | None = None) -> LLMResponse:
         resp = super().generate(messages, tools)
         self.last_finish = stop_reason(resp.raw_response)
+        choices = resp.raw_response.get("choices") or [{}]
+        usage, reasoning = resp.raw_response.get("usage"), choices[0].get("message", {}).get("reasoning")
+        if resp.provider_content is not None:  # Anthropic: no token total; reasoning is in thinking blocks
+            usage = {**(usage or {}), "total_tokens": resp.usage.total_tokens}
+            reasoning = "\n".join(b["thinking"] for b in resp.provider_content if b.get("thinking")) or None
+        self.turns.append({"finish_reason": self.last_finish, "usage": usage,
+                           "served_model": resp.raw_response.get("model"), "reasoning": reasoning})
         return resp
 
 
 def run_case(case: BenchmarkTestCase, spec: ModelSpec, *, max_tool_rounds: int = 8,
-             transport: httpx.BaseTransport | None = None) -> dict[str, Any]:
-    """Answer one case with tools. Returns the fields of a result record (no scoring)."""
+             transport: httpx.BaseTransport | None = None,
+             tools: dict[str, tuple[str, dict[str, Any], Callable[..., Any]]] | None = None,
+             prompt: str | None = None, system_prompt: str = SYSTEM_PROMPT,
+             answer_schema: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Answer one case with tools. Returns the fields of a result record (no scoring).
+
+    The defaults are the v1 tool arm; benchmark v2 (``bench/v2.py``) passes its own tools, prompts and
+    answer schema. An empty ``tools`` runs without any tool: the answer is then read from the reply.
+    """
+    tools = TOOLS if tools is None else tools
     log: list[dict[str, Any]] = []
 
     def wrap(name: str, fn: Callable[..., Any]) -> Callable[..., Any]:
@@ -215,10 +234,10 @@ def run_case(case: BenchmarkTestCase, spec: ModelSpec, *, max_tool_rounds: int =
     client = _RecordingClient(spec, transport=transport)
     agent = NeuroSymbolicAgent(
         AgentConfig(agent_id="bench-tools", role_name="Quant analyst", model_spec=spec,
-                    system_prompt=SYSTEM_PROMPT, max_tool_rounds=max_tool_rounds),
+                    system_prompt=system_prompt, max_tool_rounds=max_tool_rounds),
         llm_client=client,
     )
-    for name, (desc, schema, fn) in TOOLS.items():
+    for name, (desc, schema, fn) in tools.items():
         agent.register_tool(name, desc, schema, wrap(name, fn))
     submitted: list[dict[str, Any]] = []
 
@@ -226,14 +245,22 @@ def run_case(case: BenchmarkTestCase, spec: ModelSpec, *, max_tool_rounds: int =
         submitted.append(answer)
         return {"status": "answer recorded; reply with the word DONE"}
 
-    agent.register_tool(SUBMIT, "Submit the final answer (call once, after all calculations).",
-                        submit_schema(case), submit)
+    if tools:
+        agent.register_tool(SUBMIT, "Submit the final answer (call once, after all calculations).",
+                            answer_schema or submit_schema(case), submit)
 
     raw: str
     rejected_output: str | None = None
+    provider_message: str | None = None
     try:
-        out = agent.run(build_prompt(case, tools=True))
+        out = agent.run(prompt or build_prompt(case, tools=True))
         raw = out.response_text if out.completed else "__MODEL_ERROR__ tool_round_limit"
+        if client.last_finish == "refusal":
+            raw = "__MODEL_ERROR__ refusal"
+        elif client.last_finish == "end_turn" and not raw.strip():  # Claude chose to stop without text
+            raw = json.dumps(submitted[-1]) if submitted else "__MODEL_ERROR__ empty_reply"
+    except MalformedToolCallError as e:
+        raw, rejected_output = "__MODEL_ERROR__ malformed_tool_call", str(e)[:4000]
     except httpx.HTTPStatusError as e:
         code = _error_code(e.response)
         if code == "tool_use_failed":
@@ -243,6 +270,7 @@ def run_case(case: BenchmarkTestCase, spec: ModelSpec, *, max_tool_rounds: int =
             raise ToolsUnsupportedError(f"{spec.model_name} does not support tool calling on this provider") from None
         else:
             raw = f"__ERROR__ HTTP {e.response.status_code}"  # never include URL/headers
+            provider_message = _error_message(e.response)
     except httpx.TimeoutException:
         raw = "__ERROR__ Timeout"
     except httpx.HTTPError as e:
@@ -262,7 +290,8 @@ def run_case(case: BenchmarkTestCase, spec: ModelSpec, *, max_tool_rounds: int =
     return {"raw": raw, "finish_reason": client.last_finish, "parsed": parsed,
             "submitted": bool(submitted), "late_error": late_error,
             "rejected_output": rejected_output, "tool_calls": log, "n_tool_calls": len(log),
-            "grounded_fields": grounded, "numeric_fields": numeric}
+            "grounded_fields": grounded, "numeric_fields": numeric, "turns": client.turns,
+            "provider_message": provider_message}
 
 
 class ToolsUnsupportedError(RuntimeError):
@@ -284,6 +313,15 @@ def _failed_generation(response: httpx.Response) -> str | None:
         return None
     value = err.get("failed_generation") if isinstance(err, dict) else None
     return str(value)[:4000] if value is not None else None
+
+
+def _error_message(response: httpx.Response) -> str | None:
+    """The provider's explanation (e.g. no credit left), for the console; it may name an account, so do not store it."""
+    try:
+        err = response.json().get("error", {})
+    except (ValueError, AttributeError):
+        return None
+    return str(err.get("message", ""))[:300] or None if isinstance(err, dict) else None
 
 
 def _error_code(response: httpx.Response) -> str | None:

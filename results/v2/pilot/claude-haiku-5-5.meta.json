@@ -1,0 +1,27 @@
+{
+  "created_utc": "2026-12-30T18:28:23+00:00",
+  "git_commit": "de14ebc3204af1788b62d178870629022583dcfe",
+  "git_dirty": true,
+  "python": "3.13.11",
+  "prompt_version": "v2.0",
+  "script": "scripts/run_benchmark_v2.py",
+  "provider": "claude_code",
+  "model": "claude-haiku-5-5",
+  "arms": [
+    "none",
+    "python",
+    "mcp"
+  ],
+  "case_set": "v2",
+  "seed": 2027,
+  "per_track": 1,
+  "samples": 1,
+  "temperature": null,
+  "max_tokens": null,
+  "max_tool_rounds": null,
+  "extra_body": {
+    "effort": "medium"
+  },
+  "status": "pilot",
+  "claude_code_version": "2.1.332 (Claude Code)"
+}

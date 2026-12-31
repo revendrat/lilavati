@@ -3737,6 +3737,70 @@
       ]
     },
     {
+      "path": "results/v2/claude-haiku-5-5.jsonl",
+      "sha256": "4e256efc516ad04ab8f6c65004d23b99635fed32b4cac9aae22af8af956fa34c",
+      "n_records": 450,
+      "model": "claude-haiku-5-5",
+      "created_utc": "2026-12-30T18:32:21+00:00",
+      "git_commit": "de14ebc3204af1788b62d178870629022583dcfe",
+      "git_dirty": true,
+      "python": "3.13.11",
+      "prompt_version": "v2.0",
+      "script": "scripts/run_benchmark_v2.py",
+      "provider": "claude_code",
+      "arms": [
+        "none",
+        "python",
+        "mcp"
+      ],
+      "case_set": "v2",
+      "seed": 2027,
+      "per_track": 30,
+      "samples": 1,
+      "temperature": null,
+      "max_tokens": null,
+      "max_tool_rounds": null,
+      "extra_body": {
+        "effort": "medium"
+      },
+      "status": "current",
+      "claude_code_version": "2.1.332 (Claude Code)",
+      "metadata_source": "claude-haiku-5-5.meta.json",
+      "case_hashes": []
+    },
+    {
+      "path": "results/v2/pilot/claude-haiku-5-5.jsonl",
+      "sha256": "2f9e3b00793bcaa35333ab7646a026d1f9655d0873d011610d6b6a1464fe6eab",
+      "n_records": 15,
+      "model": "claude-haiku-5-5",
+      "created_utc": "2026-12-30T18:28:23+00:00",
+      "git_commit": "de14ebc3204af1788b62d178870629022583dcfe",
+      "git_dirty": true,
+      "python": "3.13.11",
+      "prompt_version": "v2.0",
+      "script": "scripts/run_benchmark_v2.py",
+      "provider": "claude_code",
+      "arms": [
+        "none",
+        "python",
+        "mcp"
+      ],
+      "case_set": "v2",
+      "seed": 2027,
+      "per_track": 1,
+      "samples": 1,
+      "temperature": null,
+      "max_tokens": null,
+      "max_tool_rounds": null,
+      "extra_body": {
+        "effort": "medium"
+      },
+      "status": "pilot",
+      "claude_code_version": "2.1.332 (Claude Code)",
+      "metadata_source": "claude-haiku-5-5.meta.json",
+      "case_hashes": []
+    },
+    {
       "path": "results/v3_generated_groq_allam-2-7b.jsonl",
       "sha256": "b8a1b422b0128dc86de062d86d5c6439f201e8b0c9715ab4791355cbd66e0ee8",
       "n_records": 20,

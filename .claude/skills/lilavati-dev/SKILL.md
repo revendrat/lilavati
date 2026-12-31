@@ -652,3 +652,10 @@ Keep rules short and concrete. Remove rules that no longer apply. Add an entry b
   contract-tested is not run; `check_tutorials.py` puts the repository root on the path.
 - 2026-12-30: finite-input rule extended to derived quantities (Merton's discounted debt).
 - 2026-12-30: cancellation rule (Merton credit spread, checked in 100-digit `decimal`).
+- 2026-12-30: benchmark v2 (`bench/v2.py`, `bench/sandbox.py`, `bench/claude_code.py`) and the coverage map
+  (`scripts/run_fault_injection.py`). Compare finance tools with plain Python, not only with no tools (they tied on
+  Claude Haiku 5.5). A tolerance must be tighter than the convention it tests (v1's microprice tolerance was wider
+  than the spread). A number field in an answer form must reject text ("PLACEHOLDER" was accepted and scored wrong).
+  Before measuring what a linear check catches, derive it from the check's coefficients.
+- 2026-12-30: in a sandbox, packages that are not offered must look absent (`ModuleNotFoundError`), not forbidden:
+  installing the docs extra added `charset_normalizer`, and SciPy then failed to import inside `bench/sandbox.py`.

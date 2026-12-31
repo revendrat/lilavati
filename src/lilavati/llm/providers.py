@@ -5,6 +5,7 @@ LLM Provider Configurations and Model Registry for Project Līlāvatī.
 from __future__ import annotations
 
 from enum import StrEnum
+from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -27,13 +28,18 @@ class ModelSpec(BaseModel):
 
     provider: ModelProvider
     model_name: str
-    temperature: float = Field(default=0.0, ge=0.0, le=2.0)
+    temperature: float | None = Field(
+        default=0.0, ge=0.0, le=2.0,
+        description="None sends no temperature to Anthropic; Claude Opus 4.7 and later models reject it")
     max_tokens: int = Field(default=4096, ge=1)
     timeout_seconds: float = Field(default=60.0, gt=0.0)
     max_retries: int = Field(default=3, ge=0, le=10, description="Retries on 429/5xx/timeouts")
     retry_backoff_seconds: float = Field(default=2.0, ge=0.0, description="Base for exponential backoff")
     api_key_env_var: str | None = None
     base_url: str | None = None
+    extra_body: dict[str, Any] = Field(
+        default_factory=dict,
+        description="Extra request fields (OpenAI-compatible and Anthropic), e.g. {'reasoning_effort': 'medium'}")
 
 
 GROQ_BASE_URL = "https://api.groq.com/openai/v1"
