@@ -574,5 +574,61 @@
       "flagged_but_right": 0,
       "wrong_but_not_flagged": 0
     }
+  },
+  "misses_without_tools": {
+    "questions": 12,
+    "every_error_within_0.1_per_cent": 5,
+    "wrong_fields": {
+      "bond_price": 1,
+      "delta": 3,
+      "gamma": 1,
+      "microprice": 1,
+      "modified_duration": 6,
+      "option_price": 4,
+      "vega": 1
+    },
+    "by_question": {
+      "V2-S2027-T2-0-015": {
+        "modified_duration": 0.000256
+      },
+      "V2-S2027-T2-1-004": {
+        "modified_duration": -0.000136
+      },
+      "V2-S2027-T2-1-007": {
+        "modified_duration": -0.018138
+      },
+      "V2-S2027-T2-1-013": {
+        "modified_duration": 0.000144
+      },
+      "V2-S2027-T2-2-002": {
+        "bond_price": 0.070716,
+        "modified_duration": 0.005496
+      },
+      "V2-S2027-T2-2-020": {
+        "modified_duration": -0.000785
+      },
+      "V2-S2027-T5-0-012": {
+        "option_price": 0.032566,
+        "delta": 0.0049,
+        "gamma": 0.001041,
+        "vega": 0.001041
+      },
+      "V2-S2027-T5-1-001": {
+        "option_price": 0.119683,
+        "delta": -0.004523
+      },
+      "V2-S2027-T5-1-007": {
+        "option_price": -0.007026
+      },
+      "V2-S2027-T5-1-022": {
+        "delta": 0.197746
+      },
+      "V2-S2027-T5-2-017": {
+        "option_price": 0.001608
+      },
+      "V2-S2027-T6-2-002": {
+        "microprice": -5.6e-05
+      }
+    }
   }
 }

@@ -225,6 +225,38 @@ def test_tracing_flags_what_no_tool_returned() -> None:
     assert stats.returned_numbers({"price": 2.0, "validation": {"open_items": "five of 7"}}) == [2.0]
 
 
+def test_misses_give_the_size_of_each_error() -> None:
+    stats = _script("benchmark_v2_statistics")
+    case = next(c for c in CASES if "modified_duration" in c.expected_values)
+    key = case.expected_values
+
+    def result(**changed: Any) -> dict[str, Any]:
+        row = {"case": case.case_id, "outcome": "answered", "score": 0.5, "parsed": {**key, **changed}}
+        return stats.misses([row], {case.case_id: case})
+
+    near = result(modified_duration=key["modified_duration"] * 1.0005)
+    assert near["every_error_within_0.1_per_cent"] == 1
+    assert near["by_question"][case.case_id] == {"modified_duration": 0.0005}
+    far = result(modified_duration=key["modified_duration"] * 0.9)
+    assert far["every_error_within_0.1_per_cent"] == 0 and far["wrong_fields"] == {"modified_duration": 1}
+    text = result(modified_duration="PLACEHOLDER")  # no relative error, so never a near miss
+    assert text["by_question"][case.case_id] == {"modified_duration": None}
+    assert text["every_error_within_0.1_per_cent"] == 0
+
+
+def test_misses_agree_with_the_stored_scores() -> None:
+    """The fields named as wrong are exactly those the stored score took off."""
+    stats = _script("benchmark_v2_statistics")
+    cases = {c.case_id: c for c in CASES}
+    rows = [r for r in stats.load() if r["arm"] == "none"]
+    found = stats.misses(rows, cases)["by_question"]
+    assert set(found) == {r["case"] for r in rows if r["score"] < 1.0}
+    for r in rows:
+        if r["case"] in found:
+            n = len(cases[r["case"]].expected_values)
+            assert r["score"] == pytest.approx(1 - len(found[r["case"]]) / n, abs=1e-3)
+
+
 CLAUDE_SPEC = ModelSpec(provider=ModelProvider.ANTHROPIC, model_name="claude-opus-5-6", temperature=None,
                         max_retries=0, extra_body={"output_config": {"effort": "medium"}})
 
