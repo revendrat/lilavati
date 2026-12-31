@@ -308,6 +308,11 @@ Describe this accurately; never write "proven", "formally guaranteed", "audited"
   cases, semiannual coupons move the price by 0.07% to 0.41%, inside the 0.5% tolerance, so a reply that
   passed `frequency=2` for an annual bond scores as right. Review tool arguments against the case's
   inputs (`bench/review.py`), and pick tolerances that separate the conventions a case tests (benchmark v2).
+- **Say when an expectation was written, and whether it was met.** The QRD paper listed carbon intensity among
+  the expected errors, then said the errors lay "where expected" although the benchmark had none there; it also
+  said both key faults were found because every model failed identically, when one stored reply revealed the
+  bond prompt. Date expectations from the git history, report the ones not met, and check a claim about how a
+  fault was found against the changelog.
 - **Read the prompt before blaming the model.** Prompt v2 defined `bond_price` as "price of the 5-year
   bond" for generated 2-10-year bonds; gpt-oss-120b priced a 10-year bond as 5-year and was scored
   wrong. Bump `llm_eval.PROMPT_VERSION` whenever the model-visible text changes, and never mix versions.
@@ -659,3 +664,5 @@ Keep rules short and concrete. Remove rules that no longer apply. Add an entry b
   Before measuring what a linear check catches, derive it from the check's coefficients.
 - 2026-12-30: in a sandbox, packages that are not offered must look absent (`ModuleNotFoundError`), not forbidden:
   installing the docs extra added `charset_normalizer`, and SciPy then failed to import inside `bench/sandbox.py`.
+- 2027-01-01: rule on dating expectations and reporting those not met (QRD paper redraft); give the size of a
+  miss next to the count when a tolerance is tight (`misses_without_tools`: 5 of 12 within 0.1 per cent).

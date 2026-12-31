@@ -20,6 +20,8 @@ Added after seeing the results (2026-12-31), and labelled so in the paper:
   The tools' validation notes are left out. A match shows where a number came from, not that it is right.
 - ``list_price_usd``: the cost Claude Code reports per reply, at list price and with its prompt caching, so it
   depends on the order of the runs.
+- ``misses_without_tools`` (added 2027-01-01): for each question the no-tools arm did not get fully right, the
+  wrong numeric fields and their relative errors, and how many questions have every error within 0.1 per cent.
 
     uv run python scripts/benchmark_v2_statistics.py [--check]
 """
@@ -36,6 +38,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
 
+from lilavati.bench.datasets import BenchmarkTestCase
 from lilavati.bench.llm_eval import classify_outcome
 from lilavati.bench.v2 import generate_cases_v2
 
@@ -45,6 +48,7 @@ PAIRS = (("mcp", "python"), ("mcp", "none"), ("python", "none"))
 N_BOOT, SEED = 5000, 0
 CASES_SEED, PER_TRACK = 2027, 30
 TRACE_TOL = 1e-6
+NEAR = 1e-3
 NUMBER = re.compile(r"-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?")
 Row = dict[str, Any]
 
@@ -117,6 +121,32 @@ def tracing(rows: list[Row], fields: dict[str, list[str]]) -> Row:
             "wrong_but_not_flagged": sum(not u and w for u, w in bad)}
 
 
+def misses(rows: list[Row], cases: dict[str, BenchmarkTestCase]) -> Row:
+    """Wrong fields of the answered questions with a score below one, with (submitted - key) / |key|.
+
+    A field that is not a number, a wrong yes-or-no field and a key of zero have no relative error (None),
+    and such a question is never counted as a near miss."""
+    out: dict[str, dict[str, float | None]] = {}
+    for r in rows:
+        if r["outcome"] != "answered" or r["score"] >= 1.0:
+            continue
+        case, given = cases[r["case"]], r["parsed"] or {}
+        wrong: dict[str, float | None] = {}
+        for key, want in case.expected_values.items():
+            got = given.get(key)
+            number = isinstance(got, (int, float)) and not isinstance(got, bool)
+            if isinstance(want, bool):
+                if got is not want:
+                    wrong[key] = None
+            elif not number or abs(got - want) > case.tolerance * max(abs(want), 1e-12):
+                wrong[key] = round((got - want) / abs(want), 6) if number and want else None
+        out[r["case"]] = wrong
+    near = sum(bool(w) and all(e is not None and abs(e) <= NEAR for e in w.values()) for w in out.values())
+    return {"questions": len(out), "every_error_within_0.1_per_cent": near,
+            "wrong_fields": dict(sorted(Counter(k for w in out.values() for k in w).items())),
+            "by_question": dict(sorted(out.items()))}
+
+
 def cell(rows: list[Row]) -> Row:
     ok = [r for r in rows if r["outcome"] != "error"]
     usage = [sum((t["usage"] or {}).get("total_tokens", 0) for t in r["turns"]) for r in ok]
@@ -153,10 +183,11 @@ def main() -> None:
     rows = load()
     if not rows:
         raise SystemExit("no v2 results yet: run scripts/run_benchmark_v2.py")
-    fields = {c.case_id: [k for k, v in c.expected_values.items() if not isinstance(v, bool)]
-              for c in generate_cases_v2(CASES_SEED, PER_TRACK)}
+    cases = {c.case_id: c for c in generate_cases_v2(CASES_SEED, PER_TRACK)}
+    fields = {i: [k for k, v in c.expected_values.items() if not isinstance(v, bool)] for i, c in cases.items()}
     traced = {a: tracing([r for r in rows if r["arm"] == a], fields) for a in ("python", "mcp")}
-    text = json.dumps({**analyse(rows), "tracing": traced}, indent=2) + "\n"
+    missed = misses([r for r in rows if r["arm"] == "none"], cases)
+    text = json.dumps({**analyse(rows), "tracing": traced, "misses_without_tools": missed}, indent=2) + "\n"
     if "--check" in sys.argv[1:]:
         if not OUT.exists() or OUT.read_text() != text:
             raise SystemExit(f"stale: {OUT}")
